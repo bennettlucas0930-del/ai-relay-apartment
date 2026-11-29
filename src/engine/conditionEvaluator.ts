@@ -1,0 +1,83 @@
+import { CHARACTERS } from '../data/characters';
+import type { ConditionSpec, GameState, MainHeroineId } from '../types/game';
+
+export interface ConditionEvalResult {
+  ok: boolean;
+  reason?: string;
+}
+
+export function evaluateCondition(
+  state: GameState,
+  condition?: ConditionSpec,
+): ConditionEvalResult {
+  if (!condition) {
+    return { ok: true };
+  }
+
+  if (condition.tokensMin !== undefined && state.tokens < condition.tokensMin) {
+    return {
+      ok: false,
+      reason: `Token 余额不足（需要 ≥ ${condition.tokensMin}，当前 ${state.tokens}）`,
+    };
+  }
+
+  if (condition.tokensMax !== undefined && state.tokens > condition.tokensMax) {
+    return {
+      ok: false,
+      reason: `预算超出上限（需要 ≤ ${condition.tokensMax}）`,
+    };
+  }
+
+  if (condition.riskLevelMin !== undefined && state.riskLevel < condition.riskLevelMin) {
+    return {
+      ok: false,
+      reason: `风控警戒值未达到 ${condition.riskLevelMin}`,
+    };
+  }
+
+  if (condition.riskLevelMax !== undefined && state.riskLevel > condition.riskLevelMax) {
+    return {
+      ok: false,
+      reason: `小克风控警告：风控值过高（需 ≤ ${condition.riskLevelMax}，当前 ${state.riskLevel}）`,
+    };
+  }
+
+  if (condition.affectionMin) {
+    for (const [heroineId, minVal] of Object.entries(condition.affectionMin) as [
+      MainHeroineId,
+      number | undefined,
+    ][]) {
+      if (minVal !== undefined && (state.affection[heroineId] ?? 0) < minVal) {
+        const charName = CHARACTERS[heroineId]?.alias.split(' / ')[0] ?? heroineId;
+        return {
+          ok: false,
+          reason: `${charName} 好感度不足（需要 ≥ ${minVal}，当前 ${state.affection[heroineId] ?? 0}）`,
+        };
+      }
+    }
+  }
+
+  if (condition.requiredFlags) {
+    for (const flag of condition.requiredFlags) {
+      if (!state.flags[flag]) {
+        return {
+          ok: false,
+          reason: `缺少前置剧情条件（${flag}）`,
+        };
+      }
+    }
+  }
+
+  if (condition.forbiddenFlags) {
+    for (const flag of condition.forbiddenFlags) {
+      if (state.flags[flag]) {
+        return {
+          ok: false,
+          reason: `与已选择路线冲突（${flag}）`,
+        };
+      }
+    }
+  }
+
+  return { ok: true };
+}
