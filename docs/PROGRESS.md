@@ -22,6 +22,6 @@
 - [x] P3.3 升级 `storyEngine.test.ts` 验证全图连通、7 结局可达、小小蠢龙娘变身与语音清单全覆盖，通过后 `git commit`
 
 ## Phase 4：Electron 本地桌面 EXE 打包与全量自主验收
-- [ ] P4.1 配置 `vite.config.ts` (`base: './'`)、安装 Electron / electron-builder 并编写 `electron/main.cjs` 与 `preload.cjs`
-- [ ] P4.2 执行 `npm run electron:build` 产出独立 Windows `.exe`，并更新桌面快捷方式直连 `.exe`
-- [ ] P4.3 实机启动桌面窗口验收 + 截图检查美术/UI/音频/存档，更新 `docs/PROGRESS.md` 与 `walkthrough.md` 后最终提交
+- [x] P4.1 配置 `vite.config.ts` (`base: './'`)、安装 Electron / electron-builder 并编写 `electron/main.cjs` 与 `preload.cjs`
+- [x] P4.2 执行 `npm run electron:build` 产出独立 Windows `.exe`，并更新桌面快捷方式直连 `.exe`
+- [x] P4.3 实机启动桌面窗口验收 + 截图检查美术/UI/音频/存档，更新 `docs/PROGRESS.md` 与 `walkthrough.md` 后最终提交

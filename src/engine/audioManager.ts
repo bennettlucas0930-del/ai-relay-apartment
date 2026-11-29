@@ -52,8 +52,22 @@ class GalAudioManager {
     }
   }
 
-  public setSettings(next: AudioChannelSettings) {
-    this.settings = { ...next };
+  private sanitizeVolume(val: unknown, fallback: number): number {
+    return typeof val === 'number' && Number.isFinite(val) ? Math.max(0, Math.min(1, val)) : fallback;
+  }
+
+  public setSettings(next: Partial<AudioChannelSettings> | undefined | null) {
+    const merged = { ...DEFAULT_AUDIO_SETTINGS, ...(next ?? {}) };
+    this.settings = {
+      masterVolume: this.sanitizeVolume(merged.masterVolume, DEFAULT_AUDIO_SETTINGS.masterVolume),
+      bgmVolume: this.sanitizeVolume(merged.bgmVolume, DEFAULT_AUDIO_SETTINGS.bgmVolume),
+      voiceVolume: this.sanitizeVolume(merged.voiceVolume, DEFAULT_AUDIO_SETTINGS.voiceVolume),
+      sfxVolume: this.sanitizeVolume(merged.sfxVolume, DEFAULT_AUDIO_SETTINGS.sfxVolume),
+      masterMuted: Boolean(merged.masterMuted),
+      bgmMuted: Boolean(merged.bgmMuted),
+      voiceMuted: Boolean(merged.voiceMuted),
+      sfxMuted: Boolean(merged.sfxMuted),
+    };
     this.applyVolumes();
   }
 
