@@ -158,21 +158,46 @@ export const day2LegacyCode: SceneScript = {
         {
           condition: {
             requiredFlags: ['trusted_deepseek_local'],
-            affectionMin: { deepseek: 25 },
           },
-          nextSceneId: 'endings',
-          nextNodeId: 'ending_deepseek_rice',
+          nextNodeId: 'd2_win_local',
         },
         {
           condition: {
             requiredFlags: ['team_heavy_collab'],
           },
-          nextSceneId: 'endings',
-          nextNodeId: 'ending_team_overtime',
+          nextNodeId: 'd2_win_squad',
         },
       ],
-      fallbackSceneId: 'endings',
-      fallbackNodeId: 'ending_deepseek_rice',
+      fallbackNodeId: 'd2_win_local',
+    },
+    {
+      id: 'd2_win_local',
+      type: 'dialogue',
+      speaker: 'deepseek',
+      expression: 'happy',
+      actors: [
+        { characterId: 'deepseek', slot: 'center', expression: 'happy' },
+        { characterId: 'claude', slot: 'right', expression: 'shy' },
+      ],
+      text: '呼——总算赶在死线前把屎山拆干净啦！甲方预付的 240 块 Token 已经到账，今晚加餐吃大白米饭！',
+      effect: { tokensDelta: 240, dayDelta: 1, timeSlot: 'morning' },
+      nextSceneId: 'day3_tiny_dragon',
+      nextNodeId: 'd3_start',
+    },
+    {
+      id: 'd2_win_squad',
+      type: 'dialogue',
+      speaker: 'chatgpt',
+      expression: 'smug',
+      actors: [
+        { characterId: 'chatgpt', slot: 'left', expression: 'smug' },
+        { characterId: 'gemini', slot: 'center', expression: 'scholar' },
+        { characterId: 'deepseek', slot: 'right', expression: 'happy' },
+      ],
+      text: '瞧见没，这叫全员协同的“防御性驾驶”。甲方打来了 420 块尾款——不过刚刚算力烧太猛，明天额度账单怕是要出大事哦。',
+      effect: { tokensDelta: 420, dayDelta: 1, timeSlot: 'morning' },
+      nextSceneId: 'day3_tiny_dragon',
+      nextNodeId: 'd3_start',
     },
   ],
 };

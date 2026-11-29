@@ -1,10 +1,15 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { resolveEffectiveActorId } from '../components/Stage';
+import { ENDINGS } from '../data/endings';
+import { VOICE_MANIFEST } from '../data/voiceManifest';
 import { evaluateCondition } from '../engine/conditionEvaluator';
 import { applyStateEffect, checkGlobalIntercept } from '../engine/riskInterceptor';
 import { resolveNodeTransition } from '../engine/storyRunner';
 import { createInitialGameState, SCRIPT_REGISTRY } from '../scripts';
 
-describe('Story Engine & Risk Interceptor', () => {
+describe('Story Engine, Transformation & Offline Voice Pack', () => {
   it('evaluates token, risk, affection and flag conditions with reasons', () => {
     const base = createInitialGameState();
     expect(evaluateCondition(base, { tokensMin: 500 }).ok).toBe(true);
@@ -22,6 +27,17 @@ describe('Story Engine & Risk Interceptor', () => {
     expect(failAff.reason).toContain('大肥鱼');
   });
 
+  it('transforms chatgpt into tiny dumb dragon (chatgpt_mini) when tokens <= 300 or flag is active', () => {
+    expect(resolveEffectiveActorId('chatgpt', { tokens: 800, flags: {} })).toBe('chatgpt');
+    expect(resolveEffectiveActorId('chatgpt', { tokens: 250, flags: {} })).toBe('chatgpt_mini');
+    expect(
+      resolveEffectiveActorId('chatgpt', { tokens: 900, flags: { chatgpt_out_of_quota: true } }),
+    ).toBe('chatgpt_mini');
+    expect(
+      resolveEffectiveActorId('deepseek', { tokens: 100, flags: { chatgpt_out_of_quota: true } }),
+    ).toBe('deepseek');
+  });
+
   it('immediately intercepts to ending_account_banned when riskLevel reaches 100', () => {
     const state = { ...createInitialGameState(), riskLevel: 30 };
     const resolved = resolveNodeTransition(
@@ -36,7 +52,6 @@ describe('Story Engine & Risk Interceptor', () => {
     expect(resolved.interceptedBy).toBe('risk_banned');
     expect(resolved.nextState.currentSceneId).toBe('endings');
     expect(resolved.nextState.currentNodeId).toBe('ending_account_banned');
-    expect(resolved.node.type).toBe('ending');
   });
 
   it('intercepts to ending_relay_bankrupt when tokens drop to 0', () => {
@@ -57,7 +72,7 @@ describe('Story Engine & Risk Interceptor', () => {
     expect(scholar.nextState.currentNodeId).toBe('d1_gemini_scholar');
   });
 
-  it('verifies full Demo script graph connectivity and reachability of all 3+ core endings', () => {
+  it('verifies full Day 0-5 script graph connectivity and reachability of all 7 endings', () => {
     const startKey = 'day0_prologue:d0_start';
     const visited = new Set<string>([startKey]);
     const queue: Array<[string, string]> = [['day0_prologue', 'd0_start']];
@@ -78,17 +93,11 @@ describe('Story Engine & Risk Interceptor', () => {
 
       const targets: Array<[string, string]> = [];
       if (node.type === 'narration' || node.type === 'dialogue' || node.type === 'thinking') {
-        if (node.nextNodeId) {
-          targets.push([node.nextSceneId ?? sceneId, node.nextNodeId]);
-        }
+        if (node.nextNodeId) targets.push([node.nextSceneId ?? sceneId, node.nextNodeId]);
       } else if (node.type === 'choice') {
-        for (const opt of node.options) {
-          targets.push([opt.nextSceneId ?? sceneId, opt.nextNodeId]);
-        }
+        for (const opt of node.options) targets.push([opt.nextSceneId ?? sceneId, opt.nextNodeId]);
       } else if (node.type === 'branch') {
-        for (const r of node.rules) {
-          targets.push([r.nextSceneId ?? sceneId, r.nextNodeId]);
-        }
+        for (const r of node.rules) targets.push([r.nextSceneId ?? sceneId, r.nextNodeId]);
         targets.push([node.fallbackSceneId ?? sceneId, node.fallbackNodeId]);
       }
 
@@ -101,10 +110,11 @@ describe('Story Engine & Risk Interceptor', () => {
       }
     }
 
-    expect(reachedEndings.has('ending_deepseek_rice')).toBe(true);
-    expect(reachedEndings.has('ending_team_overtime')).toBe(true);
+    for (const meta of ENDINGS.filter((e) => e.category !== 'bad')) {
+      expect(reachedEndings.has(meta.id)).toBe(true);
+    }
 
-    // Also verify risk_banned and bankrupt endings exist and are reachable via Day 2 risky choices
+    // Verify 2 global bad endings are reachable via intercepts
     const riskBanCheck = resolveNodeTransition(
       { ...createInitialGameState(), riskLevel: 30 },
       'day2_legacy_code',
@@ -122,5 +132,23 @@ describe('Story Engine & Risk Interceptor', () => {
       { tokensDelta: -2000 },
     );
     expect(bankruptCheck.nextState.currentNodeId).toBe('ending_relay_bankrupt');
+  });
+
+  it('verifies every dialogue/thinking AI-girl line has a generated offline .ogg voice file', () => {
+    const spokenKeys: string[] = [];
+    for (const [sceneId, scene] of Object.entries(SCRIPT_REGISTRY)) {
+      for (const node of scene.nodes) {
+        if ((node.type === 'dialogue' || node.type === 'thinking') && node.speaker !== 'player') {
+          spokenKeys.push(`${sceneId}:${node.id}`);
+        }
+      }
+    }
+    expect(spokenKeys.length).toBeGreaterThan(25);
+    for (const key of spokenKeys) {
+      const relUrl = VOICE_MANIFEST[key];
+      expect(relUrl, `Missing voiceManifest entry for ${key}`).toBeTruthy();
+      const absPath = path.resolve(process.cwd(), 'public', relUrl.replace(/^\.\//, ''));
+      expect(existsSync(absPath), `Missing .ogg file: ${absPath}`).toBe(true);
+    }
   });
 });

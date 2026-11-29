@@ -17,9 +17,9 @@
 - [x] P2.4 Phase 2 编译 + 单测验证与 `git commit`
 
 ## Phase 3：全章节完结（Day 0–Day 5 + 7 结局）与全量离线语音
-- [ ] P3.1 扩写 `day3_tiny_dragon.ts`、`day4_antarctica_crisis.ts`、`day5_finale_routes.ts` 与 7 结局剧本并串联全图
-- [ ] P3.2 运行 `scripts/generate_voices.py` 为全部章节预生成离线 `.ogg` 语音与完整 `voiceManifest.ts`
-- [ ] P3.3 升级 `storyEngine.test.ts` 验证全图连通、7 结局可达、小小蠢龙娘变身与语音清单全覆盖，通过后 `git commit`
+- [x] P3.1 扩写 `day3_tiny_dragon.ts`、`day4_antarctica_crisis.ts`、`day5_finale_routes.ts` 与 7 结局剧本并串联全图
+- [x] P3.2 运行 `scripts/generate_voices.py` 为全部章节 39 句台词/思考链预生成离线 `.ogg` 语音与完整 `voiceManifest.ts`（0 失败）
+- [x] P3.3 升级 `storyEngine.test.ts` 验证全图连通、7 结局可达、小小蠢龙娘变身与语音清单全覆盖，通过后 `git commit`
 
 ## Phase 4：Electron 本地桌面 EXE 打包与全量自主验收
 - [ ] P4.1 配置 `vite.config.ts` (`base: './'`)、安装 Electron / electron-builder 并编写 `electron/main.cjs` 与 `preload.cjs`

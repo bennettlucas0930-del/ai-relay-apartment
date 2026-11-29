@@ -1,17 +1,23 @@
 import { day0Prologue } from './day0_prologue';
 import { day1Checkin } from './day1_checkin';
 import { day2LegacyCode } from './day2_legacy_code';
+import { day3TinyDragon } from './day3_tiny_dragon';
+import { day4AntarcticaCrisis } from './day4_antarctica_crisis';
+import { day5FinaleRoutes } from './day5_finale_routes';
 import { endingsScript } from './endings_script';
 import type { GameState, ScriptRegistry } from '../types/game';
 
 /**
- * 剧本注册表：
- * 后续扩充 Day 3 ~ Day 24（10h+ 主线与四女主个人线）仅需在此注册新章节文件，无需改动引擎代码。
+ * 剧本注册表（Day 0 ~ Day 5 + 7 个完整结局）：
+ * 引擎与剧本彻底分离，后续继续追加 DLC/番外章节仅需在此注册新文件。
  */
 export const SCRIPT_REGISTRY: ScriptRegistry = {
   [day0Prologue.id]: day0Prologue,
   [day1Checkin.id]: day1Checkin,
   [day2LegacyCode.id]: day2LegacyCode,
+  [day3TinyDragon.id]: day3TinyDragon,
+  [day4AntarcticaCrisis.id]: day4AntarcticaCrisis,
+  [day5FinaleRoutes.id]: day5FinaleRoutes,
   [endingsScript.id]: endingsScript,
 };
 
