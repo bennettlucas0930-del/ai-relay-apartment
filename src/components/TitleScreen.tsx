@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Cpu, FolderUp, Play, Sparkles, Trophy } from 'lucide-react';
+import { BookOpen, Cpu, FolderUp, Play, Sparkles, Trophy, Volume2 } from 'lucide-react';
 import { ENDINGS } from '../data/endings';
 
 interface TitleScreenProps {
@@ -8,6 +8,7 @@ interface TitleScreenProps {
   onStartNew: () => void;
   onOpenLoad: () => void;
   onOpenGallery: () => void;
+  onOpenAudio: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -16,6 +17,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onStartNew,
   onOpenLoad,
   onOpenGallery,
+  onOpenAudio,
 }) => {
   return (
     <div className="relative h-full w-full overflow-hidden bg-slate-950 flex items-center justify-center px-4">
@@ -90,6 +92,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <span>
               结局图鉴 ({unlockedCount}/{ENDINGS.length})
             </span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="title-audio-btn"
+            onClick={onOpenAudio}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/80 hover:bg-slate-800 px-4 py-3 text-sm font-semibold text-cyan-200 transition"
+          >
+            <Volume2 className="w-4 h-4" />
+            <span>音频设置</span>
           </button>
         </div>
 

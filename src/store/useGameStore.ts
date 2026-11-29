@@ -1,6 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { CHARACTERS } from '../data/characters';
+import {
+  DEFAULT_AUDIO_SETTINGS,
+  type AudioChannelSettings,
+} from '../engine/audioManager';
 import { getNodeFromRegistry, resolveNodeTransition } from '../engine/storyRunner';
 import { createInitialGameState, SCRIPT_REGISTRY } from '../scripts';
 import type { GameState, LogEntry, SaveSlot, StoryNode } from '../types/game';
@@ -16,6 +20,7 @@ interface GameStoreState {
   autoPlay: boolean;
   skipMode: boolean;
   textSpeedMs: number;
+  audioSettings: AudioChannelSettings;
   lastInterceptReason: 'risk_banned' | 'bankrupt' | null;
 
   getCurrentNode: () => StoryNode;
@@ -30,6 +35,7 @@ interface GameStoreState {
   toggleSkip: () => void;
   stopPlaybackModes: () => void;
   setTextSpeedMs: (ms: number) => void;
+  updateAudioSettings: (patch: Partial<AudioChannelSettings>) => void;
 }
 
 function buildLogEntry(node: StoryNode, day: number): LogEntry | null {
@@ -87,6 +93,7 @@ export const useGameStore = create<GameStoreState>()(
       autoPlay: false,
       skipMode: false,
       textSpeedMs: 24,
+      audioSettings: { ...DEFAULT_AUDIO_SETTINGS },
       lastInterceptReason: null,
 
       getCurrentNode: () => {
@@ -272,6 +279,15 @@ export const useGameStore = create<GameStoreState>()(
       stopPlaybackModes: () => set({ autoPlay: false, skipMode: false }),
 
       setTextSpeedMs: (ms: number) => set({ textSpeedMs: ms }),
+
+      updateAudioSettings: (patch: Partial<AudioChannelSettings>) =>
+        set((s) => ({
+          audioSettings: {
+            ...DEFAULT_AUDIO_SETTINGS,
+            ...s.audioSettings,
+            ...patch,
+          },
+        })),
     }),
     {
       name: 'ai-relay-apartment-save-v1',
@@ -279,6 +295,7 @@ export const useGameStore = create<GameStoreState>()(
         saveSlots: state.saveSlots,
         unlockedEndings: state.unlockedEndings,
         textSpeedMs: state.textSpeedMs,
+        audioSettings: state.audioSettings,
       }),
     },
   ),

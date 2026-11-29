@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookUser, Cpu, Home, ShieldAlert, Trophy } from 'lucide-react';
+import { BookUser, Cpu, Home, ShieldAlert, Trophy, Volume2 } from 'lucide-react';
 import type { GameState } from '../types/game';
 
 interface TopHudProps {
@@ -8,6 +8,7 @@ interface TopHudProps {
   totalEndings: number;
   onOpenCodex: () => void;
   onOpenGallery: () => void;
+  onOpenAudio: () => void;
   onReturnTitle: () => void;
 }
 
@@ -24,6 +25,7 @@ export const TopHud: React.FC<TopHudProps> = ({
   totalEndings,
   onOpenCodex,
   onOpenGallery,
+  onOpenAudio,
   onReturnTitle,
 }) => {
   const riskColor =
@@ -106,6 +108,17 @@ export const TopHud: React.FC<TopHudProps> = ({
             <span>
               {unlockedCount}/{totalEndings}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenAudio}
+            data-testid="hud-audio-btn"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/90 hover:bg-slate-800 px-2.5 py-1.5 text-xs text-cyan-200 transition"
+            title="声音与配音调节"
+          >
+            <Volume2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">声音</span>
           </button>
 
           <button

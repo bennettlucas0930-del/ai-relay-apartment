@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AudioSettingsModal } from './components/AudioSettingsModal';
 import { BacklogModal } from './components/BacklogModal';
 import { CharacterCodexModal } from './components/CharacterCodexModal';
 import { ChoiceOverlay } from './components/ChoiceOverlay';
@@ -9,7 +10,10 @@ import { SaveLoadModal } from './components/SaveLoadModal';
 import { Stage } from './components/Stage';
 import { TitleScreen } from './components/TitleScreen';
 import { TopHud } from './components/TopHud';
+import { BACKGROUNDS } from './data/backgrounds';
 import { ENDINGS } from './data/endings';
+import { VOICE_MANIFEST } from './data/voiceManifest';
+import { audioManager } from './engine/audioManager';
 import { useGameStore } from './store/useGameStore';
 
 export function App() {
@@ -22,6 +26,7 @@ export function App() {
     autoPlay,
     skipMode,
     textSpeedMs,
+    audioSettings,
     lastInterceptReason,
     getCurrentNode,
     setView,
@@ -33,15 +38,53 @@ export function App() {
     deleteSlot,
     toggleAuto,
     toggleSkip,
+    updateAudioSettings,
   } = useGameStore();
 
   const [codexOpen, setCodexOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [audioOpen, setAudioOpen] = useState(false);
   const [saveLoadMode, setSaveLoadMode] = useState<'save' | 'load' | null>(null);
 
-  const anyModalOpen = codexOpen || logOpen || galleryOpen || saveLoadMode !== null;
+  const anyModalOpen = codexOpen || logOpen || galleryOpen || audioOpen || saveLoadMode !== null;
   const currentNode = getCurrentNode();
+
+  useEffect(() => {
+    audioManager.setSettings(audioSettings);
+  }, [audioSettings]);
+
+  // 场景与结局自动切换本地 BGM
+  useEffect(() => {
+    if (view === 'title') {
+      audioManager.playBgm('daily_apartment');
+      audioManager.stopVoice();
+      return;
+    }
+    if (currentNode.type === 'ending') {
+      audioManager.playBgm(currentNode.category === 'bad' ? 'risk_alarm' : 'sweet_ending');
+      return;
+    }
+    const bgBgm = BACKGROUNDS[gameState.backgroundId]?.bgmId ?? 'daily_apartment';
+    audioManager.playBgm(bgBgm);
+  }, [view, gameState.backgroundId, currentNode.type, currentNode]);
+
+  // 离线预生成语音自动播放（切换下一句自动切音）
+  useEffect(() => {
+    if (view !== 'game') {
+      audioManager.stopVoice();
+      return;
+    }
+    if (currentNode.type === 'dialogue' || currentNode.type === 'thinking') {
+      const key = `${gameState.currentSceneId}:${currentNode.id}`;
+      audioManager.playVoice(VOICE_MANIFEST[key]);
+    } else {
+      audioManager.stopVoice();
+    }
+    if (currentNode.type === 'ending' && currentNode.category === 'bad') {
+      audioManager.playSfx('alert');
+    }
+  }, [view, gameState.currentSceneId, currentNode]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -49,6 +92,7 @@ export function App() {
         setCodexOpen(false);
         setLogOpen(false);
         setGalleryOpen(false);
+        setAudioOpen(false);
         setSaveLoadMode(null);
         return;
       }
@@ -56,6 +100,7 @@ export function App() {
       if (e.key === ' ' || e.key === 'Enter') {
         if (currentNode.type === 'dialogue' || currentNode.type === 'narration' || currentNode.type === 'thinking') {
           e.preventDefault();
+          audioManager.playSfx('click');
           advance();
         }
       }
@@ -75,9 +120,13 @@ export function App() {
         <TitleScreen
           hasAnySave={Object.keys(saveSlots).length > 0}
           unlockedCount={unlockedEndings.length}
-          onStartNew={startNewGame}
+          onStartNew={() => {
+            audioManager.playSfx('choice');
+            startNewGame();
+          }}
           onOpenLoad={() => setSaveLoadMode('load')}
           onOpenGallery={() => setGalleryOpen(true)}
+          onOpenAudio={() => setAudioOpen(true)}
         />
       ) : (
         <div className="relative h-full w-full">
@@ -87,6 +136,7 @@ export function App() {
             totalEndings={ENDINGS.length}
             onOpenCodex={() => setCodexOpen(true)}
             onOpenGallery={() => setGalleryOpen(true)}
+            onOpenAudio={() => setAudioOpen(true)}
             onReturnTitle={() => setView('title')}
           />
 
@@ -118,7 +168,10 @@ export function App() {
               onOpenLog={() => setLogOpen(true)}
               onOpenSave={() => setSaveLoadMode('save')}
               onOpenLoad={() => setSaveLoadMode('load')}
-              onAdvance={advance}
+              onAdvance={() => {
+                audioManager.playSfx('click');
+                advance();
+              }}
             />
           )}
 
@@ -127,7 +180,10 @@ export function App() {
               prompt={currentNode.prompt}
               options={currentNode.options}
               gameState={gameState}
-              onSelect={selectChoice}
+              onSelect={(optId) => {
+                audioManager.playSfx('choice');
+                selectChoice(optId);
+              }}
             />
           )}
 
@@ -135,7 +191,10 @@ export function App() {
             <EndingCard
               node={currentNode}
               interceptReason={lastInterceptReason}
-              onRestart={startNewGame}
+              onRestart={() => {
+                audioManager.playSfx('choice');
+                startNewGame();
+              }}
               onOpenGallery={() => setGalleryOpen(true)}
               onOpenLoad={() => setSaveLoadMode('load')}
             />
@@ -165,6 +224,12 @@ export function App() {
         open={galleryOpen}
         unlockedEndings={unlockedEndings}
         onClose={() => setGalleryOpen(false)}
+      />
+      <AudioSettingsModal
+        open={audioOpen}
+        settings={audioSettings}
+        onChange={updateAudioSettings}
+        onClose={() => setAudioOpen(false)}
       />
     </div>
   );

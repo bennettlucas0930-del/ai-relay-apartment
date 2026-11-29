@@ -11,10 +11,10 @@
 - [x] P1.4 Phase 1 编译 + 单测验证与 `git commit`
 
 ## Phase 2：剧情 BGM、多通道音量调节与离线语音管线
-- [ ] P2.1 制作 5 首本地循环剧情 BGM（`.mp3`）至 `public/audio/bgm/`
-- [ ] P2.2 实现 `AudioManager`、`AudioSettingsModal`（Master/BGM/Voice/SFX 独立调节、BGM 淡入淡出与说话闪避）并接入 `App.tsx`/`TopHud.tsx`/`TitleScreen.tsx`
-- [ ] P2.3 编写 `scripts/generate_voices.py`（对接 GPT-SoVITS `:9880` + `dongbing_manifest.json`）并在 Day 0–2 试跑 `.ogg` 预生成 + `voiceManifest.ts`
-- [ ] P2.4 Phase 2 编译 + 单测验证与 `git commit`
+- [x] P2.1 制作 5 首本地循环剧情 BGM（`.mp3`）至 `public/audio/bgm/`
+- [x] P2.2 实现 `AudioManager`、`AudioSettingsModal`（Master/BGM/Voice/SFX 独立调节、BGM 淡入淡出与说话闪避）并接入 `App.tsx`/`TopHud.tsx`/`TitleScreen.tsx`
+- [x] P2.3 编写 `scripts/generate_voices.py`（对接 GPT-SoVITS `:9880` + `dongbing_manifest.json`）并在 `day0_prologue` 试跑 4 句 `.ogg` 预生成（0 失败）+ `voiceManifest.ts`
+- [x] P2.4 Phase 2 编译 + 单测验证与 `git commit`
 
 ## Phase 3：全章节完结（Day 0–Day 5 + 7 结局）与全量离线语音
 - [ ] P3.1 扩写 `day3_tiny_dragon.ts`、`day4_antarctica_crisis.ts`、`day5_finale_routes.ts` 与 7 结局剧本并串联全图
