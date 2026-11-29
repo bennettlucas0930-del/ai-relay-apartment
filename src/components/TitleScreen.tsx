@@ -18,8 +18,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenGallery,
 }) => {
   return (
-    <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center px-4">
-      <div className="absolute inset-0 cyber-grid-bg pointer-events-none" />
+    <div className="relative h-full w-full overflow-hidden bg-slate-950 flex items-center justify-center px-4">
+      <img
+        src="./assets/backgrounds/morning_room.webp"
+        alt="AI 中转站公寓"
+        className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none select-none"
+      />
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-indigo-950/75 to-slate-950/90 pointer-events-none" />
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[420px] rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-3xl glass-panel rounded-3xl border border-cyan-500/35 p-7 sm:p-10 shadow-[0_24px_80px_rgba(2,6,23,0.9)]">

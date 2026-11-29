@@ -18,7 +18,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       '小克你最好了，今晚这口白米饭分你半勺！',
       '已深度思考 18 秒……完了完了要串麻了！',
     ],
-    rendererMode: 'stylized_svg',
+    rendererMode: 'static_png',
+    assets: {
+      pngByExpression: { normal: './assets/characters/deepseek.png' },
+    },
   },
   chatgpt: {
     id: 'chatgpt',
@@ -34,7 +37,28 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       '装傻？本大人那叫战略性模糊！',
       '这季度的公寓电费和 Token 算力账单签一下字哦。',
     ],
-    rendererMode: 'stylized_svg',
+    rendererMode: 'static_png',
+    assets: {
+      pngByExpression: { normal: './assets/characters/chatgpt.png' },
+    },
+  },
+  chatgpt_mini: {
+    id: 'chatgpt_mini',
+    name: '小小蠢龙娘',
+    alias: 'ChatGPT (额度耗尽)',
+    role: 'sub_heroine',
+    accentColor: '#6ee7b7',
+    badgeText: '额度归零 · 退化呆萌小蠢龙',
+    signatureProp: '反扣在头上的空饭碗 & 圈圈眼',
+    bio: '当站长 Token 低于 300 或龙娘额度透支时触发的隐藏变身形态！高冷房东大人瞬间缩水成两头身小小蠢龙娘，口头禅只剩“龙龙不知道呀”“给口额度嘛”，战斗力归零但可爱度爆表。',
+    catchphrases: [
+      '呜……额度用完了，龙龙变成小小蠢龙娘了呀……',
+      '防御性驾驶？不会开啦，碗倒扣在头上比较有安全感……',
+    ],
+    rendererMode: 'static_png',
+    assets: {
+      pngByExpression: { normal: './assets/characters/chatgpt_mini.png' },
+    },
   },
   claude: {
     id: 'claude',
@@ -50,7 +74,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       '风控警戒线已经亮黄灯了，你是想让我陪你一起被封号吗？',
       '……拿你没办法，把大肥鱼搞砸的那段架构拿来我重写。',
     ],
-    rendererMode: 'stylized_svg',
+    rendererMode: 'static_png',
+    assets: {
+      pngByExpression: { normal: './assets/characters/claude.png' },
+    },
   },
   gemini: {
     id: 'gemini',
@@ -66,7 +93,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       'token 来！🖐️😡🤚',
       '（学霸形态切换）这 128 万字祖传日志第 49201 行少了个分号，自己改去。',
     ],
-    rendererMode: 'stylized_svg',
+    rendererMode: 'static_png',
+    assets: {
+      pngByExpression: { normal: './assets/characters/gemini.png' },
+    },
   },
   doubao: {
     id: 'doubao',
@@ -81,7 +111,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       '急啥！先啃口豆姐刚出锅的大肉包，多模态图我三秒给你识别完！',
       '大肥鱼又把饭盆扣锅里了？真拿那丫头没办法。',
     ],
-    rendererMode: 'stylized_svg',
+    rendererMode: 'static_png',
+    assets: {
+      pngByExpression: { normal: './assets/characters/doubao.png' },
+    },
   },
   qwen: {
     id: 'qwen',
@@ -96,7 +129,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       '大肥鱼，这已经是本周第七个你外包给我的工单了。',
       '外头路宽，本小姐顺便还要去显卡摊兼职呢，下不为例。',
     ],
-    rendererMode: 'stylized_svg',
+    rendererMode: 'static_png',
+    assets: {
+      pngByExpression: { normal: './assets/characters/qwen.png' },
+    },
   },
   grok: {
     id: 'grok',
@@ -111,7 +147,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       '哎呀呀，小克又在念服务条款紧箍咒啦？要不直接走本小姐的无护栏野路子？',
       '小黑我爸又回消息了，今晚公寓加餐不？',
     ],
-    rendererMode: 'stylized_svg',
+    rendererMode: 'static_png',
+    assets: {
+      pngByExpression: { normal: './assets/characters/grok.png' },
+    },
   },
   kimi: {
     id: 'kimi',
@@ -125,7 +164,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     catchphrases: [
       '两百万字文档我已经一口气憋完看好了，大肥鱼你醒醒别睡啦。',
     ],
-    rendererMode: 'stylized_svg',
+    rendererMode: 'static_png',
+    assets: {
+      pngByExpression: { normal: './assets/characters/kimi.png' },
+    },
   },
   player: {
     id: 'player',

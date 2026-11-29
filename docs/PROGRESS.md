@@ -5,10 +5,10 @@
 - [x] P0.2 初始化 Git 仓库、验证基线 `tsc` / `build` / `vitest` 并完成 Phase 0 提交（`chore: phase 0 init git and persistent plan/progress ledger`）
 
 ## Phase 1：@冬冰 美术立绘、全屏背景与小小蠢龙娘机制
-- [ ] P1.1 复用并补齐 9 套 `@冬冰` 风格透明立绘（含 `chatgpt_mini` 小小蠢龙娘与 `grok` 小黑）至 `public/assets/characters/`
-- [ ] P1.2 生成并转换 6 张 16:9 二次元合租公寓背景（`.webp`）至 `public/assets/backgrounds/`
-- [ ] P1.3 升级 `types/game.ts`、`data/characters.ts`、`data/backgrounds.ts`、`Stage.tsx`、`CharacterRenderer.tsx`（含 `./` 相对路径与额度耗尽自动切换小小蠢龙娘）
-- [ ] P1.4 Phase 1 编译 + 单测验证与 `git commit`
+- [x] P1.1 复用并补齐 9 套 `@冬冰` 风格透明立绘（含 `chatgpt_mini` 小小蠢龙娘与 `grok` 小黑）至 `public/assets/characters/`
+- [x] P1.2 生成并转换 6 张 16:9 二次元合租公寓背景（`.webp`）至 `public/assets/backgrounds/`
+- [x] P1.3 升级 `types/game.ts`、`data/characters.ts`、`data/backgrounds.ts`、`Stage.tsx`、`CharacterRenderer.tsx`、`TitleScreen.tsx`（含 `./` 相对路径与额度耗尽自动切换小小蠢龙娘）
+- [x] P1.4 Phase 1 编译 + 单测验证与 `git commit`
 
 ## Phase 2：剧情 BGM、多通道音量调节与离线语音管线
 - [ ] P2.1 制作 5 首本地循环剧情 BGM（`.mp3`）至 `public/audio/bgm/`

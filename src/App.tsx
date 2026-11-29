@@ -95,6 +95,7 @@ export function App() {
             actors={gameState.stageActors}
             activeSpeaker={activeSpeaker}
             hasThinking={currentNode.type === 'thinking'}
+            gameState={gameState}
           />
 
           {(currentNode.type === 'narration' ||

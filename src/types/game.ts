@@ -1,6 +1,7 @@
 export type MainHeroineId = 'deepseek' | 'chatgpt' | 'claude' | 'gemini';
 export type SupportNpcId = 'doubao' | 'qwen' | 'grok' | 'kimi';
-export type CharacterId = MainHeroineId | SupportNpcId | 'narrator' | 'player';
+export type TransformedFormId = 'chatgpt_mini';
+export type CharacterId = MainHeroineId | SupportNpcId | TransformedFormId | 'narrator' | 'player';
 
 export type ExpressionId =
   | 'normal'
