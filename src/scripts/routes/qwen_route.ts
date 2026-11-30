@@ -2176,10 +2176,10 @@ export const routeQwen: SceneScript = {
       bgmOverride: null,
       sfx: 'chime',
       actors: [{ characterId: 'qwen', slot: 'center', expression: 'happy' }],
-      text: '千问大小姐含羞依偎进你怀中轻轻扬起唇角，青花千问 Logo 小锦囊在月辉下散出淡雅桂花清香。（千问大小姐 Day 14–22 个人恋爱线圆满收束！Phase 5 `P5.1` 将在此衔接 Day 23–25 甜蜜恋人后日谈与 `cg_17` 双结局，当前先行平稳过渡至现有对应结局——）',
+      text: '千问大小姐含羞依偎进你怀中轻轻扬起唇角，青花千问 Logo 小锦囊在月辉下散出淡雅桂花清香——明天一早起，属于你们俩的江南小院后日谈即将温情开启。',
       effect: { dayDelta: 1, timeSlot: 'morning' },
-      nextSceneId: 'endings',
-      nextNodeId: 'ending_team_overtime',
+      nextSceneId: 'epilogue_qwen',
+      nextNodeId: 'qw_ep_d23_start',
     },
   ],
 };

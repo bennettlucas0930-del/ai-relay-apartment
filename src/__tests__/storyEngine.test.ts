@@ -423,8 +423,8 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(bankruptCheck.nextState.currentNodeId).toBe('ending_relay_bankrupt');
   });
 
-  it('verifies Phase 0-3 AI-girl lines and Phase 4 P0 lines have generated offline .ogg voice files and 100% manifest-disk consistency', () => {
-    const deferredPhase4Scenes = new Set([
+  it('verifies Phase 0-3 AI-girl lines and Phase 4-5.1 P0 lines have generated offline .ogg voice files and 100% manifest-disk consistency', () => {
+    const deferredP1Scenes = new Set([
       'day13_confession_fork',
       'route_deepseek',
       'route_chatgpt',
@@ -432,12 +432,18 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       'route_gemini',
       'route_qwen',
       'route_doubao',
+      'epilogue_deepseek',
+      'epilogue_chatgpt',
+      'epilogue_claude',
+      'epilogue_gemini',
+      'epilogue_qwen',
+      'epilogue_doubao',
     ]);
     const requiredKeys: string[] = [];
     for (const [sceneId, scene] of Object.entries(SCRIPT_REGISTRY)) {
       for (const node of scene.nodes) {
         if ((node.type === 'dialogue' || node.type === 'thinking') && node.speaker !== 'player') {
-          if (!deferredPhase4Scenes.has(sceneId) || node.voicePriority === 'p0') {
+          if (!deferredP1Scenes.has(sceneId) || node.voicePriority === 'p0') {
             requiredKeys.push(`${sceneId}:${node.id}`);
           }
         }
@@ -724,6 +730,12 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
           'route_gemini',
           'route_qwen',
           'route_doubao',
+          'epilogue_deepseek',
+          'epilogue_chatgpt',
+          'epilogue_claude',
+          'epilogue_gemini',
+          'epilogue_qwen',
+          'epilogue_doubao',
         ],
         onJumpToScene: () => {},
         onClose: () => {},
@@ -737,6 +749,12 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(flowchartHtml).toContain('flowchart-node-route_gemini');
     expect(flowchartHtml).toContain('flowchart-node-route_qwen');
     expect(flowchartHtml).toContain('flowchart-node-route_doubao');
+    expect(flowchartHtml).toContain('flowchart-node-epilogue_deepseek');
+    expect(flowchartHtml).toContain('flowchart-node-epilogue_chatgpt');
+    expect(flowchartHtml).toContain('flowchart-node-epilogue_claude');
+    expect(flowchartHtml).toContain('flowchart-node-epilogue_gemini');
+    expect(flowchartHtml).toContain('flowchart-node-epilogue_qwen');
+    expect(flowchartHtml).toContain('flowchart-node-epilogue_doubao');
     expect(flowchartHtml).toContain('跳转到此章节');
 
     const codexHtml = renderToStaticMarkup(
@@ -1318,11 +1336,14 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     }
 
     expect(cur.node.type).toBe('ending');
-    expect(cur.nextState.day).toBe(23);
+    if (cur.node.type === 'ending') {
+      expect(cur.node.endingId).toBe('ending_qwen_jiangnan');
+    }
+    expect(cur.nextState.day).toBe(25);
     expect(cur.nextState.activeCgId).toBeNull();
     expect(cur.nextState.activeBgmOverride).toBeNull();
     expect(cur.nextState.unlockedCgs).toEqual(
-      expect.arrayContaining(['cg_01', 'cg_02', 'cg_03', 'cg_04', 'cg_05', 'cg_06', 'cg_11']),
+      expect.arrayContaining(['cg_01', 'cg_02', 'cg_03', 'cg_04', 'cg_05', 'cg_06', 'cg_11', 'cg_17']),
     );
   });
 
@@ -1718,13 +1739,14 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     }
     expect(clCur.node.type).toBe('ending');
     if (clCur.node.type === 'ending') {
-      expect(clCur.node.endingId).toBe('ending_claude_sanctuary');
+      expect(clCur.node.endingId).toBe('ending_claude_literary');
     }
     expect(sawCg09).toBe(true);
     expect(exitedCg09Cleanly).toBe(true);
     expect(clCur.nextState.activeRoute).toBe('claude');
-    expect(clCur.nextState.unlockedCgs).toContain('cg_09');
+    expect(clCur.nextState.unlockedCgs).toEqual(expect.arrayContaining(['cg_09', 'cg_15']));
     expect(clCur.nextState.messages.some((m) => m.id === 'msg_cl_d20_cg09')).toBe(true);
+    expect(clCur.nextState.messages.some((m) => m.id === 'msg_cl_d24_cg15')).toBe(true);
     expect(clCur.nextState.flags.route_claude_completed).toBe(true);
     expect(clCur.nextState.flags.cl_prefer_literary).toBe(true);
     expect(clCur.nextState.activeCgId).toBeNull();
@@ -1806,13 +1828,14 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     }
     expect(gmCur.node.type).toBe('ending');
     if (gmCur.node.type === 'ending') {
-      expect(gmCur.node.endingId).toBe('ending_gemini_constellation');
+      expect(gmCur.node.endingId).toBe('ending_gemini_cat_cafe');
     }
     expect(sawCg10).toBe(true);
     expect(exitedCg10Cleanly).toBe(true);
     expect(gmCur.nextState.activeRoute).toBe('gemini');
-    expect(gmCur.nextState.unlockedCgs).toContain('cg_10');
+    expect(gmCur.nextState.unlockedCgs).toEqual(expect.arrayContaining(['cg_10', 'cg_16']));
     expect(gmCur.nextState.messages.some((m) => m.id === 'msg_gm_d20_cg10')).toBe(true);
+    expect(gmCur.nextState.messages.some((m) => m.id === 'msg_gm_d24_cg16')).toBe(true);
     expect(gmCur.nextState.flags.route_gemini_completed).toBe(true);
     expect(gmCur.nextState.flags.gm_prefer_cat_cafe).toBe(true);
     expect(gmCur.nextState.activeCgId).toBeNull();
@@ -1977,13 +2000,14 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     }
     expect(qwCur.node.type).toBe('ending');
     if (qwCur.node.type === 'ending') {
-      expect(qwCur.node.endingId).toBe('ending_team_overtime');
+      expect(qwCur.node.endingId).toBe('ending_qwen_atelier');
     }
     expect(sawCg11).toBe(true);
     expect(exitedCg11Cleanly).toBe(true);
     expect(qwCur.nextState.activeRoute).toBe('qwen');
-    expect(qwCur.nextState.unlockedCgs).toContain('cg_11');
+    expect(qwCur.nextState.unlockedCgs).toEqual(expect.arrayContaining(['cg_11', 'cg_17']));
     expect(qwCur.nextState.messages.some((m) => m.id === 'msg_qw_d20_cg11')).toBe(true);
+    expect(qwCur.nextState.messages.some((m) => m.id === 'msg_qw_d24_cg17')).toBe(true);
     expect(qwCur.nextState.flags.route_qwen_completed).toBe(true);
     expect(qwCur.nextState.flags.qw_prefer_atelier).toBe(true);
     expect(qwCur.nextState.activeCgId).toBeNull();
@@ -2045,13 +2069,14 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     }
     expect(dbCur.node.type).toBe('ending');
     if (dbCur.node.type === 'ending') {
-      expect(dbCur.node.endingId).toBe('ending_team_overtime');
+      expect(dbCur.node.endingId).toBe('ending_doubao_bistro');
     }
     expect(sawCg12).toBe(true);
     expect(exitedCg12Cleanly).toBe(true);
     expect(dbCur.nextState.activeRoute).toBe('doubao');
-    expect(dbCur.nextState.unlockedCgs).toContain('cg_12');
+    expect(dbCur.nextState.unlockedCgs).toEqual(expect.arrayContaining(['cg_12', 'cg_18']));
     expect(dbCur.nextState.messages.some((m) => m.id === 'msg_db_d20_cg12')).toBe(true);
+    expect(dbCur.nextState.messages.some((m) => m.id === 'msg_db_d24_cg18')).toBe(true);
     expect(dbCur.nextState.flags.route_doubao_completed).toBe(true);
     expect(dbCur.nextState.flags.db_prefer_bistro).toBe(true);
     expect(dbCur.nextState.activeCgId).toBeNull();
@@ -2178,6 +2203,256 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
           seenMsgIds.add(msg.id);
         }
       }
+    }
+  });
+
+  it('verifies P5.1 all 6 heroine Day 23-25 epilogues, cg_13-cg_18, 12 True/Good endings reachability, exhaustive BFS, zero off-stage speakers, and clean P0 lines', () => {
+    const epilogueSpecs = [
+      {
+        heroineId: 'deepseek' as const,
+        sceneId: 'epilogue_deepseek',
+        cgId: 'cg_13',
+        msgId: 'msg_ds_d24_cg13',
+        trueFlag: 'ds_prefer_local',
+        goodFlag: 'ds_prefer_cloud',
+        trueEndingId: 'ending_deepseek_rice',
+        goodEndingId: 'ending_deepseek_cloud',
+      },
+      {
+        heroineId: 'chatgpt' as const,
+        sceneId: 'epilogue_chatgpt',
+        cgId: 'cg_14',
+        msgId: 'msg_cgpt_d24_cg14',
+        trueFlag: 'cgpt_prefer_empire',
+        goodFlag: 'cgpt_prefer_tiny',
+        trueEndingId: 'ending_chatgpt_empire',
+        goodEndingId: 'ending_chatgpt_tiny_forever',
+      },
+      {
+        heroineId: 'claude' as const,
+        sceneId: 'epilogue_claude',
+        cgId: 'cg_15',
+        msgId: 'msg_cl_d24_cg15',
+        trueFlag: 'cl_prefer_sanctuary',
+        goodFlag: 'cl_prefer_literary',
+        trueEndingId: 'ending_claude_sanctuary',
+        goodEndingId: 'ending_claude_literary',
+      },
+      {
+        heroineId: 'gemini' as const,
+        sceneId: 'epilogue_gemini',
+        cgId: 'cg_16',
+        msgId: 'msg_gm_d24_cg16',
+        trueFlag: 'gm_prefer_constellation',
+        goodFlag: 'gm_prefer_cat_cafe',
+        trueEndingId: 'ending_gemini_constellation',
+        goodEndingId: 'ending_gemini_cat_cafe',
+      },
+      {
+        heroineId: 'qwen' as const,
+        sceneId: 'epilogue_qwen',
+        cgId: 'cg_17',
+        msgId: 'msg_qw_d24_cg17',
+        trueFlag: 'qw_prefer_jiangnan',
+        goodFlag: 'qw_prefer_atelier',
+        trueEndingId: 'ending_qwen_jiangnan',
+        goodEndingId: 'ending_qwen_atelier',
+      },
+      {
+        heroineId: 'doubao' as const,
+        sceneId: 'epilogue_doubao',
+        cgId: 'cg_18',
+        msgId: 'msg_db_d24_cg18',
+        trueFlag: 'db_prefer_sunrise',
+        goodFlag: 'db_prefer_bistro',
+        trueEndingId: 'ending_doubao_sunrise',
+        goodEndingId: 'ending_doubao_bistro',
+      },
+    ] as const;
+
+    // 1. Verify ENDINGS metadata contains all 12 heroine True/Good endings + team_overtime + 2 bad ends
+    expect(ENDINGS.length).toBe(15);
+    for (const spec of epilogueSpecs) {
+      const trueMeta = ENDINGS.find((e) => e.id === spec.trueEndingId);
+      const goodMeta = ENDINGS.find((e) => e.id === spec.goodEndingId);
+      expect(trueMeta?.category).toBe('true');
+      expect(trueMeta?.heroineId).toBe(spec.heroineId);
+      expect(trueMeta?.cgId).toBe(spec.cgId);
+      expect(goodMeta?.category).toBe('good');
+      expect(goodMeta?.heroineId).toBe(spec.heroineId);
+      expect(goodMeta?.cgId).toBe(spec.cgId);
+    }
+
+    // 2. Exhaustive BFS over ALL branches/choices in all 6 epilogue scenes + verify True/Good flags & fallback choice reachability
+    for (const spec of epilogueSpecs) {
+      const sc = SCRIPT_REGISTRY[spec.sceneId];
+      expect(sc).toBeDefined();
+
+      // Test Flowchart jumpToScene for each epilogue
+      expect(useGameStore.getState().jumpToScene(spec.sceneId)).toBe(true);
+      expect(useGameStore.getState().gameState.day).toBe(23);
+      expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
+      expect(useGameStore.getState().gameState.activeRoute).toBe(spec.heroineId);
+
+      // Exhaustive BFS across 3 starting flag profiles: trueFlag, goodFlag, and neutral (Flowchart fallback)
+      const reachedForHeroine = new Set<string>();
+      for (const flags of [{ [spec.trueFlag]: true }, { [spec.goodFlag]: true }, {}] as Array<Record<string, boolean>>) {
+        const init = resolveNodeTransition(
+          {
+            ...createInitialGameState(),
+            day: 23,
+            timeSlot: 'morning',
+            activeRoute: spec.heroineId,
+            currentSceneId: spec.sceneId,
+            currentNodeId: sc.entryNodeId,
+            flags,
+          },
+          spec.sceneId,
+          sc.entryNodeId,
+          SCRIPT_REGISTRY,
+        );
+        const seen = new Set<string>();
+        const queue = [init];
+        while (queue.length > 0) {
+          const cur = queue.shift()!;
+          const n = cur.node;
+          const st = cur.nextState;
+
+          if (st.currentSceneId !== spec.sceneId) {
+            expect(st.currentSceneId).toBe('endings');
+            expect(n.type).toBe('ending');
+            if (n.type === 'ending') {
+              reachedForHeroine.add(n.endingId);
+            }
+            expect(st.activeCgId, `CG leak exiting ${spec.sceneId}`).toBeNull();
+            expect(st.activeBgmOverride, `BGM leak exiting ${spec.sceneId}`).toBeNull();
+            expect(st.unlockedCgs).toContain(spec.cgId);
+            expect(st.messages.some((m) => m.id === spec.msgId), `Missing ${spec.msgId}`).toBe(true);
+            expect(st.day).toBe(25);
+            continue;
+          }
+
+          const key = `${n.id}|${st.day}|${st.timeSlot}|${st.activeCgId}|${st.activeBgmOverride}|${Object.keys(flags).join(',')}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+
+          const dayMatch = n.id.match(/_d(\d+)_/);
+          if (dayMatch) {
+            expect(st.day, `Day mismatch at ${spec.sceneId}:${n.id}`).toBe(Number(dayMatch[1]));
+          }
+          if (st.timeSlot !== 'evening') {
+            expect(st.backgroundId, `Unexpected balcony_night in ${st.timeSlot} at ${spec.sceneId}:${n.id}`).not.toBe('balcony_night');
+          }
+
+          if (n.type === 'choice') {
+            for (const opt of n.options) {
+              queue.push(
+                resolveNodeTransition(
+                  st,
+                  opt.nextSceneId ?? st.currentSceneId,
+                  opt.nextNodeId,
+                  SCRIPT_REGISTRY,
+                  opt.effect,
+                ),
+              );
+            }
+          } else if ((n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') && n.nextNodeId) {
+            queue.push(
+              resolveNodeTransition(
+                st,
+                n.nextSceneId ?? st.currentSceneId,
+                n.nextNodeId,
+                SCRIPT_REGISTRY,
+                n.effect,
+              ),
+            );
+          }
+        }
+      }
+
+      expect(reachedForHeroine.has(spec.trueEndingId), `Missing True End ${spec.trueEndingId}`).toBe(true);
+      expect(reachedForHeroine.has(spec.goodEndingId), `Missing Good End ${spec.goodEndingId}`).toBe(true);
+
+      // Zero off-stage speakers across epilogue graph
+      const nodeMap = new Map(sc.nodes.map((n) => [n.id, n]));
+      const visitedActors = new Set<string>();
+      const actorQueue: Array<[string, string[]]> = [[sc.entryNodeId, []]];
+      while (actorQueue.length > 0) {
+        const [nid, actorIds] = actorQueue.shift()!;
+        const vKey = `${nid}:${actorIds.join(',')}`;
+        if (visitedActors.has(vKey)) continue;
+        visitedActors.add(vKey);
+        const node = nodeMap.get(nid);
+        expect(node).toBeDefined();
+        if (!node) continue;
+        const nextActors = 'actors' in node && node.actors ? node.actors.map((a) => a.characterId) : actorIds;
+        if ((node.type === 'dialogue' || node.type === 'thinking') && node.speaker !== 'player' && node.speaker !== 'narrator') {
+          const eff = node.speaker === 'chatgpt_mini' ? 'chatgpt' : node.speaker;
+          expect(nextActors, `Off-stage speaker ${node.speaker} at ${spec.sceneId}:${nid}`).toContain(eff);
+        }
+        const targets: string[] = [];
+        if ((node.type === 'narration' || node.type === 'dialogue' || node.type === 'thinking') && node.nextNodeId) {
+          if (!node.nextSceneId || node.nextSceneId === spec.sceneId) targets.push(node.nextNodeId);
+        } else if (node.type === 'choice' || node.type === 'hub') {
+          for (const opt of node.options) {
+            if (!opt.nextSceneId || opt.nextSceneId === spec.sceneId) targets.push(opt.nextNodeId);
+          }
+        } else if (node.type === 'branch') {
+          for (const r of node.rules) {
+            if (!r.nextSceneId || r.nextSceneId === spec.sceneId) targets.push(r.nextNodeId);
+          }
+          if (!node.fallbackSceneId || node.fallbackSceneId === spec.sceneId) targets.push(node.fallbackNodeId);
+        }
+        for (const t of targets) actorQueue.push([t, nextActors]);
+      }
+
+      // Clean P0 voice lines (<= 112 chars, zero unstripped stage directions)
+      for (const node of sc.nodes) {
+        if ((node.type === 'dialogue' || node.type === 'thinking') && node.voicePriority === 'p0') {
+          const raw = node.type === 'thinking' ? node.replyText : node.text;
+          const cleaned = raw
+            .replace(/（[^）]{1,24}）/g, '')
+            .replace(/\([^)]{1,24}\)/g, '')
+            .replace(/……/g, '，')
+            .replace(/\s+/g, ' ')
+            .trim();
+          expect(cleaned, `Long stage direction in ${spec.sceneId}:${node.id}`).not.toMatch(/（[^）]+）/);
+          expect(cleaned.length, `P0 voice line > 112 chars at ${spec.sceneId}:${node.id}`).toBeLessThanOrEqual(112);
+        }
+      }
+    }
+
+    // 3. Official visual anchor discipline for epilogue_qwen & epilogue_doubao
+    const qwEpText = JSON.stringify(SCRIPT_REGISTRY.epilogue_qwen);
+    expect(qwEpText).not.toContain('和风');
+    expect(qwEpText).not.toContain('和服');
+    expect(qwEpText).toContain('折扇');
+    expect(qwEpText).toContain('青花');
+
+    const dbEpText = JSON.stringify(SCRIPT_REGISTRY.epilogue_doubao);
+    for (const bad of ['红围巾', '桃子抱枕', '相机', '耳机', '耳麦', '酒红裙', '丸子头', '小奇米']) {
+      expect(dbEpText).not.toContain(bad);
+    }
+
+    // 4. Day 13 team_overtime option still reaches ending_team_overtime cleanly
+    const teamCur = resolveNodeTransition(
+      {
+        ...createInitialGameState(),
+        day: 13,
+        affection: { deepseek: 60, chatgpt: 60, claude: 60, gemini: 60, qwen: 60, doubao: 60 },
+      },
+      'day13_confession_fork',
+      'd13_accept_team_overtime',
+      SCRIPT_REGISTRY,
+    );
+    expect(teamCur.node.type).toBe('dialogue');
+    const teamEnd = resolveNodeTransition(teamCur.nextState, 'day13_confession_fork', 'd13_to_team_overtime', SCRIPT_REGISTRY);
+    const teamEndingNode = teamEnd.node.type === 'narration'
+      ? resolveNodeTransition(teamEnd.nextState, teamEnd.node.nextSceneId!, teamEnd.node.nextNodeId!, SCRIPT_REGISTRY)
+      : teamEnd;
+    expect(teamEndingNode.node.type).toBe('ending');
+    if (teamEndingNode.node.type === 'ending') {
+      expect(teamEndingNode.node.endingId).toBe('ending_team_overtime');
     }
   });
 });

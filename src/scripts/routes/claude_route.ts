@@ -2310,10 +2310,10 @@ export const routeClaude: SceneScript = {
       bgmOverride: null,
       sfx: 'chime',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'happy' }],
-      text: '橘棕长发少女微笑着挽紧你的手臂将脸颊贴上你肩头，星月交辉下见证着这份再无需防备的风雅誓约。（小克 Day 14–22 个人恋爱线圆满收束！Phase 5 `P5.1` 将在此衔接 Day 23–25 甜蜜恋人后日谈与 `cg_15` 双结局，当前先行平稳过渡至终章归宿——）',
+      text: '橘棕长发少女微笑着挽紧你的手臂将脸颊贴上你肩头，星月交辉下见证着这份再无需防备的风雅誓约——明天一早起，属于你们俩的安全屋后日谈即将温情开启。',
       effect: { dayDelta: 1, timeSlot: 'morning' },
-      nextSceneId: 'endings',
-      nextNodeId: 'ending_claude_sanctuary',
+      nextSceneId: 'epilogue_claude',
+      nextNodeId: 'cl_ep_d23_start',
     },
   ],
 };

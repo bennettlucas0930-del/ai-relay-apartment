@@ -645,6 +645,16 @@ export const day13ConfessionFork: SceneScript = {
           hint: '最高好感 / 羁绊自动引导（优先匹配前 12 天重点攻略对象）',
           nextNodeId: 'd13_highest_branch',
         },
+        {
+          id: 'd13_opt_team_overtime',
+          text: '暂不单线告白，坦诚告诉大家“我谁也不想放走，想把整座城中村公寓永远留在一起！”',
+          hint: '进入公寓全员合租线（保住全部住户与豆姐早点摊 · 可达《全员合租奇迹》）',
+          effect: {
+            activeRoute: 'true_harem',
+            setFlags: { d13_chosen_team_overtime: true },
+          },
+          nextNodeId: 'd13_accept_team_overtime',
+        },
       ],
     },
     {
@@ -1089,6 +1099,35 @@ export const day13ConfessionFork: SceneScript = {
       },
       nextSceneId: 'route_doubao',
       nextNodeId: 'db_d14_start',
+    },
+
+    // === 6.5 全员合租奇迹过渡（P5.2 将扩充全员真结局 cg_19 分支） ===
+    {
+      id: 'd13_accept_team_overtime',
+      type: 'dialogue',
+      speaker: 'player',
+      actors: [
+        { characterId: 'deepseek', slot: 'left', expression: 'happy' },
+        { characterId: 'chatgpt', slot: 'center', expression: 'shy' },
+        { characterId: 'doubao', slot: 'right', expression: 'happy' },
+      ],
+      text: '对不起让你们等这么久，可我真的舍不得让任何一个人孤单离开——从今晚起，咱们把整层楼盘下来，谁都别搬走，大家永远热闹住在一起！',
+      nextNodeId: 'd13_to_team_overtime',
+    },
+    {
+      id: 'd13_to_team_overtime',
+      type: 'narration',
+      cgId: null,
+      bgmOverride: null,
+      sfx: 'chime',
+      actors: [
+        { characterId: 'claude', slot: 'left', expression: 'happy' },
+        { characterId: 'qwen', slot: 'center', expression: 'happy' },
+        { characterId: 'gemini', slot: 'right', expression: 'happy' },
+      ],
+      text: '话音刚落，天台上的少女们互相看了一眼随即纷纷忍不住扑哧笑出声来——有人气鼓鼓嘟嘴说你贪心，却谁都没有松开拉着彼此衣角的手，整座公寓的热闹合租奇迹仍在继续。',
+      nextSceneId: 'endings',
+      nextNodeId: 'ending_team_overtime',
     },
 
     // === 7. 孤寡零好感分支（全员好感均 < 45，暂时优雅承接现有 Bad End，待 Phase 5 统一替换为 ending_lonely_boss） ===

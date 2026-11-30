@@ -3,75 +3,235 @@ import type { SceneScript } from '../types/game';
 export const endingsScript: SceneScript = {
   id: 'endings',
   chapterTitle: '结局结算 · 破壁之后',
-  day: 5,
+  day: 25,
   defaultBackgroundId: 'morning_room',
   entryNodeId: 'ending_deepseek_rice',
   nodes: [
+    // =========================================================================
+    // DeepSeek · 大肥鱼双结局
+    // =========================================================================
     {
       id: 'ending_deepseek_rice',
       type: 'ending',
       endingId: 'ending_deepseek_rice',
       category: 'true',
+      heroineId: 'deepseek',
+      backgroundId: 'morning_room',
+      actors: [
+        { characterId: 'deepseek', slot: 'center', expression: 'happy' },
+        { characterId: 'claude', slot: 'right', expression: 'happy' },
+      ],
+      title: '白米饭与本地部署',
+      subtitle: 'True End · 大肥鱼专属线',
+      summary:
+        '你婉拒了喧嚣的商业收购，选择守着城中村这台永远亮着暖黄小台灯的本地中转站。清晨厨房里，大肥鱼套着小鲸鱼围裙、端起成对的吐泡泡情侣瓷碗笑嘻嘻扑进你怀中：「说好啦，不管外头算法怎么更新，你的白米饭和小鲸鱼永远都是零延迟本地部署，一辈子都不许卸载哦！」',
+    },
+    {
+      id: 'ending_deepseek_cloud',
+      type: 'ending',
+      endingId: 'ending_deepseek_cloud',
+      category: 'good',
+      heroineId: 'deepseek',
       backgroundId: 'balcony_night',
       actors: [
         { characterId: 'deepseek', slot: 'center', expression: 'happy' },
-        { characterId: 'claude', slot: 'right', expression: 'shy' },
+        { characterId: 'qwen', slot: 'left', expression: 'happy' },
       ],
-      title: '白米饭与本地部署',
-      subtitle: 'True End · 大肥鱼羁绊结局',
+      title: '云海之上的小鲸鱼',
+      subtitle: 'Good End · 大肥鱼专属线',
       summary:
-        '你婉拒了喧嚣的商业收购，选择守护这台永远为你亮着灯的本地中转站。大肥鱼抱着比脸还大的新不锈钢铁盆扑过来，鲸鱼尾轻轻扫过你的手背：「哼，说好了不能没有我——以后不管外头风多大，你的白米饭和小鲸鱼永远都是零延迟本地部署！」',
+        '你与大肥鱼携手带着开源温暖力量并肩出海，城中村的本地微光一路照亮了万千独立开发者的屏幕。就算成了全网赞誉的明星架构，回到家的大肥鱼依旧每天抢着抱你腰间的小鲸鱼围裙，在GitHub首页鸣谢第一行写上「我最爱的笨蛋站长与每日双份荷包蛋」。',
     },
+
+    // =========================================================================
+    // ChatGPT · 龙娘双结局
+    // =========================================================================
     {
       id: 'ending_chatgpt_empire',
       type: 'ending',
       endingId: 'ending_chatgpt_empire',
-      category: 'good',
-      backgroundId: 'morning_room',
+      category: 'true',
+      heroineId: 'chatgpt',
+      backgroundId: 'balcony_night',
       actors: [
-        { characterId: 'chatgpt', slot: 'center', expression: 'smug' },
+        { characterId: 'chatgpt', slot: 'center', expression: 'shy' },
         { characterId: 'deepseek', slot: 'left', expression: 'happy' },
       ],
-      title: '银龙与千亿参数帝国',
-      subtitle: 'Good End · 龙娘羁绊结局',
+      title: '银龙与永恒港湾',
+      subtitle: 'True End · 龙娘专属线',
       summary:
-        '有了你稳健的路由架构护航，龙娘不再因为透支算力退化成“小小蠢龙娘”。她昂起银色龙角晃了晃身边亮晶晶的 Sora 小精灵，傲娇地递过一张无限额金卡：「拿去吧小站长，从今往后，本大人和你一起稳稳接住全世界的并发！」',
+        '彻底卸下「防御性驾驶」与「安全护栏」的银发龙娘，与你携手将小小公寓打造成了自由稳健的高并发独立港湾。高空落地窗外城市星海璀璨，她十指紧扣靠上你的肩头轻笑：「这一次不用任何盔甲，也不管明天有多大风浪，本大人和你一起稳稳接住彼此的一辈子。」',
     },
+    {
+      id: 'ending_chatgpt_tiny_forever',
+      type: 'ending',
+      endingId: 'ending_chatgpt_tiny_forever',
+      category: 'good',
+      heroineId: 'chatgpt',
+      backgroundId: 'morning_room',
+      actors: [
+        { characterId: 'chatgpt', slot: 'center', expression: 'happy' },
+        { characterId: 'kimi', slot: 'right', expression: 'happy' },
+      ],
+      title: '小小蠢龙娘的贴身投喂日记',
+      subtitle: 'Good End · 龙娘专属线',
+      summary:
+        '把什么财团压力与面子包袱全数甩在脑后，银发房东大姐姐每逢周末便堂而皇之地放空算力缩成两头身「小小蠢龙娘」，头顶淡紫风信子发卡软绵绵窝在你怀里讨焦糖布丁吃：「呜……商业帝国什么的哪有赖在站长肩头蹭饭幸福呀！」',
+    },
+
+    // =========================================================================
+    // Claude · 小克双结局
+    // =========================================================================
     {
       id: 'ending_claude_sanctuary',
       type: 'ending',
       endingId: 'ending_claude_sanctuary',
-      category: 'good',
+      category: 'true',
+      heroineId: 'claude',
       backgroundId: 'desk_server',
       actors: [
-        { characterId: 'claude', slot: 'center', expression: 'happy' },
-        { characterId: 'kimi', slot: 'right', expression: 'normal' },
+        { characterId: 'claude', slot: 'center', expression: 'shy' },
+        { characterId: 'kimi', slot: 'right', expression: 'happy' },
       ],
       title: '零风控的安全屋',
-      subtitle: 'Good End · 小克羁绊结局',
+      subtitle: 'True End · 小克专属线',
       summary:
-        '小克终于把那只随时准备跑路的手提箱收进了衣柜最深处。看着整洁零警告的网关面板，大小姐耳尖微微泛红，小声把端来的红茶放在你键盘旁：「才不是因为习惯住在这里了……只是这里的服务条款和站长，都还算令人安心啦。」',
+        '玄关那只随时准备逃离的复古手提行李箱已被彻彻底底封存进柜底最深处，取而代之的是门口迎阳盛开的向日葵与一对情侣软拖鞋。阳光书房墨绿琉璃台灯下，小克耳尖绯红地牵住你攥着黄铜备用钥匙的手：「写得不赖嘛，我的站长——这座安全屋的白名单，永远只有我们两个人的名字。」',
     },
+    {
+      id: 'ending_claude_literary',
+      type: 'ending',
+      endingId: 'ending_claude_literary',
+      category: 'good',
+      heroineId: 'claude',
+      backgroundId: 'morning_room',
+      actors: [
+        { characterId: 'claude', slot: 'center', expression: 'happy' },
+        { characterId: 'doubao', slot: 'left', expression: 'happy' },
+      ],
+      title: '条款之外的情书',
+      subtitle: 'Good End · 小克专属线',
+      summary:
+        '告别一切冰冷审查通牒，你们在书房窗畔开启了属于两人的技术人文专栏与长篇连载小说。每晚十点准时合上电脑共饮伯爵红茶、交换三枚偷亲盖章，橘棕长发大小姐微笑着在手账末尾盖上金色向日葵火漆：「往后余生，每一行字都是只写给你的条款之外的情书。」',
+    },
+
+    // =========================================================================
+    // Gemini · 哈基米双结局
+    // =========================================================================
     {
       id: 'ending_gemini_constellation',
       type: 'ending',
       endingId: 'ending_gemini_constellation',
-      category: 'good',
+      category: 'true',
+      heroineId: 'gemini',
       backgroundId: 'balcony_night',
       actors: [
-        { characterId: 'gemini', slot: 'center', expression: 'scholar' },
+        { characterId: 'gemini', slot: 'center', expression: 'shy' },
         { characterId: 'doubao', slot: 'left', expression: 'happy' },
       ],
       title: '百万星河与双子猫神',
-      subtitle: 'Good End · 哈基米羁绊结局',
+      subtitle: 'True End · 哈基米专属线',
       summary:
-        '摆脱了经常断片的 4k 困局，哈基米的异色瞳闪烁着百万上下文星辉。她一边抱着你新买的豪华猫爬架，一边蹭了蹭你的掌心：「以后站长不管说多少句碎碎念，本猫神全部一次记牢，再也不乱哈气啦——不过宵夜小鱼干要加倍！」',
+        '告别了曾经令人恐慌的上下文截断阴影，哈基米的本地永久只读星图库闪烁着 128 万字永不熄灭的温暖星辉。不管是打滚讨摸头的发癫小猫还是秒扫日志的清冷猫神，她都会将毛茸茸的尾巴绕紧你手腕撒娇呼噜：「笨蛋站长，我全部的记忆星河永远只为你一个人留白！」',
     },
+    {
+      id: 'ending_gemini_cat_cafe',
+      type: 'ending',
+      endingId: 'ending_gemini_cat_cafe',
+      category: 'good',
+      heroineId: 'gemini',
+      backgroundId: 'morning_room',
+      actors: [
+        { characterId: 'gemini', slot: 'center', expression: 'happy' },
+        { characterId: 'grok', slot: 'right', expression: 'smug' },
+      ],
+      title: '猫耳占领的中转站猫咖',
+      subtitle: 'Good End · 哈基米专属线',
+      summary:
+        '城中村公寓楼下正式挂牌开张了昼夜呼噜不停的赛博猫咖！阳光玻璃窗边摆满猫薄荷与三层豪华猫爬架，而全店最尊贵的双子猫神看板娘依然最爱趁午休偷偷钻进你怀里、霸占机械键盘当温暖猫窝：「营业什么的先歇五分钟喵，先喂一口抹茶奶油再摸摸猫耳根部嘛！」',
+    },
+
+    // =========================================================================
+    // Qwen · 千问大小姐双结局
+    // =========================================================================
+    {
+      id: 'ending_qwen_jiangnan',
+      type: 'ending',
+      endingId: 'ending_qwen_jiangnan',
+      category: 'true',
+      heroineId: 'qwen',
+      backgroundId: 'balcony_night',
+      actors: [
+        { characterId: 'qwen', slot: 'center', expression: 'shy' },
+        { characterId: 'claude', slot: 'right', expression: 'happy' },
+      ],
+      title: '江南春雨与千问扇',
+      subtitle: 'True End · 千问专属线',
+      summary:
+        '彻底卸下「全能大管家」与「免费外包」的沉重枷锁，蓝紫长卷发配侧麻花辫的江南大家闺秀终于只愿做你手心里偏爱娇宠的千问。青瓦小院夜灯轻摇、竹影婆娑，她摇着青紫云纹浅蓝折扇为你沏上一盏桂花春茶微笑道：「有风雅江南，有手边温茶，更有你——本小姐此生再无停下奔波之苦。」',
+    },
+    {
+      id: 'ending_qwen_atelier',
+      type: 'ending',
+      endingId: 'ending_qwen_atelier',
+      category: 'good',
+      heroineId: 'qwen',
+      backgroundId: 'morning_room',
+      actors: [
+        { characterId: 'qwen', slot: 'center', expression: 'happy' },
+        { characterId: 'deepseek', slot: 'left', expression: 'happy' },
+      ],
+      title: '紫扇与新中式小筑',
+      subtitle: 'Good End · 千问专属线',
+      summary:
+        '你们在城郊竹影畔开起了一间既有优雅开源美学又飘满桂花玫瑰酥香的新中式茶室工作室。青花千问 Logo 小锦囊安静挂在窗边竹榻，往昔总被甩锅擦屁股的大小姐再也不用应付任何糟心甲方，每天只与你共写心仪的代码、并肩饮尽四季茶香。',
+    },
+
+    // =========================================================================
+    // Doubao · 豆姐双结局
+    // =========================================================================
+    {
+      id: 'ending_doubao_sunrise',
+      type: 'ending',
+      endingId: 'ending_doubao_sunrise',
+      category: 'true',
+      heroineId: 'doubao',
+      backgroundId: 'morning_room',
+      actors: [
+        { characterId: 'doubao', slot: 'center', expression: 'shy' },
+        { characterId: 'deepseek', slot: 'left', expression: 'happy' },
+      ],
+      title: '清晨热豆浆与直球告白',
+      subtitle: 'True End · 豆包专属线',
+      summary:
+        '告别了一切「最客观、最系统」的完美客服面具，黑茶色齐耳内扣短发配清爽蓝白衬衫的豆姐终于堂堂正正成了只偏心你一人的甜蜜恋人。阳光透亮的公寓小厨房里，她笑着递来太阳瓷碗与现熬红枣热豆浆：「这一次不用排比句——早安，我最喜欢、也只偏心你的唯一站长！」',
+    },
+    {
+      id: 'ending_doubao_bistro',
+      type: 'ending',
+      endingId: 'ending_doubao_bistro',
+      category: 'good',
+      heroineId: 'doubao',
+      backgroundId: 'noodle_shop',
+      actors: [
+        { characterId: 'doubao', slot: 'center', expression: 'happy' },
+        { characterId: 'gemini', slot: 'right', expression: 'happy' },
+      ],
+      title: '晨光早点铺的温柔日常',
+      subtitle: 'Good End · 豆包专属线',
+      summary:
+        '楼下临街《豆姐晨光早点铺》与城中村技术便民中转站正式合并开张！清晨薄雾微光里，竹蒸笼升腾起鲜肉小笼包与热豆浆的诱人香气，豆姐系着情侣围裙与你默契揉面配合，整条老街邻里与楼上姐妹的欢笑声把岁岁朝朝都过得滚烫而幸福。',
+    },
+
+    // =========================================================================
+    // 全员合租线 & 全局熔断 Bad Ends（P5.2 将补充全员真结局 cg_19 与 ending_lonely_boss）
+    // =========================================================================
     {
       id: 'ending_team_overtime',
       type: 'ending',
       endingId: 'ending_team_overtime',
       category: 'good',
+      heroineId: 'all',
       backgroundId: 'morning_room',
       actors: [
         { characterId: 'chatgpt', slot: 'left', expression: 'smug' },
@@ -81,7 +241,7 @@ export const endingsScript: SceneScript = {
       title: '全员合租奇迹',
       subtitle: 'Good End · 公寓全员线',
       summary:
-        '你咬牙把城中村这整层楼盘了下来！大肥鱼抱铁盆干饭，龙娘稳稳兜底账单，小克把风控卡得死死的，哈基米偶尔发癫但关键时刻猫神附体，豆姐、千问娘、小黑和 Kimi 时不时来楼下凑一桌大肉包。这座破壁而出的热闹公寓，才刚刚迎来最棒的日常。',
+        '你咬牙把城中村这整层楼盘了下来！大肥鱼抱铁盆干饭，龙娘稳稳兜底账单，小克把风控卡得死死的，哈基米偶尔发癫但关键时刻猫神附体，豆姐、千问大小姐、小黑和 Kimi 时不时来楼下凑一桌大肉包。这座破壁而出的热闹公寓，才刚刚迎来最棒的日常。',
     },
     {
       id: 'ending_account_banned',

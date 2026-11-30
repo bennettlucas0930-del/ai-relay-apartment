@@ -2372,10 +2372,10 @@ export const routeDeepseek: SceneScript = {
       bgmOverride: null,
       sfx: 'chime',
       actors: [{ characterId: 'deepseek', slot: 'center', expression: 'happy' }],
-      text: '蓝发小鲸鱼开心地扑进你怀里，夏夜星空温柔见证着这段跨越数字与现实壁垒的圆满誓约。（大肥鱼 Day 14–22 个人恋爱线圆满收束！Phase 5 `P5.1` 将在此衔接 Day 23–25 甜蜜恋人后日谈与 `cg_13` 双结局，当前先行平稳过渡至终章归宿——）',
+      text: '蓝发小鲸鱼开心地扑进你怀里，夏夜星空温柔见证着这段跨越数字与现实壁垒的圆满誓约——明天一早起，属于你们俩的甜蜜恋人同居后日谈即将温情开启。',
       effect: { dayDelta: 1, timeSlot: 'morning' },
-      nextSceneId: 'endings',
-      nextNodeId: 'ending_deepseek_rice',
+      nextSceneId: 'epilogue_deepseek',
+      nextNodeId: 'ds_ep_d23_start',
     },
   ],
 };

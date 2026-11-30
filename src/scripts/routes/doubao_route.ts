@@ -2156,10 +2156,10 @@ export const routeDoubao: SceneScript = {
       bgmOverride: null,
       sfx: 'chime',
       actors: [{ characterId: 'doubao', slot: 'center', expression: 'happy' }],
-      text: '清爽短发的豆姐笑眯眯地踮脚亲了亲你的脸颊，牵紧你的手指望向星辉映照下的城市远景。（豆姐 Day 14–22 个人恋爱线圆满收束！Phase 5 `P5.1` 将在此衔接 Day 23–25 甜蜜恋人后日谈与 `cg_18` 双结局，当前先行平稳过渡至现有对应结局——）',
+      text: '清爽短发的豆姐笑眯眯地踮脚亲了亲你的脸颊，牵紧你的手指望向星辉映照下的城市远景——明天一早起，属于你们俩的小厨房晨光后日谈即将温情开启。',
       effect: { dayDelta: 1, timeSlot: 'morning' },
-      nextSceneId: 'endings',
-      nextNodeId: 'ending_team_overtime',
+      nextSceneId: 'epilogue_doubao',
+      nextNodeId: 'db_ep_d23_start',
     },
   ],
 };

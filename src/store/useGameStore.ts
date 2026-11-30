@@ -732,17 +732,17 @@ export const useGameStore = create<GameStoreState>()(
                 : 'morning';
 
         const safeActiveRoute: ActiveRouteId =
-          sceneId === 'route_deepseek'
+          sceneId === 'route_deepseek' || sceneId === 'epilogue_deepseek'
             ? 'deepseek'
-            : sceneId === 'route_chatgpt'
+            : sceneId === 'route_chatgpt' || sceneId === 'epilogue_chatgpt'
               ? 'chatgpt'
-              : sceneId === 'route_claude'
+              : sceneId === 'route_claude' || sceneId === 'epilogue_claude'
                 ? 'claude'
-                : sceneId === 'route_gemini'
+                : sceneId === 'route_gemini' || sceneId === 'epilogue_gemini'
                   ? 'gemini'
-                  : sceneId === 'route_qwen'
+                  : sceneId === 'route_qwen' || sceneId === 'epilogue_qwen'
                     ? 'qwen'
-                    : sceneId === 'route_doubao'
+                    : sceneId === 'route_doubao' || sceneId === 'epilogue_doubao'
                       ? 'doubao'
                       : sceneId.startsWith('day')
                         ? 'common'

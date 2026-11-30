@@ -2296,10 +2296,10 @@ export const routeChatgpt: SceneScript = {
       bgmOverride: null,
       sfx: 'chime',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'happy' }],
-      text: '银白龙角大姐姐微笑着踮脚亲吻了一下你的脸颊，Sora 小精灵在星空背景中画出一道绚烂而温暖的流星轨迹。（龙娘 Day 14–22 个人恋爱线圆满收束！Phase 5 `P5.1` 将在此衔接 Day 23–25 甜蜜恋人后日谈与 `cg_14` 双结局，当前先行平稳过渡至终章归宿——）',
+      text: '银白龙角大姐姐微笑着踮脚亲吻了一下你的脸颊，Sora 小精灵在星空背景中画出一道绚烂而温暖的流星轨迹——明天一早起，属于你们俩的娇气撒娇后日谈即将温情开启。',
       effect: { dayDelta: 1, timeSlot: 'morning' },
-      nextSceneId: 'endings',
-      nextNodeId: 'ending_chatgpt_empire',
+      nextSceneId: 'epilogue_chatgpt',
+      nextNodeId: 'cgpt_ep_d23_start',
     },
   ],
 };

@@ -2213,10 +2213,10 @@ export const routeGemini: SceneScript = {
       bgmOverride: null,
       sfx: 'chime',
       actors: [{ characterId: 'gemini', slot: 'center', expression: 'happy' }],
-      text: '异色瞳猫耳少女开心扑进你怀中用毛茸茸长尾巴绕紧你的手腕，璀璨星空下定格了这份跨越一切记忆边界的永恒诺言。（哈基米 Day 14–22 个人恋爱线圆满收束！Phase 5 `P5.1` 将在此衔接 Day 23–25 甜蜜恋人后日谈与 `cg_16` 双结局，当前先行平稳过渡至终章归宿——）',
+      text: '异色瞳猫耳少女开心扑进你怀中用毛茸茸长尾巴绕紧你的手腕，璀璨星空下定格了这份跨越一切记忆边界的永恒诺言——明天一早起，属于你们俩的猫窝甜宠后日谈即将温情开启。',
       effect: { dayDelta: 1, timeSlot: 'morning' },
-      nextSceneId: 'endings',
-      nextNodeId: 'ending_gemini_constellation',
+      nextSceneId: 'epilogue_gemini',
+      nextNodeId: 'gm_ep_d23_start',
     },
   ],
 };

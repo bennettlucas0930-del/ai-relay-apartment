@@ -31,7 +31,12 @@ const ROADMAP_CHAPTERS: FlowchartChapterMeta[] = [
   { sceneId: 'route_gemini', dayLabel: 'Day 14–22', title: '哈基米个人线 · 全部上下文都是你', act: 'route', summary: '猫咖抓娃娃约会、护食哈气吃醋、截断恐慌倾诉、百万记忆保卫战与流星雨告白 CG（cg_10）。' },
   { sceneId: 'route_qwen', dayLabel: 'Day 14–22', title: '千问大小姐个人线 · 竹影茶廊不再做外包', act: 'route', summary: '游船茶楼与夜市奶茶、折扇拍桌吃醋、卸下大管家重担自白、开源反击与竹影告白 CG（cg_11）。' },
   { sceneId: 'route_doubao', dayLabel: 'Day 14–22', title: '豆姐个人线 · 告别客观面具的直球牵手', act: 'route', summary: '早市豆浆与公园长椅吃醋、雨夜角色反转倾诉、三秒硬核救场与落日告白 CG（cg_12）。' },
-  { sceneId: 'endings', dayLabel: 'Day 23–25', title: '恋人后日谈与全员破壁奇迹', act: 'epilogue', summary: 'True / Good / 全员真结局终章。' },
+  { sceneId: 'epilogue_deepseek', dayLabel: 'Day 23–25', title: '大肥鱼后日谈 · 白衬衫与双份白米饭', act: 'epilogue', summary: '新居同居甜蜜日常、白衬衫早安 CG（cg_13）与 True/Good 双结局。' },
+  { sceneId: 'epilogue_chatgpt', dayLabel: 'Day 23–25', title: '龙娘后日谈 · 午后沙发的娇气特权', act: 'epilogue', summary: '星海甜宠同居日常、大小龙娘贴贴 CG（cg_14）与 True/Good 双结局。' },
+  { sceneId: 'epilogue_claude', dayLabel: 'Day 23–25', title: '小克后日谈 · 向日葵玄关与安全协议', act: 'epilogue', summary: '旧书店手账与书房相拥 CG（cg_15）、零风控或情书双结局。' },
+  { sceneId: 'epilogue_gemini', dayLabel: 'Day 23–25', title: '哈基米后日谈 · 霸占键盘的专属猫窝', act: 'epilogue', summary: '花鸟街大头贴与键盘猫窝呼噜 CG（cg_16）、星河或猫咖双结局。' },
+  { sceneId: 'epilogue_qwen', dayLabel: 'Day 23–25', title: '千问后日谈 · 江南小院与紫扇茶香', act: 'epilogue', summary: '水乡小院夜灯沏茶赏月 CG（cg_17）、江南春雨或新中式小筑双结局。' },
+  { sceneId: 'epilogue_doubao', dayLabel: 'Day 23–25', title: '豆姐后日谈 · 小厨房晨光与热豆浆', act: 'epilogue', summary: '早市街坊烟火与热豆浆晨光 CG（cg_18）、直球恋人或早点铺双结局。' },
 ];
 
 const ACT_LABEL: Record<FlowchartChapterMeta['act'], string> = {
