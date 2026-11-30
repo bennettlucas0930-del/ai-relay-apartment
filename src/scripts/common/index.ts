@@ -19,11 +19,10 @@ import { hub5Events } from './hub5_events';
 import { hub6Events } from './hub6_events';
 import { hub7Events } from './hub7_events';
 import { hub8Events } from './hub8_events';
-import { day5FinaleRoutes } from '../day5_finale_routes';
 import type { SceneScript } from '../../types/game';
 
 /**
- * 共通线剧本分片目录（P3.3 已扩写 Day 0–12 + Hub #1–#8；保留 day5_finale_routes 作为临时衔接出口直至 P4.1 接入 Day 13）
+ * 共通线剧本分片目录（Day 0–12 + Hub #1–#8 完整闭环，无临时过渡节点）
  */
 export const COMMON_SCRIPTS: SceneScript[] = [
   day0Prologue,
@@ -40,12 +39,11 @@ export const COMMON_SCRIPTS: SceneScript[] = [
   day7StargazingCat,
   hub5Events,
   day8DragonCrumble,
-  day9DragonDessert,
   hub6Events,
+  day9DragonDessert,
   day10RainFestival,
   hub7Events,
   day11JealousHotpot,
   hub8Events,
   day12ConfessionEve,
-  day5FinaleRoutes,
 ];

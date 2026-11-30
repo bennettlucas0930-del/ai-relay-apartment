@@ -430,6 +430,8 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       'route_chatgpt',
       'route_claude',
       'route_gemini',
+      'route_qwen',
+      'route_doubao',
     ]);
     const requiredKeys: string[] = [];
     for (const [sceneId, scene] of Object.entries(SCRIPT_REGISTRY)) {
@@ -528,8 +530,8 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(useGameStore.getState().gameState.currentNodeId).toBe('d0_overflow');
 
     // Flowchart 跳转验证（含从高天数回跳与从 Bad End 脱困）
-    expect(useGameStore.getState().jumpToScene('day5_finale_routes')).toBe(true);
-    expect(useGameStore.getState().gameState.day).toBe(5);
+    expect(useGameStore.getState().jumpToScene('day12_confession_eve')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(12);
     expect(useGameStore.getState().jumpToScene('day1_checkin')).toBe(true);
     expect(useGameStore.getState().gameState.currentSceneId).toBe('day1_checkin');
     expect(useGameStore.getState().gameState.day).toBe(1);
@@ -720,6 +722,8 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
           'route_chatgpt',
           'route_claude',
           'route_gemini',
+          'route_qwen',
+          'route_doubao',
         ],
         onJumpToScene: () => {},
         onClose: () => {},
@@ -731,6 +735,8 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(flowchartHtml).toContain('flowchart-node-route_chatgpt');
     expect(flowchartHtml).toContain('flowchart-node-route_claude');
     expect(flowchartHtml).toContain('flowchart-node-route_gemini');
+    expect(flowchartHtml).toContain('flowchart-node-route_qwen');
+    expect(flowchartHtml).toContain('flowchart-node-route_doubao');
     expect(flowchartHtml).toContain('跳转到此章节');
 
     const codexHtml = renderToStaticMarkup(
@@ -1263,7 +1269,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     walkHub('day10_rain_festival', 'd10_hub7', 'day10_rain_festival', 'd10_night_return', 10);
     walkHub('day11_jealous_hotpot', 'd11_hub8', 'day11_jealous_hotpot', 'd11_night_return', 11);
 
-    // Full Day 0 -> Day 12 -> Day 13 -> route_deepseek / day5_finale_routes -> Ending simulation
+    // Full Day 0 -> Day 12 -> Day 13 -> route_qwen (Day 14-22) -> Ending simulation
     let cur = resolveNodeTransition(createInitialGameState(), 'day0_prologue', 'd0_start', SCRIPT_REGISTRY);
     let steps = 0;
     while (steps < 2000 && cur.node.type !== 'ending') {
@@ -1312,11 +1318,11 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     }
 
     expect(cur.node.type).toBe('ending');
-    expect(cur.nextState.day).toBe(13);
+    expect(cur.nextState.day).toBe(23);
     expect(cur.nextState.activeCgId).toBeNull();
     expect(cur.nextState.activeBgmOverride).toBeNull();
     expect(cur.nextState.unlockedCgs).toEqual(
-      expect.arrayContaining(['cg_01', 'cg_02', 'cg_03', 'cg_04', 'cg_05', 'cg_06']),
+      expect.arrayContaining(['cg_01', 'cg_02', 'cg_03', 'cg_04', 'cg_05', 'cg_06', 'cg_11']),
     );
   });
 
@@ -1374,22 +1380,16 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       bondRank: { deepseek: 1, chatgpt: 1, claude: 0, gemini: 0, qwen: 0, doubao: 4 },
     };
     const doubaoGuided = resolveNodeTransition(doubaoFocusedState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
-    expect(doubaoGuided.node.id).toBe('d13_placeholder_doubao');
-    const doubaoGuidedNext = resolveNodeTransition(
-      doubaoGuided.nextState,
-      'day13_confession_fork',
-      'd13_placeholder_doubao_2',
-      SCRIPT_REGISTRY,
-    );
-    const d13PhDb2 = SCRIPT_REGISTRY.day13_confession_fork.nodes.find((n) => n.id === 'd13_placeholder_doubao_2');
-    const toPlaceholderFinale = resolveNodeTransition(
-      doubaoGuidedNext.nextState,
-      'day5_finale_routes',
-      'd5_start',
-      SCRIPT_REGISTRY,
-      d13PhDb2?.type === 'narration' ? d13PhDb2.effect : undefined,
-    );
-    expect(toPlaceholderFinale.nextState.activeRoute).toBe('doubao');
+    expect(doubaoGuided.node.id).toBe('d13_accept_doubao');
+
+    const qwenPreCheckState = {
+      ...createInitialGameState(),
+      day: 13,
+      affection: { deepseek: 55, chatgpt: 50, claude: 48, gemini: 45, qwen: 91, doubao: 50 },
+      bondRank: { deepseek: 1, chatgpt: 1, claude: 0, gemini: 0, qwen: 4, doubao: 0 },
+    };
+    const qwenPreCheck = resolveNodeTransition(qwenPreCheckState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
+    expect(qwenPreCheck.node.id).toBe('d13_accept_qwen');
 
     // 3. Full walkthrough of DeepSeek Day 14-22 route from Day 13 choice -> cg_07 -> clean exit -> ending_deepseek_rice
     let dsCur = resolveNodeTransition(
@@ -1546,13 +1546,15 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       expect(cgptVisitedDays.has(d), `ChatGPT route missing day ${d}`).toBe(true);
     }
 
-    // 5. Zero off-stage speakers across Day 13, DeepSeek, ChatGPT, Claude, and Gemini routes
+    // 5. Zero off-stage speakers across Day 13 and all 6 heroine routes
     for (const sid of [
       'day13_confession_fork',
       'route_deepseek',
       'route_chatgpt',
       'route_claude',
       'route_gemini',
+      'route_qwen',
+      'route_doubao',
     ] as const) {
       const scene = SCRIPT_REGISTRY[sid];
       const nodeMap = new Map(scene.nodes.map((n) => [n.id, n]));
@@ -1608,6 +1610,14 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(useGameStore.getState().gameState.day).toBe(14);
     expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
     expect(useGameStore.getState().gameState.activeRoute).toBe('gemini');
+    expect(useGameStore.getState().jumpToScene('route_qwen')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(14);
+    expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
+    expect(useGameStore.getState().gameState.activeRoute).toBe('qwen');
+    expect(useGameStore.getState().jumpToScene('route_doubao')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(14);
+    expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
+    expect(useGameStore.getState().gameState.activeRoute).toBe('doubao');
   });
 
   it('verifies P4.3 Day 13 -> Claude (cg_09) & Gemini (cg_10) Day 14-22 routes, exact HUD day/timeSlot transitions, and Day 22 future choices', () => {
@@ -1887,6 +1897,254 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
           );
         }
       }
+    }
+  });
+
+  it('verifies P4.4 Day 13 -> Qwen (cg_11) & Doubao (cg_12) Day 14-22 routes, exhaustive BFS over ALL choice branches, exact HUD day/timeSlot transitions, and official visual anchor discipline', () => {
+    // 1. Day 13 highest-affection guide for Qwen & Doubao
+    const qwenFocusedState = {
+      ...createInitialGameState(),
+      day: 13,
+      timeSlot: 'evening' as const,
+      affection: { deepseek: 50, chatgpt: 50, claude: 50, gemini: 50, qwen: 90, doubao: 50 },
+      bondRank: { deepseek: 1, chatgpt: 1, claude: 1, gemini: 1, qwen: 5, doubao: 1 },
+      flags: { hub8_dated_qwen: true },
+    };
+    const qwGuided = resolveNodeTransition(qwenFocusedState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
+    expect(qwGuided.node.id).toBe('d13_accept_qwen');
+
+    const doubaoFocusedState = {
+      ...createInitialGameState(),
+      day: 13,
+      timeSlot: 'evening' as const,
+      affection: { deepseek: 50, chatgpt: 50, claude: 50, gemini: 50, qwen: 50, doubao: 92 },
+      bondRank: { deepseek: 1, chatgpt: 1, claude: 1, gemini: 1, qwen: 1, doubao: 5 },
+      flags: { hub8_dated_doubao: true },
+    };
+    const dbGuided = resolveNodeTransition(doubaoFocusedState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
+    expect(dbGuided.node.id).toBe('d13_accept_doubao');
+
+    // 2. Full walkthrough of Qwen Day 14-22 route from Day 13 choice -> cg_11 -> clean exit -> ending_team_overtime
+    let qwCur = resolveNodeTransition(
+      qwenFocusedState,
+      'day13_confession_fork',
+      'd13_confession_choice',
+      SCRIPT_REGISTRY,
+    );
+    const qwOpt = qwCur.node.type === 'choice' ? qwCur.node.options.find((o) => o.id === 'd13_opt_qwen') : undefined;
+    expect(qwOpt).toBeDefined();
+    qwCur = resolveNodeTransition(
+      qwCur.nextState,
+      qwOpt!.nextSceneId ?? qwCur.nextState.currentSceneId,
+      qwOpt!.nextNodeId,
+      SCRIPT_REGISTRY,
+      qwOpt!.effect,
+    );
+
+    const qwVisitedDays = new Set<number>();
+    let sawCg11 = false;
+    let exitedCg11Cleanly = false;
+    for (let step = 0; step < 500 && qwCur.node.type !== 'ending'; step += 1) {
+      if (qwCur.nextState.currentSceneId === 'route_qwen') {
+        qwVisitedDays.add(qwCur.nextState.day);
+      }
+      if (qwCur.nextState.activeCgId === 'cg_11') {
+        sawCg11 = true;
+        expect(qwCur.nextState.activeBgmOverride).toBe('sweet_ending');
+      } else if (sawCg11 && qwCur.nextState.activeCgId === null) {
+        exitedCg11Cleanly = true;
+        expect(qwCur.nextState.activeBgmOverride).toBeNull();
+      }
+      const n = qwCur.node;
+      if (n.type === 'choice') {
+        const opt = n.id === 'qw_d22_choice' ? n.options[1] : n.options[0];
+        qwCur = resolveNodeTransition(
+          qwCur.nextState,
+          opt.nextSceneId ?? qwCur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+        );
+      } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        qwCur = resolveNodeTransition(
+          qwCur.nextState,
+          n.nextSceneId ?? qwCur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+        );
+      } else break;
+    }
+    expect(qwCur.node.type).toBe('ending');
+    if (qwCur.node.type === 'ending') {
+      expect(qwCur.node.endingId).toBe('ending_team_overtime');
+    }
+    expect(sawCg11).toBe(true);
+    expect(exitedCg11Cleanly).toBe(true);
+    expect(qwCur.nextState.activeRoute).toBe('qwen');
+    expect(qwCur.nextState.unlockedCgs).toContain('cg_11');
+    expect(qwCur.nextState.messages.some((m) => m.id === 'msg_qw_d20_cg11')).toBe(true);
+    expect(qwCur.nextState.flags.route_qwen_completed).toBe(true);
+    expect(qwCur.nextState.flags.qw_prefer_atelier).toBe(true);
+    expect(qwCur.nextState.activeCgId).toBeNull();
+    expect(qwCur.nextState.activeBgmOverride).toBeNull();
+    for (let d = 14; d <= 22; d += 1) {
+      expect(qwVisitedDays.has(d), `Qwen route missing day ${d}`).toBe(true);
+    }
+
+    // 3. Full walkthrough of Doubao Day 14-22 route from Day 13 choice -> cg_12 -> clean exit -> ending_team_overtime
+    let dbCur = resolveNodeTransition(
+      doubaoFocusedState,
+      'day13_confession_fork',
+      'd13_confession_choice',
+      SCRIPT_REGISTRY,
+    );
+    const dbOpt = dbCur.node.type === 'choice' ? dbCur.node.options.find((o) => o.id === 'd13_opt_doubao') : undefined;
+    expect(dbOpt).toBeDefined();
+    dbCur = resolveNodeTransition(
+      dbCur.nextState,
+      dbOpt!.nextSceneId ?? dbCur.nextState.currentSceneId,
+      dbOpt!.nextNodeId,
+      SCRIPT_REGISTRY,
+      dbOpt!.effect,
+    );
+
+    const dbVisitedDays = new Set<number>();
+    let sawCg12 = false;
+    let exitedCg12Cleanly = false;
+    for (let step = 0; step < 500 && dbCur.node.type !== 'ending'; step += 1) {
+      if (dbCur.nextState.currentSceneId === 'route_doubao') {
+        dbVisitedDays.add(dbCur.nextState.day);
+      }
+      if (dbCur.nextState.activeCgId === 'cg_12') {
+        sawCg12 = true;
+        expect(dbCur.nextState.activeBgmOverride).toBe('sweet_ending');
+      } else if (sawCg12 && dbCur.nextState.activeCgId === null) {
+        exitedCg12Cleanly = true;
+        expect(dbCur.nextState.activeBgmOverride).toBeNull();
+      }
+      const n = dbCur.node;
+      if (n.type === 'choice') {
+        const opt = n.id === 'db_d22_choice' ? n.options[1] : n.options[0];
+        dbCur = resolveNodeTransition(
+          dbCur.nextState,
+          opt.nextSceneId ?? dbCur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+        );
+      } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        dbCur = resolveNodeTransition(
+          dbCur.nextState,
+          n.nextSceneId ?? dbCur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+        );
+      } else break;
+    }
+    expect(dbCur.node.type).toBe('ending');
+    if (dbCur.node.type === 'ending') {
+      expect(dbCur.node.endingId).toBe('ending_team_overtime');
+    }
+    expect(sawCg12).toBe(true);
+    expect(exitedCg12Cleanly).toBe(true);
+    expect(dbCur.nextState.activeRoute).toBe('doubao');
+    expect(dbCur.nextState.unlockedCgs).toContain('cg_12');
+    expect(dbCur.nextState.messages.some((m) => m.id === 'msg_db_d20_cg12')).toBe(true);
+    expect(dbCur.nextState.flags.route_doubao_completed).toBe(true);
+    expect(dbCur.nextState.flags.db_prefer_bistro).toBe(true);
+    expect(dbCur.nextState.activeCgId).toBeNull();
+    expect(dbCur.nextState.activeBgmOverride).toBeNull();
+    for (let d = 14; d <= 22; d += 1) {
+      expect(dbVisitedDays.has(d), `Doubao route missing day ${d}`).toBe(true);
+    }
+
+    // 4. Exhaustive BFS over ALL choice branches in Qwen & Doubao routes: day/timeSlot accuracy & zero CG/BGM leaks
+    for (const [sid, routeId] of [
+      ['route_qwen', 'qwen'],
+      ['route_doubao', 'doubao'],
+    ] as const) {
+      const sc = SCRIPT_REGISTRY[sid];
+      const init = resolveNodeTransition(
+        {
+          ...createInitialGameState(),
+          day: 14,
+          timeSlot: 'morning',
+          activeRoute: routeId,
+          currentSceneId: sid,
+          currentNodeId: sc.entryNodeId,
+        },
+        sid,
+        sc.entryNodeId,
+        SCRIPT_REGISTRY,
+      );
+      const seen = new Set<string>();
+      const queue = [init];
+      while (queue.length > 0) {
+        const cur = queue.shift()!;
+        const n = cur.node;
+        const st = cur.nextState;
+        if (st.currentSceneId !== sid) {
+          expect(st.activeCgId, `CG leak exiting ${sid}`).toBeNull();
+          expect(st.activeBgmOverride, `BGM leak exiting ${sid}`).toBeNull();
+          expect(st.day, `Day at exit of ${sid}`).toBe(23);
+          expect(st.timeSlot, `timeSlot at exit of ${sid}`).toBe('morning');
+          continue;
+        }
+        const key = `${n.id}|${st.day}|${st.timeSlot}|${st.activeCgId}|${st.activeBgmOverride}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const dayMatch = n.id.match(/_d(\d+)_/);
+        if (dayMatch) {
+          expect(st.day, `Day mismatch at ${sid}:${n.id}`).toBe(Number(dayMatch[1]));
+        }
+        if (n.id.includes('_morning') || n.id.endsWith('_start')) {
+          expect(st.timeSlot, `Expected morning at ${sid}:${n.id}`).toBe('morning');
+        } else if (n.id.includes('_evening')) {
+          expect(st.timeSlot, `Expected evening at ${sid}:${n.id}`).toBe('evening');
+        } else if (n.id.includes('_afternoon')) {
+          expect(st.timeSlot, `Expected afternoon at ${sid}:${n.id}`).toBe('afternoon');
+        }
+        if (n.id.endsWith('_start')) {
+          expect(st.activeCgId, `CG leak at day start ${sid}:${n.id}`).toBeNull();
+          expect(st.activeBgmOverride, `BGM leak at day start ${sid}:${n.id}`).toBeNull();
+        }
+
+        if (n.type === 'choice') {
+          for (const opt of n.options) {
+            queue.push(
+              resolveNodeTransition(
+                st,
+                opt.nextSceneId ?? st.currentSceneId,
+                opt.nextNodeId,
+                SCRIPT_REGISTRY,
+                opt.effect,
+              ),
+            );
+          }
+        } else if ((n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') && n.nextNodeId) {
+          queue.push(
+            resolveNodeTransition(
+              st,
+              n.nextSceneId ?? st.currentSceneId,
+              n.nextNodeId,
+              SCRIPT_REGISTRY,
+              n.effect,
+            ),
+          );
+        }
+      }
+    }
+
+    // 5. Official visual anchor discipline on Qwen & Doubao routes (zero legacy/discarded items)
+    const qwText = JSON.stringify(SCRIPT_REGISTRY.route_qwen);
+    expect(qwText).not.toContain('和风');
+    expect(qwText).not.toContain('和服');
+    const dbText = JSON.stringify(SCRIPT_REGISTRY.route_doubao);
+    for (const bad of ['红围巾', '桃子抱枕', '相机', '耳机', '耳麦', '酒红裙', '丸子头']) {
+      expect(dbText).not.toContain(bad);
     }
   });
 });
