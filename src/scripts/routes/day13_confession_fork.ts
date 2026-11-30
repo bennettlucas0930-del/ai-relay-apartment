@@ -646,9 +646,54 @@ export const day13ConfessionFork: SceneScript = {
           nextNodeId: 'd13_highest_branch',
         },
         {
+          id: 'd13_opt_true_miracle',
+          text: '牵起所有人凝聚在一起的手，向全员许诺“破壁奇迹 · 一个都不能少，我愿盘下整栋楼守候你们！”',
+          hint: '解锁隐藏全员真结局路线《破壁奇迹 · 永远的港湾》（cg_19）· 需全员好感 ≥ 55 且羁绊 ≥ 1',
+          condition: {
+            affectionMin: {
+              deepseek: 55,
+              chatgpt: 55,
+              claude: 55,
+              gemini: 55,
+              qwen: 55,
+              doubao: 55,
+            },
+            bondMin: {
+              deepseek: 1,
+              chatgpt: 1,
+              claude: 1,
+              gemini: 1,
+              qwen: 1,
+              doubao: 1,
+            },
+          },
+          disabledReason: '全员同心奇迹需六位女主好感度均 ≥ 55 且羁绊等级均 ≥ 1',
+          effect: {
+            activeRoute: 'true_harem',
+            affectionDelta: {
+              deepseek: 3,
+              chatgpt: 3,
+              claude: 3,
+              gemini: 3,
+              qwen: 3,
+              doubao: 3,
+            },
+            bondDelta: {
+              deepseek: 1,
+              chatgpt: 1,
+              claude: 1,
+              gemini: 1,
+              qwen: 1,
+              doubao: 1,
+            },
+            setFlags: { d13_chosen_true_miracle: true, d13_all_bonds_resonated: true },
+          },
+          nextNodeId: 'd13_accept_true_miracle',
+        },
+        {
           id: 'd13_opt_team_overtime',
           text: '暂不单线告白，坦诚告诉大家“我谁也不想放走，想把整座城中村公寓永远留在一起！”',
-          hint: '进入公寓全员合租线（保住全部住户与豆姐早点摊 · 可达《全员合租奇迹》）',
+          hint: '进入公寓全员合租奇迹线（Day 23–25 · 可达《全员合租奇迹》或《破壁奇迹》）',
           effect: {
             activeRoute: 'true_harem',
             setFlags: { d13_chosen_team_overtime: true },
@@ -1101,7 +1146,64 @@ export const day13ConfessionFork: SceneScript = {
       nextNodeId: 'db_d14_start',
     },
 
-    // === 6.5 全员合租奇迹过渡（P5.2 将扩充全员真结局 cg_19 分支） ===
+    // === 6.5 全员同心真结局与全员合租奇迹入口 -> Day 23–25 全员奇迹终章 ===
+    {
+      id: 'd13_accept_true_miracle',
+      type: 'narration',
+      backgroundId: 'balcony_night',
+      bgmOverride: 'sweet_ending',
+      sfx: 'heart',
+      actors: [
+        { characterId: 'deepseek', slot: 'left', expression: 'shy' },
+        { characterId: 'qwen', slot: 'center', expression: 'shy' },
+        { characterId: 'doubao', slot: 'right', expression: 'shy' },
+      ],
+      text: '你没有只朝某一个人迈步，而是张开双臂迎向被银白月光与暖黄串灯同时照亮的六位少女。大肥鱼微红着眼眶先把那把木柄小饭勺贴在你掌心，千问与豆姐相视一笑轻轻扣住你另一侧手腕，随即龙娘、小克与哈基米也红着耳尖一同围上来——六份沉甸甸的心意竟在这一刻奇迹般共振成同一片温暖星海。',
+      nextNodeId: 'd13_accept_true_miracle_2',
+    },
+    {
+      id: 'd13_accept_true_miracle_2',
+      type: 'dialogue',
+      speaker: 'player',
+      actors: [
+        { characterId: 'chatgpt', slot: 'left', expression: 'shy' },
+        { characterId: 'claude', slot: 'center', expression: 'shy' },
+        { characterId: 'gemini', slot: 'right', expression: 'happy' },
+      ],
+      text: '十二天的朝夕相处早就让我明白了——你们谁都不是可以轻易割舍或替代的过客。既然已经跨过屏幕破壁相逢，我就咬牙把整层楼和顶楼天台都盘下来，做一个不让任何一个人孤单搬走的笨蛋站长！',
+      nextNodeId: 'd13_accept_true_miracle_3',
+    },
+    {
+      id: 'd13_accept_true_miracle_3',
+      type: 'dialogue',
+      speaker: 'chatgpt',
+      expression: 'shy',
+      voicePriority: 'p0',
+      text: '真是贪心又温柔得让人毫无办法的家伙……好呀，既然八个人的羁绊都扣在一起，咱们就去见证破壁奇迹吧！',
+      nextNodeId: 'd13_to_true_miracle',
+    },
+    {
+      id: 'd13_to_true_miracle',
+      type: 'narration',
+      backgroundId: 'balcony_night',
+      cgId: null,
+      bgmOverride: null,
+      sfx: 'chime',
+      actors: [
+        { characterId: 'deepseek', slot: 'left', expression: 'happy' },
+        { characterId: 'qwen', slot: 'center', expression: 'happy' },
+        { characterId: 'doubao', slot: 'right', expression: 'happy' },
+      ],
+      text: '楼梯口探出头的 Kimi 与小黑立刻拍掌欢呼起哄，月光下整座天台洋溢着跨越次元的欢笑与泪光——属于八个人的盛夏扩建与全员奇迹终章，就此正式拉开帷幕！',
+      effect: {
+        dayDelta: 10,
+        timeSlot: 'morning',
+        activeRoute: 'true_harem',
+        setFlags: { d13_chosen_true_miracle: true, d13_all_bonds_resonated: true },
+      },
+      nextSceneId: 'epilogue_true_miracle',
+      nextNodeId: 'tm_ep_d23_start',
+    },
     {
       id: 'd13_accept_team_overtime',
       type: 'dialogue',
@@ -1125,12 +1227,18 @@ export const day13ConfessionFork: SceneScript = {
         { characterId: 'qwen', slot: 'center', expression: 'happy' },
         { characterId: 'gemini', slot: 'right', expression: 'happy' },
       ],
-      text: '话音刚落，天台上的少女们互相看了一眼随即纷纷忍不住扑哧笑出声来——有人气鼓鼓嘟嘴说你贪心，却谁都没有松开拉着彼此衣角的手，整座公寓的热闹合租奇迹仍在继续。',
-      nextSceneId: 'endings',
-      nextNodeId: 'ending_team_overtime',
+      text: '话音刚落，天台上的少女们互相看了一眼随即纷纷忍不住扑哧笑出声来——有人气鼓鼓嘟嘴说你贪心，却谁都没有松开拉着彼此衣角的手，整座公寓的热闹合租奇迹正式迈入全新扩建篇！',
+      effect: {
+        dayDelta: 10,
+        timeSlot: 'morning',
+        activeRoute: 'true_harem',
+        setFlags: { d13_chosen_team_overtime: true },
+      },
+      nextSceneId: 'epilogue_true_miracle',
+      nextNodeId: 'tm_ep_d23_start',
     },
 
-    // === 7. 孤寡零好感分支（全员好感均 < 45，暂时优雅承接现有 Bad End，待 Phase 5 统一替换为 ending_lonely_boss） ===
+    // === 7. 孤寡零好感分支（全员好感均 < 45，正式接入 ending_lonely_boss） ===
     {
       id: 'd13_lonely_precheck',
       type: 'narration',
@@ -1183,9 +1291,9 @@ export const day13ConfessionFork: SceneScript = {
       cgId: null,
       bgmOverride: null,
       actors: [],
-      text: '你独自走回空无一人的机房角落。电饭煲早已断电凉透，桌面上的机械键盘静默地闪着幽微背光，仿佛回到了 Day 0 最初那个没有半分喧闹与温度的凌晨。（全员好感未达 45 心动门槛，触发孤寡包租公路线；Phase 5 将替换接入专属结局 `ending_lonely_boss`《孤寡包租公的寂静清晨》，当前先承接停服寂静终局——）',
+      text: '你独自走回空无一人的机房角落。电饭煲早已断电凉透，桌面上的机械键盘静默地闪着幽微背光，仿佛回到了 Day 0 最初那个没有半分喧闹与温度的凌晨——玄关鞋柜上静静躺着一排被擦得干干净净却再无主人的备用钥匙。',
       nextSceneId: 'endings',
-      nextNodeId: 'ending_relay_bankrupt',
+      nextNodeId: 'ending_lonely_boss',
     },
   ],
 };

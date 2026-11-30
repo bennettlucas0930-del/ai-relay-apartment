@@ -37,6 +37,7 @@ const ROADMAP_CHAPTERS: FlowchartChapterMeta[] = [
   { sceneId: 'epilogue_gemini', dayLabel: 'Day 23–25', title: '哈基米后日谈 · 霸占键盘的专属猫窝', act: 'epilogue', summary: '花鸟街大头贴与键盘猫窝呼噜 CG（cg_16）、星河或猫咖双结局。' },
   { sceneId: 'epilogue_qwen', dayLabel: 'Day 23–25', title: '千问后日谈 · 江南小院与紫扇茶香', act: 'epilogue', summary: '水乡小院夜灯沏茶赏月 CG（cg_17）、江南春雨或新中式小筑双结局。' },
   { sceneId: 'epilogue_doubao', dayLabel: 'Day 23–25', title: '豆姐后日谈 · 小厨房晨光与热豆浆', act: 'epilogue', summary: '早市街坊烟火与热豆浆晨光 CG（cg_18）、直球恋人或早点铺双结局。' },
+  { sceneId: 'epilogue_true_miracle', dayLabel: 'Day 23–25', title: '全员奇迹终章 · 破壁天台与永远的港湾', act: 'epilogue', summary: '八人齐聚扩建天台盛夏高潮 CG（cg_19）、全员纪念私信与真结局/合租奇迹双归宿。' },
 ];
 
 const ACT_LABEL: Record<FlowchartChapterMeta['act'], string> = {

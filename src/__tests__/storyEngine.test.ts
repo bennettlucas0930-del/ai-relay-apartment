@@ -438,6 +438,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       'epilogue_gemini',
       'epilogue_qwen',
       'epilogue_doubao',
+      'epilogue_true_miracle',
     ]);
     const requiredKeys: string[] = [];
     for (const [sceneId, scene] of Object.entries(SCRIPT_REGISTRY)) {
@@ -736,6 +737,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
           'epilogue_gemini',
           'epilogue_qwen',
           'epilogue_doubao',
+          'epilogue_true_miracle',
         ],
         onJumpToScene: () => {},
         onClose: () => {},
@@ -755,6 +757,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(flowchartHtml).toContain('flowchart-node-epilogue_gemini');
     expect(flowchartHtml).toContain('flowchart-node-epilogue_qwen');
     expect(flowchartHtml).toContain('flowchart-node-epilogue_doubao');
+    expect(flowchartHtml).toContain('flowchart-node-epilogue_true_miracle');
     expect(flowchartHtml).toContain('跳转到此章节');
 
     const codexHtml = renderToStaticMarkup(
@@ -1370,6 +1373,9 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       } else break;
     }
     expect(coldCur.node.type).toBe('ending');
+    if (coldCur.node.type === 'ending') {
+      expect(coldCur.node.endingId).toBe('ending_lonely_boss');
+    }
     expect(coldCur.nextState.activeCgId).toBeNull();
     expect(coldCur.nextState.activeBgmOverride).toBeNull();
 
@@ -2270,8 +2276,8 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       },
     ] as const;
 
-    // 1. Verify ENDINGS metadata contains all 12 heroine True/Good endings + team_overtime + 2 bad ends
-    expect(ENDINGS.length).toBe(15);
+    // 1. Verify ENDINGS metadata contains all 17 endings (12 heroine True/Good + 2 team + 3 bad ends)
+    expect(ENDINGS.length).toBe(17);
     for (const spec of epilogueSpecs) {
       const trueMeta = ENDINGS.find((e) => e.id === spec.trueEndingId);
       const goodMeta = ENDINGS.find((e) => e.id === spec.goodEndingId);
@@ -2434,25 +2440,365 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       expect(dbEpText).not.toContain(bad);
     }
 
-    // 4. Day 13 team_overtime option still reaches ending_team_overtime cleanly
-    const teamCur = resolveNodeTransition(
+    // 4. Day 13 team_overtime option transitions into epilogue_true_miracle and reaches ending_team_overtime cleanly
+    const teamChoice = resolveNodeTransition(
       {
         ...createInitialGameState(),
         day: 13,
+        timeSlot: 'evening',
         affection: { deepseek: 60, chatgpt: 60, claude: 60, gemini: 60, qwen: 60, doubao: 60 },
       },
       'day13_confession_fork',
-      'd13_accept_team_overtime',
+      'd13_confession_choice',
       SCRIPT_REGISTRY,
     );
-    expect(teamCur.node.type).toBe('dialogue');
-    const teamEnd = resolveNodeTransition(teamCur.nextState, 'day13_confession_fork', 'd13_to_team_overtime', SCRIPT_REGISTRY);
-    const teamEndingNode = teamEnd.node.type === 'narration'
-      ? resolveNodeTransition(teamEnd.nextState, teamEnd.node.nextSceneId!, teamEnd.node.nextNodeId!, SCRIPT_REGISTRY)
-      : teamEnd;
-    expect(teamEndingNode.node.type).toBe('ending');
-    if (teamEndingNode.node.type === 'ending') {
-      expect(teamEndingNode.node.endingId).toBe('ending_team_overtime');
+    const teamOpt =
+      teamChoice.node.type === 'choice'
+        ? teamChoice.node.options.find((o) => o.id === 'd13_opt_team_overtime')
+        : undefined;
+    expect(teamOpt).toBeDefined();
+    let teamCur = resolveNodeTransition(
+      teamChoice.nextState,
+      teamOpt!.nextSceneId ?? teamChoice.nextState.currentSceneId,
+      teamOpt!.nextNodeId,
+      SCRIPT_REGISTRY,
+      teamOpt!.effect,
+    );
+    for (let step = 0; step < 200 && teamCur.node.type !== 'ending'; step += 1) {
+      const n = teamCur.node;
+      if (n.type === 'choice') {
+        const opt = n.options[0];
+        teamCur = resolveNodeTransition(
+          teamCur.nextState,
+          opt.nextSceneId ?? teamCur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+        );
+      } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        teamCur = resolveNodeTransition(
+          teamCur.nextState,
+          n.nextSceneId ?? teamCur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+        );
+      } else break;
     }
+    expect(teamCur.node.type).toBe('ending');
+    if (teamCur.node.type === 'ending') {
+      expect(teamCur.node.endingId).toBe('ending_team_overtime');
+    }
+    expect(teamCur.nextState.activeRoute).toBe('true_harem');
+    expect(teamCur.nextState.unlockedCgs).toContain('cg_19');
+    expect(teamCur.nextState.activeCgId).toBeNull();
+    expect(teamCur.nextState.activeBgmOverride).toBeNull();
+  });
+
+  it('verifies P5.2-P5.3 epilogue_true_miracle (cg_19 + 8 messages), all 17 endings, 19/19 CGs, zero off-stage speakers, clean P0 lines, and strict metric gates', () => {
+    // 1. Verify all 17 endings are declared in ENDINGS, exist in SCRIPT_REGISTRY.endings, and are all reachable
+    const expectedEndingIds = [
+      'ending_deepseek_rice',
+      'ending_deepseek_cloud',
+      'ending_chatgpt_empire',
+      'ending_chatgpt_tiny_forever',
+      'ending_claude_sanctuary',
+      'ending_claude_literary',
+      'ending_gemini_constellation',
+      'ending_gemini_cat_cafe',
+      'ending_qwen_jiangnan',
+      'ending_qwen_atelier',
+      'ending_doubao_sunrise',
+      'ending_doubao_bistro',
+      'ending_true_miracle',
+      'ending_team_overtime',
+      'ending_account_banned',
+      'ending_relay_bankrupt',
+      'ending_lonely_boss',
+    ];
+    expect(ENDINGS).toHaveLength(17);
+    expect(ENDINGS.map((e) => e.id)).toEqual(expectedEndingIds);
+
+    const endingNodes = SCRIPT_REGISTRY.endings.nodes.filter((n) => n.type === 'ending');
+    expect(endingNodes).toHaveLength(17);
+    for (const eid of expectedEndingIds) {
+      expect(endingNodes.some((n) => n.type === 'ending' && n.endingId === eid)).toBe(true);
+    }
+
+    // 2. Day 13 -> d13_opt_true_miracle condition gate & full walkthrough to ending_true_miracle (cg_19 + 8 messages)
+    const miracleReadyState = {
+      ...createInitialGameState(),
+      day: 13,
+      timeSlot: 'evening' as const,
+      affection: { deepseek: 62, chatgpt: 60, claude: 58, gemini: 59, qwen: 61, doubao: 63 },
+      bondRank: { deepseek: 2, chatgpt: 2, claude: 2, gemini: 2, qwen: 2, doubao: 2 },
+    };
+    const d13Node = resolveNodeTransition(
+      miracleReadyState,
+      'day13_confession_fork',
+      'd13_confession_choice',
+      SCRIPT_REGISTRY,
+    );
+    const miracleOpt =
+      d13Node.node.type === 'choice'
+        ? d13Node.node.options.find((o) => o.id === 'd13_opt_true_miracle')
+        : undefined;
+    expect(miracleOpt).toBeDefined();
+    expect(evaluateCondition(miracleReadyState, miracleOpt!.condition).ok).toBe(true);
+    expect(evaluateCondition(createInitialGameState(), miracleOpt!.condition).ok).toBe(false);
+
+    let tmCur = resolveNodeTransition(
+      d13Node.nextState,
+      miracleOpt!.nextSceneId ?? d13Node.nextState.currentSceneId,
+      miracleOpt!.nextNodeId,
+      SCRIPT_REGISTRY,
+      miracleOpt!.effect,
+    );
+    let sawCg19 = false;
+    let exitedCg19Cleanly = false;
+    const visitedDays = new Set<number>();
+    for (let step = 0; step < 300 && tmCur.node.type !== 'ending'; step += 1) {
+      if (tmCur.nextState.currentSceneId === 'epilogue_true_miracle') {
+        visitedDays.add(tmCur.nextState.day);
+      }
+      if (tmCur.nextState.activeCgId === 'cg_19') {
+        sawCg19 = true;
+        expect(tmCur.nextState.activeBgmOverride).toBe('sweet_ending');
+      } else if (sawCg19 && tmCur.nextState.activeCgId === null) {
+        exitedCg19Cleanly = true;
+        expect(tmCur.nextState.activeBgmOverride).toBeNull();
+      }
+      const n = tmCur.node;
+      if (n.type === 'choice') {
+        const opt = n.options[0];
+        tmCur = resolveNodeTransition(
+          tmCur.nextState,
+          opt.nextSceneId ?? tmCur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+        );
+      } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        tmCur = resolveNodeTransition(
+          tmCur.nextState,
+          n.nextSceneId ?? tmCur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+        );
+      } else break;
+    }
+    expect(tmCur.node.type).toBe('ending');
+    if (tmCur.node.type === 'ending') {
+      expect(tmCur.node.endingId).toBe('ending_true_miracle');
+    }
+    expect(sawCg19).toBe(true);
+    expect(exitedCg19Cleanly).toBe(true);
+    expect(tmCur.nextState.activeRoute).toBe('true_harem');
+    expect(tmCur.nextState.day).toBe(25);
+    expect(tmCur.nextState.unlockedCgs).toContain('cg_19');
+    expect(tmCur.nextState.activeCgId).toBeNull();
+    expect(tmCur.nextState.activeBgmOverride).toBeNull();
+    for (const d of [23, 24, 25]) {
+      expect(visitedDays.has(d), `Missing day ${d} in epilogue_true_miracle`).toBe(true);
+    }
+    for (const mid of [
+      'msg_tm_d25_ds',
+      'msg_tm_d25_cgpt',
+      'msg_tm_d25_cl',
+      'msg_tm_d25_gm',
+      'msg_tm_d25_qw',
+      'msg_tm_d25_db',
+      'msg_tm_d25_kimi',
+      'msg_tm_d25_grok',
+    ]) {
+      expect(tmCur.nextState.messages.some((m) => m.id === mid), `Missing message ${mid}`).toBe(true);
+    }
+
+    // 3. Flowchart jumpToScene + Exhaustive BFS over ALL branches/choices in epilogue_true_miracle
+    expect(useGameStore.getState().jumpToScene('epilogue_true_miracle')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(23);
+    expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
+    expect(useGameStore.getState().gameState.activeRoute).toBe('true_harem');
+
+    const tmScene = SCRIPT_REGISTRY.epilogue_true_miracle;
+    const reachedFromTm = new Set<string>();
+    for (const flags of [
+      { d13_all_bonds_resonated: true },
+      { d13_chosen_team_overtime: true },
+      {},
+    ] as Array<Record<string, boolean>>) {
+      const init = resolveNodeTransition(
+        {
+          ...createInitialGameState(),
+          day: 23,
+          timeSlot: 'morning',
+          activeRoute: 'true_harem',
+          currentSceneId: 'epilogue_true_miracle',
+          currentNodeId: tmScene.entryNodeId,
+          flags,
+        },
+        'epilogue_true_miracle',
+        tmScene.entryNodeId,
+        SCRIPT_REGISTRY,
+      );
+      const seen = new Set<string>();
+      const queue = [init];
+      while (queue.length > 0) {
+        const cur = queue.shift()!;
+        const n = cur.node;
+        const st = cur.nextState;
+        if (st.currentSceneId !== 'epilogue_true_miracle') {
+          expect(st.currentSceneId).toBe('endings');
+          expect(n.type).toBe('ending');
+          if (n.type === 'ending') reachedFromTm.add(n.endingId);
+          expect(st.activeCgId, 'CG leak exiting epilogue_true_miracle').toBeNull();
+          expect(st.activeBgmOverride, 'BGM leak exiting epilogue_true_miracle').toBeNull();
+          expect(st.unlockedCgs).toContain('cg_19');
+          expect(st.day).toBe(25);
+          continue;
+        }
+        const key = `${n.id}|${st.day}|${st.timeSlot}|${st.activeCgId}|${st.activeBgmOverride}|${Object.keys(flags).join(',')}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const dayMatch = n.id.match(/_d(\d+)_/);
+        if (dayMatch) {
+          expect(st.day, `Day mismatch at epilogue_true_miracle:${n.id}`).toBe(Number(dayMatch[1]));
+        }
+        if (st.timeSlot !== 'evening') {
+          expect(st.backgroundId, `Unexpected night background in ${st.timeSlot} at ${n.id}`).not.toBe('balcony_night');
+        }
+        if (n.type === 'choice') {
+          for (const opt of n.options) {
+            queue.push(
+              resolveNodeTransition(
+                st,
+                opt.nextSceneId ?? st.currentSceneId,
+                opt.nextNodeId,
+                SCRIPT_REGISTRY,
+                opt.effect,
+              ),
+            );
+          }
+        } else if ((n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') && n.nextNodeId) {
+          queue.push(
+            resolveNodeTransition(
+              st,
+              n.nextSceneId ?? st.currentSceneId,
+              n.nextNodeId,
+              SCRIPT_REGISTRY,
+              n.effect,
+            ),
+          );
+        }
+      }
+    }
+    expect(reachedFromTm.has('ending_true_miracle')).toBe(true);
+    expect(reachedFromTm.has('ending_team_overtime')).toBe(true);
+
+    // 4. Zero off-stage speakers & clean P0 lines in epilogue_true_miracle and day13_confession_fork
+    for (const sid of ['epilogue_true_miracle', 'day13_confession_fork'] as const) {
+      const sc = SCRIPT_REGISTRY[sid];
+      const nodeMap = new Map(sc.nodes.map((n) => [n.id, n]));
+      const visitedActors = new Set<string>();
+      const actorQueue: Array<[string, string[]]> = [[sc.entryNodeId, []]];
+      while (actorQueue.length > 0) {
+        const [nid, actorIds] = actorQueue.shift()!;
+        const vKey = `${nid}:${actorIds.join(',')}`;
+        if (visitedActors.has(vKey)) continue;
+        visitedActors.add(vKey);
+        const node = nodeMap.get(nid);
+        expect(node).toBeDefined();
+        if (!node) continue;
+        const nextActors = 'actors' in node && node.actors ? node.actors.map((a) => a.characterId) : actorIds;
+        if ((node.type === 'dialogue' || node.type === 'thinking') && node.speaker !== 'player' && node.speaker !== 'narrator') {
+          const eff = node.speaker === 'chatgpt_mini' ? 'chatgpt' : node.speaker;
+          expect(nextActors, `Off-stage speaker ${node.speaker} at ${sid}:${nid}`).toContain(eff);
+        }
+        const targets: string[] = [];
+        if ((node.type === 'narration' || node.type === 'dialogue' || node.type === 'thinking') && node.nextNodeId) {
+          if (!node.nextSceneId || node.nextSceneId === sid) targets.push(node.nextNodeId);
+        } else if (node.type === 'choice' || node.type === 'hub') {
+          for (const opt of node.options) {
+            if (!opt.nextSceneId || opt.nextSceneId === sid) targets.push(opt.nextNodeId);
+          }
+        } else if (node.type === 'branch') {
+          for (const r of node.rules) {
+            if (!r.nextSceneId || r.nextSceneId === sid) targets.push(r.nextNodeId);
+          }
+          if (!node.fallbackSceneId || node.fallbackSceneId === sid) targets.push(node.fallbackNodeId);
+        }
+        for (const t of targets) actorQueue.push([t, nextActors]);
+      }
+
+      for (const node of sc.nodes) {
+        if ((node.type === 'dialogue' || node.type === 'thinking') && node.voicePriority === 'p0') {
+          const raw = node.type === 'thinking' ? node.replyText : node.text;
+          const cleaned = raw
+            .replace(/（[^）]{1,24}）/g, '')
+            .replace(/\([^)]{1,24}\)/g, '')
+            .replace(/……/g, '，')
+            .replace(/\s+/g, ' ')
+            .trim();
+          expect(cleaned, `Long stage direction in ${sid}:${node.id}`).not.toMatch(/（[^）]+）/);
+          expect(cleaned.length, `P0 voice line > 112 chars at ${sid}:${node.id}`).toBeLessThanOrEqual(112);
+        }
+      }
+    }
+
+    // Official visual anchor discipline for epilogue_true_miracle
+    const tmJson = JSON.stringify(tmScene);
+    expect(tmJson).not.toContain('和风');
+    expect(tmJson).not.toContain('和服');
+    expect(tmJson).toContain('折扇');
+    for (const bad of ['红围巾', '桃子抱枕', '相机', '耳机', '耳麦', '酒红裙', '丸子头', '小奇米']) {
+      expect(tmJson).not.toContain(bad);
+    }
+
+    // 5. All 19/19 CGs referenced & strict quantitative metric gates (>=180,000 CJK, >=3,000 nodes, >=120 choices, >=14 endings, >=18 CGs, 0 broken links, 0 unreachable)
+    const referencedCgs = new Set<string>();
+    let totalDisplayedCjkChars = 0;
+    let totalNodes = 0;
+    let totalChoiceNodes = 0;
+    const countCjk = (s?: string) => (s ? (s.match(/[\u4e00-\u9fff]/g) ?? []).length : 0);
+
+    for (const scene of Object.values(SCRIPT_REGISTRY)) {
+      for (const node of scene.nodes) {
+        totalNodes += 1;
+        if (typeof node.cgId === 'string') referencedCgs.add(node.cgId);
+        if (node.type === 'narration' || node.type === 'dialogue') {
+          totalDisplayedCjkChars += countCjk(node.text);
+        } else if (node.type === 'thinking') {
+          totalDisplayedCjkChars += countCjk(node.thought) + countCjk(node.replyText);
+        } else if (node.type === 'choice') {
+          totalChoiceNodes += 1;
+          totalDisplayedCjkChars += countCjk(node.prompt);
+          for (const opt of node.options) {
+            totalDisplayedCjkChars += countCjk(opt.text) + countCjk(opt.hint);
+          }
+        } else if (node.type === 'hub') {
+          totalDisplayedCjkChars += countCjk(node.title) + countCjk(node.prompt);
+          for (const opt of node.options) {
+            totalDisplayedCjkChars += countCjk(opt.title) + countCjk(opt.location) + countCjk(opt.preview);
+          }
+        } else if (node.type === 'ending') {
+          totalDisplayedCjkChars += countCjk(node.title) + countCjk(node.subtitle) + countCjk(node.summary);
+        }
+        for (const msg of node.unlockMessages ?? []) {
+          totalDisplayedCjkChars += countCjk(msg.title) + countCjk(msg.text);
+        }
+      }
+    }
+
+    expect(referencedCgs.size).toBe(19);
+    for (let i = 1; i <= 19; i += 1) {
+      expect(referencedCgs.has(`cg_${String(i).padStart(2, '0')}`)).toBe(true);
+    }
+    expect(totalDisplayedCjkChars).toBeGreaterThanOrEqual(180000);
+    expect(totalNodes).toBeGreaterThanOrEqual(3000);
+    expect(totalChoiceNodes).toBeGreaterThanOrEqual(120);
+    expect(ENDINGS.length).toBeGreaterThanOrEqual(14);
+    expect(CG_MANIFEST.length).toBeGreaterThanOrEqual(18);
   });
 });

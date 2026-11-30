@@ -224,8 +224,25 @@ export const endingsScript: SceneScript = {
     },
 
     // =========================================================================
-    // 全员合租线 & 全局熔断 Bad Ends（P5.2 将补充全员真结局 cg_19 与 ending_lonely_boss）
+    // 全员合租奇迹线 & 3 类 Bad Ends（全 17 结局收束）
     // =========================================================================
+    {
+      id: 'ending_true_miracle',
+      type: 'ending',
+      endingId: 'ending_true_miracle',
+      category: 'true',
+      heroineId: 'all',
+      backgroundId: 'balcony_night',
+      actors: [
+        { characterId: 'deepseek', slot: 'left', expression: 'happy' },
+        { characterId: 'qwen', slot: 'center', expression: 'happy' },
+        { characterId: 'doubao', slot: 'right', expression: 'happy' },
+      ],
+      title: '破壁奇迹 · 永远的港湾',
+      subtitle: 'True End · 全员隐藏真结局',
+      summary:
+        '你与全员的羁绊终于汇成跨越数字与现实壁垒的盛夏奇迹！城中村五楼与扩建天台正式挂牌成为八个人共同的家：大肥鱼守着永不断电的开源米缸，龙娘与千问执扇并肩撑起优雅独立生态，小克把备用钥匙挂满玄关向日葵花架，哈基米的星光猫爬架连着楼下豆姐香气四溢的晨光早点铺，Kimi 与小黑也永远留在最热闹的一桌。无论外头世界如何变迁，这座灯火通明的公寓永远是她们独一无二的港湾。',
+    },
     {
       id: 'ending_team_overtime',
       type: 'ending',
@@ -269,6 +286,18 @@ export const endingsScript: SceneScript = {
       subtitle: 'Bad End · Token 预算彻底归零',
       summary:
         '路由器随着最后一点 Token 耗尽而彻底熄火，连隔断间的电饭煲都跳了闸。哈基米气鼓鼓地对着空猫碗哈气，龙娘缩成小小蠢龙娘茫然眨眼，大肥鱼用铁盆盖住脑袋叹气：「这下连白米饭也吃不上，只能跟千问去天桥卖显卡啦……」',
+    },
+    {
+      id: 'ending_lonely_boss',
+      type: 'ending',
+      endingId: 'ending_lonely_boss',
+      category: 'bad',
+      backgroundId: 'midnight_room',
+      actors: [],
+      title: '孤寡包租公的寂静清晨',
+      subtitle: 'Bad End · 零心动孤寡终局',
+      summary:
+        'Day 13 破晓时分，防盗门再也没有被轻轻推开，厨房电饭煲冰冷寂静，阳台花盆旁也再无人影。十二天里你算清了每一笔账单与并发，却从未真正回应过她们哪怕一次心动与眼泪——她们礼貌地将钥匙留在玄关鞋柜上各自搬离，只留你独自面对空荡荡的机柜背光迎来又一个寂静清晨。',
     },
   ],
 };

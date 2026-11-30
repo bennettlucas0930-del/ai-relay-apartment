@@ -110,11 +110,20 @@ export const ENDINGS: EndingMeta[] = [
     cgId: 'cg_18',
   },
   {
+    id: 'ending_true_miracle',
+    category: 'true',
+    title: '破壁奇迹 · 永远的港湾',
+    subtitle: 'True End · 全员隐藏真结局',
+    hint: '在 Day 0–12 照顾并陪伴所有少女（全员好感 ≥ 55 且羁绊 ≥ 1），在 Day 13 选择全员破壁奇迹线，通关扩建天台盛夏高潮（cg_19）。',
+    heroineId: 'all',
+    cgId: 'cg_19',
+  },
+  {
     id: 'ending_team_overtime',
     category: 'good',
     title: '全员合租奇迹',
     subtitle: 'Good End · 公寓全员线',
-    hint: '在 Day 13 月夜天台选择不偏心任何一人、把整栋城中村公寓的大家永远留在一起。',
+    hint: '在 Day 13 月夜天台选择不偏心任何一人、把整栋城中村公寓的大家永远留在一起，通关全员合租奇迹篇。',
     heroineId: 'all',
   },
   {
@@ -130,5 +139,12 @@ export const ENDINGS: EndingMeta[] = [
     title: '中转站倒闭',
     subtitle: 'Bad End · 预算归零停机',
     hint: '盲目乱接天价外包导致 Token 预算彻底归零停机，连大肥鱼的电饭煲都断电了。',
+  },
+  {
+    id: 'ending_lonely_boss',
+    category: 'bad',
+    title: '孤寡包租公的寂静清晨',
+    subtitle: 'Bad End · 零心动孤寡终局',
+    hint: '前 12 天始终把大家当成冰冷工具、没有任何一位女主好感达到 45 门槛，Day 13 月夜天台空无一人。',
   },
 ];

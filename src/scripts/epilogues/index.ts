@@ -5,10 +5,11 @@ import { epilogueDeepseek } from './epilogue_deepseek';
 import { epilogueDoubao } from './epilogue_doubao';
 import { epilogueGemini } from './epilogue_gemini';
 import { epilogueQwen } from './epilogue_qwen';
+import { epilogueTrueMiracle } from './epilogue_true_miracle';
 import type { SceneScript } from '../../types/game';
 
 /**
- * 恋人后日谈与结局汇流分片目录（Phase 5.1：6 女主 Day 23–25 后日谈 + 12 True/Good 结局）
+ * 恋人后日谈与全员合租奇迹终章分片目录（Phase 5：6 女主 Day 23–25 后日谈 + 全员奇迹线 + 17 结局）
  */
 export const EPILOGUE_SCRIPTS: SceneScript[] = [
   epilogueDeepseek,
@@ -17,5 +18,6 @@ export const EPILOGUE_SCRIPTS: SceneScript[] = [
   epilogueGemini,
   epilogueQwen,
   epilogueDoubao,
+  epilogueTrueMiracle,
   endingsScript,
 ];

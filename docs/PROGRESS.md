@@ -1,6 +1,6 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 5 第一批（`P5.1` 6 位女主 Day 23–25 专属甜蜜恋人后日谈、`cg_13`~`cg_18` 与 12 个 True/Good 双结局分支，实测全剧本 **`255,052` 展示汉字** / **`3,163` 节点** / **`918` 条 `@冬冰` 离线配音**，其中新增 `36` 条 P0 语音已生成）已完成 → **下一步精确入口**：进入 **Phase 5 (`P5.2` 编写全员合租奇迹线、隐藏真结局《破壁奇迹 · 永远的港湾》`cg_19` 与 `ending_lonely_boss` 等 3 类 Bad End，及 `P5.3` `--strict` 门禁验收)**
+> **当前所在阶段**：Phase 5（`P5.1`~`P5.3` 6 位女主 Day 23–25 后日谈 + 全员合租奇迹线 `epilogue_true_miracle`、`cg_01`~`cg_19` 全部 19 张 CG 引用与全部 17 个结局收束，实测全剧本 **`262,505` 展示汉字** / **`3,245` 节点** / **`928` 条 `@冬冰` 离线配音**，`--strict` 门禁与 `21/21 vitest` 全绿）已全部完成 → **下一步精确入口**：进入 **Phase 6 (`P6.1` 制作并接入恋爱向新 BGM + `P6.2` 批量合成全剧本剩余 P1 离线配音)**
 > **当前阻塞点**：`generate_image` 处于约 4 小时 429 冷却期，真实七头身 AI 精绘 Event CG 替换（原 `P1.3`）已顺延至 **Phase 6.5**；当前已在 `public/assets/cg/` 备齐 19 张 `1280×720` `.webp` 复合占位 CG，Phase 2–5 全路径磁盘无 404 阻塞。（另：`claude_sad` 已由 `generate_image` 重新生成并完成刘海遮罩对齐；`gemini`/`qwen`/`doubao` 12 张差分已精修完成，全员 30 张主/差分立绘均为 `512x640 RGBA` 干净透明 PNG，且已清理 `chatgpt_mini.png` 与 `grok.png` 的封闭白洞与白边）
 
 ---
@@ -56,8 +56,10 @@
 ## Phase 5：终局汇流、Day 23–25 恋人后日谈与 17 结局实装
 - [x] P5.1 编写 6 位女主 Day 23–25 专属甜蜜恋人后日谈（每线 True End + Good End 双结局与对应后日谈 CG `cg_13`~`cg_18`）
   - 产出：新建 `src/scripts/epilogues/{epilogue_deepseek,epilogue_chatgpt,epilogue_claude,epilogue_gemini,epilogue_qwen,epilogue_doubao}.ts`（各 `4,072–4,408` 展示汉字，合计净增 `26,009` 展示汉字），分别接入 `cg_13`~`cg_18` 与私信 `msg_*_d24_cg13..18`、打通 Day 22 出口衔接与 `ending_*` 12 个 True/Good 双结局分支；同步更新 `src/scripts/epilogues/index.ts`、`src/data/endings.ts`、`src/scripts/endings_script.ts`、`src/components/FlowchartModal.tsx`、`src/store/useGameStore.ts`（`jumpToScene` 支持 `epilogue_*`）、`src/scripts/routes/day13_confession_fork.ts`（保留 `d13_opt_team_overtime` 连通性）与 `src/__tests__/storyEngine.test.ts`（`20/20 vitest` 含全 6 后日谈全分支穷举 BFS 与 12 双结局可达性校验）；预生成 `36` 条新增 P0 `@冬冰` 离线配音（累计 `918` 条，`VOICE_MANIFEST` 与磁盘 100% 一致）；`node scripts/audit_story.mjs` 实测全剧本 **`255,052` 展示汉字** / **`3,163` 节点**（`cg_01`~`cg_18` 全部引用，`15` 已声明结局 / `14` BFS 可达，0 断链、0 孤立节点、0 缺失磁盘资源），`tsc` / `build` / `test` 全绿并提交 Git 快照
-- [ ] P5.2 编写全员合租奇迹线、隐藏真结局《破壁奇迹 · 永远的港湾》（`cg_19`）与 3 类 Bad End（共 17 结局）
-- [ ] P5.3 更新 `src/data/endings.ts` 与 `storyEngine.test.ts`（强制门禁：`>= 180,000` 汉字、`>= 3,000` 节点、`>= 120` 选择、`>= 14` 结局、`>= 18` CG），验证全绿后 `git commit`
+- [x] P5.2 编写全员合租奇迹线、隐藏真结局《破壁奇迹 · 永远的港湾》（`cg_19`）与 3 类 Bad End（共 17 结局）
+  - 产出：新建 `src/scripts/epilogues/epilogue_true_miracle.ts`（`76` 节点 / `6,781` 展示汉字，涵盖 6 女主 + Kimi + Grok 齐聚扩建天台盛夏高潮、`cg_19` 全屏演出与 8 条全员纪念私信 `msg_tm_d25_*`，并依选择与羁绊分别收束至 `ending_true_miracle` 与 `ending_team_overtime`）；补齐 `src/scripts/routes/day13_confession_fork.ts` 高好感/羁绊真结局入口 `d13_opt_true_miracle`、将 `d13_opt_team_overtime` 衔接至 `epilogue_true_miracle` 并把孤寡分支 `d13_lonely_3` 正式接入专属 Bad End `ending_lonely_boss`；更新 `src/data/endings.ts`（凑齐全部 **17 个结局**：12 女主双结局 + 2 全员结局 + `ending_account_banned` / `ending_relay_bankrupt` / `ending_lonely_boss` 3 类 Bad End）、`src/scripts/endings_script.ts`、`src/scripts/epilogues/index.ts`、`src/components/FlowchartModal.tsx` 与 `src/store/useGameStore.ts`（`jumpToScene` 支持 `epilogue_true_miracle` 与 `activeRoute: 'true_harem'`）
+- [x] P5.3 更新 `src/data/endings.ts` 与 `storyEngine.test.ts`（强制门禁：`>= 180,000` 汉字、`>= 3,000` 节点、`>= 120` 选择、`>= 14` 结局、`>= 18` CG），验证全绿后 `git commit`
+  - 实测：运行 `python -u scripts/generate_voices.py --priority p0` 预生成 `10` 条新增 P0 `@冬冰` `.ogg` 语音（累计 `928` 条，`VOICE_MANIFEST` 与磁盘 100% 一致）；扩展 `src/__tests__/storyEngine.test.ts`（`21/21 vitest` 全绿，覆盖 `epilogue_true_miracle` 全分支穷举 BFS、全 17 结局声明与可达性、`19/19` CG 引用、零 off-stage speaker、干净 P0 台词与定量门禁）；`npx tsc --noEmit`、`npm run build`、`npm run test` 与 `node scripts/audit_story.mjs --strict`（实测 `262,505` 展示汉字 / `3,245` 节点 / `145` 选择 / `17` 结局 / `19` CG / 0 断链 / 0 孤立节点 / 0 缺失资源）全部退出码 `0` 后提交 Git 快照
 
 ## Phase 6：恋爱向新 BGM 与全量离线语音管线
 - [ ] P6.1 制作并接入 3–4 首恋爱向新 BGM（`warm_date.mp3`、`heart_confession.mp3`、`rainy_melancholy.mp3`）

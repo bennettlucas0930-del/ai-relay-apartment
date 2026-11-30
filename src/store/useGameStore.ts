@@ -742,11 +742,13 @@ export const useGameStore = create<GameStoreState>()(
                   ? 'gemini'
                   : sceneId === 'route_qwen' || sceneId === 'epilogue_qwen'
                     ? 'qwen'
-                    : sceneId === 'route_doubao' || sceneId === 'epilogue_doubao'
+                  : sceneId === 'route_doubao' || sceneId === 'epilogue_doubao'
                       ? 'doubao'
-                      : sceneId.startsWith('day')
-                        ? 'common'
-                        : gameState.activeRoute;
+                      : sceneId === 'epilogue_true_miracle'
+                        ? 'true_harem'
+                        : sceneId.startsWith('day')
+                          ? 'common'
+                          : gameState.activeRoute;
 
         const resolved = resolveNodeTransition(
           {
