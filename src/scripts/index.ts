@@ -32,6 +32,8 @@ export function createInitialGameState(): GameState {
       chatgpt: 5,
       claude: 5,
       gemini: 5,
+      qwen: 5,
+      doubao: 5,
     },
     flags: {},
     currentSceneId: 'day0_prologue',

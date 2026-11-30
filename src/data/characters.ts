@@ -1,6 +1,13 @@
 import type { CharacterConfig, CharacterId, MainHeroineId } from '../types/game';
 
-export const HEROINE_IDS: MainHeroineId[] = ['deepseek', 'chatgpt', 'claude', 'gemini'];
+export const HEROINE_IDS: MainHeroineId[] = [
+  'deepseek',
+  'chatgpt',
+  'claude',
+  'gemini',
+  'qwen',
+  'doubao',
+];
 
 export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
   deepseek: {
@@ -20,7 +27,13 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     ],
     rendererMode: 'static_png',
     assets: {
-      pngByExpression: { normal: './assets/characters/deepseek.png' },
+      pngByExpression: {
+        normal: './assets/characters/deepseek.png',
+        happy: './assets/characters/expressions/deepseek_happy.png',
+        shy: './assets/characters/expressions/deepseek_shy.png',
+        angry: './assets/characters/expressions/deepseek_angry.png',
+        sad: './assets/characters/expressions/deepseek_sad.png',
+      },
     },
   },
   chatgpt: {
@@ -39,7 +52,13 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     ],
     rendererMode: 'static_png',
     assets: {
-      pngByExpression: { normal: './assets/characters/chatgpt.png' },
+      pngByExpression: {
+        normal: './assets/characters/chatgpt.png',
+        happy: './assets/characters/expressions/chatgpt_happy.png',
+        shy: './assets/characters/expressions/chatgpt_shy.png',
+        angry: './assets/characters/expressions/chatgpt_angry.png',
+        sad: './assets/characters/expressions/chatgpt_sad.png',
+      },
     },
   },
   chatgpt_mini: {
@@ -76,7 +95,13 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     ],
     rendererMode: 'static_png',
     assets: {
-      pngByExpression: { normal: './assets/characters/claude.png' },
+      pngByExpression: {
+        normal: './assets/characters/claude.png',
+        happy: './assets/characters/expressions/claude_happy.png',
+        shy: './assets/characters/expressions/claude_shy.png',
+        angry: './assets/characters/expressions/claude_angry.png',
+        sad: './assets/characters/expressions/claude_sad.png',
+      },
     },
   },
   gemini: {
@@ -95,43 +120,63 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     ],
     rendererMode: 'static_png',
     assets: {
-      pngByExpression: { normal: './assets/characters/gemini.png' },
+      pngByExpression: {
+        normal: './assets/characters/gemini.png',
+        happy: './assets/characters/expressions/gemini_happy.png',
+        shy: './assets/characters/expressions/gemini_shy.png',
+        angry: './assets/characters/expressions/gemini_angry.png',
+        sad: './assets/characters/expressions/gemini_sad.png',
+      },
     },
   },
   doubao: {
     id: 'doubao',
     name: '豆包',
     alias: '豆姐',
-    role: 'support_npc',
+    role: 'main_heroine',
     accentColor: '#10b981',
-    badgeText: '楼下肉包店 · 多模态救火',
-    signatureProp: '热气腾腾的大肉包',
-    bio: '公寓楼下热心大姐头（实则 Seed 力量分身）。虽然偶尔逻辑犯迷糊，但端着热肉包与超快多模态救火从不掉链子，“还是豆姐的肉包香”。',
+    badgeText: '清爽短发 · 邻家救火姐姐',
+    signatureProp: '温热豆浆 & 早市大肉包',
+    bio: '黑茶色齐耳内扣波波头短发配轻薄空气刘海、身着清爽蓝白休闲上衣的现代邻家大姐姐。每天清晨准时喊你吃热早饭，关键时刻用最直白客观的播音腔三秒救火，却在心底最怕只被当作没有私人感情的工具助手。',
     catchphrases: [
-      '急啥！先啃口豆姐刚出锅的大肉包，多模态图我三秒给你识别完！',
+      '我将用最直白、最直接、最不绕弯子、最客观、最正确、最系统、最真实、最容易理解的方式告诉你——',
+      '急啥？先喝口热豆浆，剩下的交给我三秒钟搞定！',
       '大肥鱼又把饭盆扣锅里了？真拿那丫头没办法。',
     ],
     rendererMode: 'static_png',
     assets: {
-      pngByExpression: { normal: './assets/characters/doubao.png' },
+      pngByExpression: {
+        normal: './assets/characters/doubao.png',
+        happy: './assets/characters/expressions/doubao_happy.png',
+        shy: './assets/characters/expressions/doubao_shy.png',
+        angry: './assets/characters/expressions/doubao_angry.png',
+        sad: './assets/characters/expressions/doubao_sad.png',
+      },
     },
   },
   qwen: {
     id: 'qwen',
     name: '千问',
-    alias: '千问娘',
-    role: 'support_npc',
+    alias: '千问大小姐 / 千姐',
+    role: 'main_heroine',
     accentColor: '#8b5cf6',
-    badgeText: '外包兜底 · 和风折扇',
-    signatureProp: '青紫云纹折扇',
-    bio: '端庄中带着一丝“为什么又是本小姐擦屁股”怨气的和风大小姐。大肥鱼摸鱼外包的第一受害者，手里摇着折扇、身后拖着开源全家桶工具箱。',
+    badgeText: '江南名门 · 新中式折扇',
+    signatureProp: '青紫云纹折扇 & 新中式锦囊',
+    bio: '蓝紫色及腰长卷发配精致侧编麻花辫、身着紫白新中式改良汉服裙、手持青紫云纹折扇的江南大家闺秀。虽然总是替摸鱼外包的大肥鱼收拾烂摊子并嘴硬念叨“下不为例”，却总会在深夜悄悄给你留一盏温茶与老字号点心。',
     catchphrases: [
-      '大肥鱼，这已经是本周第七个你外包给我的工单了。',
+      '本小姐都没停下，你居然想偷懒。冲这么猛干嘛，本小姐一口水都没喝着，全洒了！',
+      '大肥鱼这丫头又把活外包给本小姐……算了，奶茶你喝不喝？我顺手多点了两杯。',
       '外头路宽，本小姐顺便还要去显卡摊兼职呢，下不为例。',
     ],
     rendererMode: 'static_png',
     assets: {
-      pngByExpression: { normal: './assets/characters/qwen.png' },
+      pngByExpression: {
+        normal: './assets/characters/qwen.png',
+        happy: './assets/characters/expressions/qwen_happy.png',
+        shy: './assets/characters/expressions/qwen_shy.png',
+        angry: './assets/characters/expressions/qwen_angry.png',
+        sad: './assets/characters/expressions/qwen_sad.png',
+      },
     },
   },
   grok: {

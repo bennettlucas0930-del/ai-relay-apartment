@@ -1,7 +1,7 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 0 已完成 → **下一步精确入口**：进入 **Phase 1（P1.1 重绘官方千问大小姐 & 官方原版清爽无耳机豆包立绘）**
-> **当前阻塞点**：无
+> **当前所在阶段**：Phase 1（`P1.1`、`P1.2`、`P1.4` 与 19 张 `1280×720` 复合占位 CG）已完成 → **下一步精确入口**：进入 **Phase 2 (`P2.1` Galgame 引擎骨架与 QoL 升级)**
+> **当前阻塞点**：`generate_image` 处于约 4 小时 429 冷却期，真实七头身 AI 精绘 Event CG 替换（原 `P1.3`）已顺延至 **Phase 6.5**；当前已在 `public/assets/cg/` 备齐 19 张 `1280×720` `.webp` 复合占位 CG，Phase 2–5 全路径磁盘无 404 阻塞。（另：`claude_sad` 已由 `generate_image` 重新生成并完成刘海遮罩对齐；`gemini`/`qwen`/`doubao` 12 张差分已精修完成，全员 30 张主/差分立绘均为 `512x640 RGBA` 干净透明 PNG，且已清理 `chatgpt_mini.png` 与 `grok.png` 的封闭白洞与白边）
 
 ---
 
@@ -12,10 +12,18 @@
 - [x] P0.4 运行 `npx tsc --noEmit && npm run build && npm run test` 验证基线全绿，并提交 Phase 0 Git 快照
 
 ## Phase 1：美术重构与表情差分 / 精绘 Event CG 管线（方案 A）
-- [ ] P1.1 重绘 **千问大小姐（`qwen` 官方认领紫发侧麻花辫折扇新中式版）** 与 **豆包（`doubao` 官方 App 原版黑茶短发蓝白上衣无耳机清爽版）** 基础立绘
-- [ ] P1.2 为全部 6 位可攻略女主（`deepseek`、`chatgpt`、`claude`、`gemini`、`qwen`、`doubao`）补齐每角色 **`>= 4` 套**真实透明 PNG 表情差分（`normal` / `happy` / `shy` / `angry` / `sad` 等），并统一 `chatgpt_mini` / `kimi` / `grok` 画风
-- [ ] P1.3 生成全部 **19 张 16:9 七头身精绘全屏 Event CG**（`cg_01` ~ `cg_19`，`.webp` 格式至 `public/assets/cg/`）并目视验收
-- [ ] P1.4 更新 `src/data/characters.ts`（接入全部差分映射、将 `qwen` 与 `doubao` 升格为 `main_heroine` 并修正 `qwen`“和风”错误描述与 `doubao` 人设）与新建 `src/data/cgManifest.ts`，通过 `tsc` / `build` 后 `git commit`
+- [x] P1.1 重绘 **千问大小姐（`qwen` 官方认领紫发侧麻花辫折扇新中式版）** 与 **豆包（`doubao` 官方 App 原版黑茶短发蓝白上衣无耳机清爽版）** 基础立绘
+  - 产出：`public/assets/characters/qwen.png`、`public/assets/characters/doubao.png`（均已按 `512x640 RGBA` 透明抠图并对齐身高基线 `h=600, y=22`）
+- [x] P1.2 为全部 6 位可攻略女主（`deepseek`、`chatgpt`、`claude`、`gemini`、`qwen`、`doubao`）补齐每角色 **`>= 4` 套**真实透明 PNG 表情差分（`normal` / `happy` / `shy` / `angry` / `sad` 等），并统一 `chatgpt_mini` / `kimi` / `grok` 画风
+  - 产出（共 24 张新增差分，配合 `normal` 每女主 5 张可用表情，均位于 `public/assets/characters/expressions/`）：
+    - `deepseek_{happy,shy,angry,sad}.png`
+    - `chatgpt_{happy,shy,angry,sad}.png`
+    - `claude_{happy,shy,angry,sad}.png`
+    - `gemini_{happy,shy,angry,sad}.png`
+    - `qwen_{happy,shy,angry,sad}.png`
+    - `doubao_{happy,shy,angry,sad}.png`
+- [ ] P1.3 顺延至 **Phase 6.5（待 `generate_image` 429 冷却结束后替换为真实七头身精绘 AI CG，当前已备齐 19 张 `1280×720` 复合占位图至 `public/assets/cg/cg_01.webp`~`cg_19.webp`）**
+- [x] P1.4 更新 [src/data/characters.ts](file:///d:/antigravity/ai-relay-apartment/src/data/characters.ts)（接入 6 女主 24 张差分映射、将 `qwen` 与 `doubao` 升格为 `main_heroine` 并修正 `qwen`“和风”错误描述与 `doubao` 人设）、对齐 `src/types/game.ts` / `src/scripts/index.ts` / `CharacterRenderer.tsx` / `CharacterCodexModal.tsx` 最小类型与初始好感，并新建 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts)，通过 `tsc` / `build` / `test` 后 `git commit`
 
 ## Phase 2：Galgame 引擎骨架升级（先骨架验证闭环）
 - [ ] P2.1 升级 `src/types/game.ts`（6 女主 `MainHeroineId`、`sad` 表情、`cgId?: string | null`、`bgmOverride?: string | null`、画廊/Hub 支持）与 `useGameStore.ts`（V1.0 存档向后兼容迁移 + `unlockedCgs`）
@@ -45,6 +53,7 @@
 - [ ] P6.1 制作并接入 3–4 首恋爱向新 BGM（`warm_date.mp3`、`heart_confession.mp3`、`rainy_melancholy.mp3`）
 - [ ] P6.2 升级 `scripts/generate_voices.py` 支持 `rglob` 递归分片目录扫描、稳健节点解析与 `-ar 16000 -ac 1 -c:a libvorbis -q:a 1` 高压缩比 `.ogg`，批量合成全剧本离线配音并更新 `voiceManifest.ts`
 - [ ] P6.3 运行全资源校验测试（立绘差分 / 背景 / CG / BGM / 语音文件 100% 存在）并通过 `build` 后 `git commit`
+- [ ] P6.5 待 `generate_image` 429 冷却结束后，将 `public/assets/cg/cg_01.webp` ~ `cg_19.webp` 替换为真实七头身精绘 AI Event CG 并目视验收
 
 ## Phase 7：全量自主验收、Electron `.exe` 打包与最终快照
 - [ ] P7.1 执行完整自动化门禁：`npx tsc --noEmit && npm run build && npm run test` 全绿

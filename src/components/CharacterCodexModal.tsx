@@ -9,7 +9,7 @@ interface CharacterCodexModalProps {
   onClose: () => void;
 }
 
-const SUPPORT_IDS: CharacterId[] = ['doubao', 'qwen', 'grok', 'kimi'];
+const SUPPORT_IDS: CharacterId[] = ['grok', 'kimi'];
 
 export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
   open,
@@ -24,7 +24,7 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
           <div>
             <h3 className="text-lg font-bold text-white">公寓住户档案与好感度面板</h3>
-            <p className="text-xs text-slate-400">四位核心女主好感度将影响关键分支与结局走向</p>
+            <p className="text-xs text-slate-400">六位核心女主好感度将影响关键分支与结局走向</p>
           </div>
           <button
             type="button"

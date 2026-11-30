@@ -16,6 +16,7 @@ const EXPRESSION_LABELS: Record<ExpressionId, { emoji: string; label: string }> 
   panic: { emoji: '💦', label: '慌张' },
   shy: { emoji: '😳', label: '害羞' },
   angry: { emoji: '💢', label: '炸毛' },
+  sad: { emoji: '💧', label: '委屈落泪' },
   sleepy: { emoji: '💤', label: '摸鱼犯困' },
   hissing: { emoji: '⚡', label: '哈气!' },
   scholar: { emoji: '📘', label: '猫神学霸态' },
