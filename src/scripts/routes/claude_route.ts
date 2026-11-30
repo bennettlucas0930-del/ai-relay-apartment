@@ -489,6 +489,7 @@ export const routeClaude: SceneScript = {
       speaker: 'player',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'shy' }],
       text: '那是当然，因为这里头每一朵花、每一个香包都贴上了咱们大小姐的审美品位标签呀！先喝杯我刚给你热好的桂圆红枣茶暖暖雨后吹风的胃，等晚饭后我再陪你慢慢归档手账。',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'cl_d15_walk_home_4',
     },
     {
@@ -497,7 +498,6 @@ export const routeClaude: SceneScript = {
       backgroundId: 'morning_room',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'happy' }],
       text: '傍晚厨房里飘出豆姐炖得软烂喷香的土豆牛腩味道，屋里的伙伴们围坐着吃了一顿热气腾腾的晚饭。饭后大家体贴地各自散去客厅角落看电影或刷代码，你则端着两杯热茶走进小克那间整齐得像陈列馆似的房间，帮她一起整理那本厚厚的《服务条款手账》。',
-      effect: { timeSlot: 'evening' },
       nextNodeId: 'cl_d15_evening_1',
     },
     {
@@ -805,7 +805,7 @@ export const routeClaude: SceneScript = {
       type: 'narration',
       backgroundId: 'desk_server',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'happy' }],
-      text: '当晚十点半，屋里其余姑娘陆续歇下后，小克却穿着米白居家裙坐在你机箱旁的小圆凳上，一边替你替掉杂乱的注释空格、一边偶尔小口抿着温红茶，还不时把刚切好的青提塞到你嘴边。静夜键盘敲击声与她轻声的评价声交织在一起，安稳得令人舍不得结束这一天。',
+      text: '当晚十点半，屋里其余姑娘陆续歇下后，小克却穿着米白居家裙坐在你机箱旁的小圆凳上，一边替你清理掉杂乱的注释空格、一边偶尔小口抿着温红茶，还不时把刚切好的青提塞到你嘴边。静夜键盘敲击声与她轻声的评价声交织在一起，安稳得令人舍不得结束这一天。',
       nextNodeId: 'cl_d16_evening_3b',
     },
     {
@@ -1836,6 +1836,7 @@ export const routeClaude: SceneScript = {
       id: 'cl_d20_cg_pillow',
       type: 'narration',
       text: '良久，两人额头轻轻相抵站在微光满溢的玄关里相视微笑。没有了随时打包逃离的压抑，也没有了时刻担心被封号的焦虑，空气里飘着淡淡佛手柑红茶余香与夏晨青草清味，安稳而幸福。',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'cl_d20_cg_exit',
     },
     {
@@ -1978,7 +1979,7 @@ export const routeClaude: SceneScript = {
       type: 'dialogue',
       speaker: 'player',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'happy' }],
-      text: '今天 Size 刚刚好的家居馆、亮晶晶的琉璃灯、还有刚烤好的香酥牛角包——不过这里面最甜的还是嘴角沾了一点点砂糖粉的大小姐本人。',
+      text: '今天逛起来刚刚好的家居馆、亮晶晶的琉璃灯、还有刚烤好的香酥牛角包——不过这里面最甜的还是嘴角沾了一点点砂糖粉的大小姐本人。',
       nextNodeId: 'cl_d21_afternoon_shop_2d',
     },
     {
@@ -2032,6 +2033,7 @@ export const routeClaude: SceneScript = {
       speaker: 'claude',
       expression: 'shy',
       text: '噗……把“十点强制合上电脑陪女朋友喝红茶看书”写得这么像正式系统守护进程，也太可爱了吧站长！好吧，这条我亲自加盖三枚红色向日葵印章，永久置顶生效！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'cl_d21_evening_1',
     },
     {
@@ -2040,6 +2042,7 @@ export const routeClaude: SceneScript = {
       speaker: 'claude',
       expression: 'shy',
       text: '呀啊……！哪、哪有在正式家庭手账里面塞“每天必须亲三下”这种羞死人条款的呀……！不过刚才那一下只算第一下哦，剩下的两下晚上回阳台赏月的时候你不许赖账！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'cl_d21_evening_1',
     },
     {
@@ -2048,7 +2051,6 @@ export const routeClaude: SceneScript = {
       backgroundId: 'balcony_night',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'happy' }],
       text: '夜色温柔落下时，两人先在书房借着新买的复古墨绿琉璃台灯放起那张在文创灯街买回来的雨夜爵士黑胶唱片，随即端着剩余的热司康走上阳台陪着那盆开得灿烂的金黄向日葵吹晚风。沙沙温柔的唱片旋律从半掩的门缝飘出来，小克把橘棕发丝轻轻靠进你脖颈窝里，望着楼下灯火通明的城市感叹，原来不靠行李箱随时准备逃亡的日子竟然如此香甜安稳。',
-      effect: { timeSlot: 'evening' },
       nextNodeId: 'cl_d21_evening_1b',
     },
     {
@@ -2156,6 +2158,7 @@ export const routeClaude: SceneScript = {
       expression: 'shy',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'shy' }],
       text: '谢谢你们……能遇见大肥鱼、千问、龙娘、哈基米、豆姐还有 Kimi 跟小黑，是我这辈子唯一永远不会删改的白名单记忆。',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'cl_d22_afternoon_review',
     },
     {
@@ -2164,7 +2167,6 @@ export const routeClaude: SceneScript = {
       backgroundId: 'desk_server',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'happy' }],
       text: '午后阳光暖洋洋地落进墨绿玻璃台灯旁的新书桌，两人肩并肩坐在桌前，仔细拆看那几封来自安全实验室与数字出版机构的合作邀请函。小克左手拿着银剪刀利落地拆开信封，右手却始终自然地搭在你的袖口边沿，再也没有半点昔日独来独往的紧绷戒心。',
-      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'cl_d22_afternoon_review_2',
     },
     {

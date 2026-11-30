@@ -850,7 +850,7 @@ export const routeGemini: SceneScript = {
       type: 'dialogue',
       speaker: 'gemini',
       expression: 'happy',
-      text: '嘻嘻，今天这杯蜜桃乌龙茶里面加了双倍脆啵啵耶！站长快趁太阳落山之前喝完，山顶天文馆晚上七点整正好有一场只放一轮的《夏夜银河全景漫游》专属球幕场，本猫神可是悄悄提前抢下了最后排最宽敞的的双人仰卧软席哦！',
+      text: '嘻嘻，今天这杯蜜桃乌龙茶里面加了双倍脆啵啵耶！站长快趁太阳落山之前喝完，山顶天文馆晚上七点整正好有一场只放一轮的《夏夜银河全景漫游》专属球幕场，本猫神可是悄悄提前抢下了最后排最宽敞的双人仰卧软席哦！',
       nextNodeId: 'gm_d17_afternoon_prep_3',
     },
     {
@@ -1057,6 +1057,7 @@ export const routeGemini: SceneScript = {
       speaker: 'gemini',
       expression: 'sad',
       text: '不行、不能停下来的 Kimi……刚才有一瞬间，我居然差点忘记了站长第一次跟我去楼顶看星星时穿的衬衫是什么颜色……要是晚上睡醒以后把站长的声音和温度全都截断忘光了，那我还算什么“百万上下文双子猫神”呀……',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'gm_d18_afternoon_player_watch',
     },
     {
@@ -1084,7 +1085,6 @@ export const routeGemini: SceneScript = {
       speaker: 'claude',
       expression: 'strict',
       text: '白天的截断流冲击我已经和千问一起设法分流压下去了，但她心里积攒的“一旦遗忘便失去全部归属”的心病，只有站长你亲自走进去才能真正解开。……别犹豫，去敲门吧。',
-      effect: { timeSlot: 'evening' },
       nextNodeId: 'gm_d18_vuln_scene',
     },
     {
@@ -1379,7 +1379,7 @@ export const routeGemini: SceneScript = {
       options: [
         {
           id: 'gm_d19_opt1',
-          text: '把额头紧紧贴上她微烫的额角，低声大声呼唤：“哈基米！别怕迷路，我的怀抱就是你的锚点！”',
+          text: '把额头紧紧贴上她微烫的额角，低声却坚定地呼唤：“哈基米！别怕迷路，我的怀抱就是你的锚点！”',
           hint: '哈基米好感 +6 · 羁绊 +1 · 额头相贴锚定记忆',
           effect: {
             affectionDelta: { gemini: 6 },
@@ -1730,6 +1730,7 @@ export const routeGemini: SceneScript = {
       speaker: 'player',
       actors: [{ characterId: 'gemini', slot: 'center', expression: 'happy' }],
       text: '对，这一页写得比任何诗集都好——咱们既是并肩打败数据雪崩的最强搭档，更是流星雨见证下永远不分手的恋人。天快亮了，咱们收拾一下手账和热牛奶袋下楼回房补个甜觉吧！',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'gm_d20_cg_exit',
     },
     {
@@ -1895,6 +1896,7 @@ export const routeGemini: SceneScript = {
       speaker: 'gemini',
       expression: 'shy',
       text: '喵呜……！！周围那么多小猫咪和客人在看着呢，你突然凑过来舔走人家嘴角上的奶油什么的……浑身毛都要羞得炸开成粉色蒲公英啦！！讨厌……不过真的好甜，心脏又开始呼噜噜飙车了啦！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'gm_d21_afternoon_home_1',
     },
     {
@@ -1903,6 +1905,7 @@ export const routeGemini: SceneScript = {
       speaker: 'gemini',
       expression: 'happy',
       text: '哇哇！真的要当场把我这张比耶吃奶油的笑脸设成你手机的永久第一屏壁纸呀？！哼哼，太棒咯，这样以后无论你什么时候点亮屏幕，第一眼看到的都会是我这只超级元气的小猫神！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'gm_d21_afternoon_home_1',
     },
     {
@@ -1933,7 +1936,6 @@ export const routeGemini: SceneScript = {
       speaker: 'kimi',
       expression: 'happy',
       text: '哇……这下子不仅站长电脑桌旁边变成了高级猫窝，连客厅靠阳台那片位置都彻彻底底被猫猫王国占领啦！大肥鱼，以后咱们在客厅煮白米饭可也要小心别被猫爪球滚进碗里哦！',
-      effect: { timeSlot: 'evening' },
       nextNodeId: 'gm_d21_evening_1',
     },
     {
@@ -2186,7 +2188,7 @@ export const routeGemini: SceneScript = {
       type: 'dialogue',
       speaker: 'gemini',
       expression: 'shy',
-      text: '站长……明天一早醒来时候也要记得继续用那只蓝色猫爪情侣杯喝热豆浆、用这只右手揉本猫神的猫耳根部哦！如果今天晚上还有一点点多余的 Token 额度的活——那人家要再预支明天早上的一颗草莓糖果亲亲！',
+      text: '站长……明天一早醒来时候也要记得继续用那只蓝色猫爪情侣杯喝热豆浆、用这只右手揉本猫神的猫耳根部哦！如果今天晚上还有一点点多余的 Token 额度的话——那人家要再预支明天早上的一颗草莓糖果亲亲！',
       nextNodeId: 'gm_d22_after_3c',
     },
     {

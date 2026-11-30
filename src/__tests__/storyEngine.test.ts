@@ -1661,10 +1661,22 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       if (clCur.node.id === 'cl_d14_start' || clCur.node.id === 'cl_d18_start' || clCur.node.id === 'cl_d22_start') {
         expect(clCur.nextState.timeSlot, `Expected morning at ${clCur.node.id}`).toBe('morning');
       }
-      if (clCur.node.id === 'cl_d14_afternoon_book' || clCur.node.id === 'cl_d16_balcony_chase' || clCur.node.id === 'cl_d20_afternoon_unpack_1') {
+      if (
+        clCur.node.id === 'cl_d14_afternoon_book' ||
+        clCur.node.id === 'cl_d16_balcony_chase' ||
+        clCur.node.id === 'cl_d20_afternoon_unpack_1' ||
+        clCur.node.id === 'cl_d20_cg_exit' ||
+        clCur.node.id === 'cl_d22_afternoon_review'
+      ) {
         expect(clCur.nextState.timeSlot, `Expected afternoon at ${clCur.node.id}`).toBe('afternoon');
       }
-      if (clCur.node.id === 'cl_d14_evening_1' || clCur.node.id === 'cl_d18_vuln_scene' || clCur.node.id === 'cl_d22_evening_1') {
+      if (
+        clCur.node.id === 'cl_d14_evening_1' ||
+        clCur.node.id === 'cl_d15_walk_home_4' ||
+        clCur.node.id === 'cl_d18_vuln_scene' ||
+        clCur.node.id === 'cl_d21_evening_1' ||
+        clCur.node.id === 'cl_d22_evening_1'
+      ) {
         expect(clCur.nextState.timeSlot, `Expected evening at ${clCur.node.id}`).toBe('evening');
       }
       if (clCur.nextState.activeCgId === 'cg_09') {
@@ -1738,10 +1750,21 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       if (gmCur.node.id === 'gm_d14_start' || gmCur.node.id === 'gm_d18_start' || gmCur.node.id === 'gm_d22_start') {
         expect(gmCur.nextState.timeSlot, `Expected morning at ${gmCur.node.id}`).toBe('morning');
       }
-      if (gmCur.node.id === 'gm_d14_afternoon_cafe_1' || gmCur.node.id === 'gm_d17_afternoon_prep' || gmCur.node.id === 'gm_d21_afternoon_cafe_1') {
+      if (
+        gmCur.node.id === 'gm_d14_afternoon_cafe_1' ||
+        gmCur.node.id === 'gm_d17_afternoon_prep' ||
+        gmCur.node.id === 'gm_d20_cg_exit' ||
+        gmCur.node.id === 'gm_d21_afternoon_cafe_1'
+      ) {
         expect(gmCur.nextState.timeSlot, `Expected afternoon at ${gmCur.node.id}`).toBe('afternoon');
       }
-      if (gmCur.node.id === 'gm_d14_evening_1' || gmCur.node.id === 'gm_d18_vuln_scene' || gmCur.node.id === 'gm_d22_evening_1') {
+      if (
+        gmCur.node.id === 'gm_d14_evening_1' ||
+        gmCur.node.id === 'gm_d18_afternoon_player_watch' ||
+        gmCur.node.id === 'gm_d18_vuln_scene' ||
+        gmCur.node.id === 'gm_d21_afternoon_home_1' ||
+        gmCur.node.id === 'gm_d22_evening_1'
+      ) {
         expect(gmCur.nextState.timeSlot, `Expected evening at ${gmCur.node.id}`).toBe('evening');
       }
       if (gmCur.nextState.activeCgId === 'cg_10') {
@@ -1786,6 +1809,84 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(gmCur.nextState.activeBgmOverride).toBeNull();
     for (let d = 14; d <= 22; d += 1) {
       expect(gmVisitedDays.has(d), `Gemini route missing day ${d}`).toBe(true);
+    }
+
+    // 4. Exhaustive BFS over ALL choice branches in Claude & Gemini routes: day/timeSlot accuracy & zero CG/BGM leaks
+    for (const [sid, routeId] of [
+      ['route_claude', 'claude'],
+      ['route_gemini', 'gemini'],
+    ] as const) {
+      const sc = SCRIPT_REGISTRY[sid];
+      const init = resolveNodeTransition(
+        {
+          ...createInitialGameState(),
+          day: 14,
+          timeSlot: 'morning',
+          activeRoute: routeId,
+          currentSceneId: sid,
+          currentNodeId: sc.entryNodeId,
+        },
+        sid,
+        sc.entryNodeId,
+        SCRIPT_REGISTRY,
+      );
+      const seen = new Set<string>();
+      const queue = [init];
+      while (queue.length > 0) {
+        const cur = queue.shift()!;
+        const n = cur.node;
+        const st = cur.nextState;
+        if (st.currentSceneId !== sid) {
+          expect(st.activeCgId, `CG leak exiting ${sid}`).toBeNull();
+          expect(st.activeBgmOverride, `BGM leak exiting ${sid}`).toBeNull();
+          expect(st.day, `Day at exit of ${sid}`).toBe(23);
+          expect(st.timeSlot, `timeSlot at exit of ${sid}`).toBe('morning');
+          continue;
+        }
+        const key = `${n.id}|${st.day}|${st.timeSlot}|${st.activeCgId}|${st.activeBgmOverride}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const dayMatch = n.id.match(/_d(\d+)_/);
+        if (dayMatch) {
+          expect(st.day, `Day mismatch at ${sid}:${n.id}`).toBe(Number(dayMatch[1]));
+        }
+        if (n.id.includes('_morning') || n.id.endsWith('_start')) {
+          expect(st.timeSlot, `Expected morning at ${sid}:${n.id}`).toBe('morning');
+        } else if (n.id.includes('_evening')) {
+          expect(st.timeSlot, `Expected evening at ${sid}:${n.id}`).toBe('evening');
+        } else if (n.id.includes('_afternoon') && !n.id.startsWith('gm_d18_afternoon_player_watch') && !n.id.startsWith('gm_d18_afternoon_doubao') && !n.id.startsWith('gm_d18_afternoon_claude') && !n.id.startsWith('gm_d21_afternoon_home_')) {
+          expect(st.timeSlot, `Expected afternoon at ${sid}:${n.id}`).toBe('afternoon');
+        }
+        if (n.id.endsWith('_start')) {
+          expect(st.activeCgId, `CG leak at day start ${sid}:${n.id}`).toBeNull();
+          expect(st.activeBgmOverride, `BGM leak at day start ${sid}:${n.id}`).toBeNull();
+        }
+
+        if (n.type === 'choice') {
+          for (const opt of n.options) {
+            queue.push(
+              resolveNodeTransition(
+                st,
+                opt.nextSceneId ?? st.currentSceneId,
+                opt.nextNodeId,
+                SCRIPT_REGISTRY,
+                opt.effect,
+              ),
+            );
+          }
+        } else if ((n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') && n.nextNodeId) {
+          queue.push(
+            resolveNodeTransition(
+              st,
+              n.nextSceneId ?? st.currentSceneId,
+              n.nextNodeId,
+              SCRIPT_REGISTRY,
+              n.effect,
+            ),
+          );
+        }
+      }
     }
   });
 });
