@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { resolveEffectiveActorId } from '../components/Stage';
+import { CG_BY_ID, CG_MANIFEST } from '../data/cgManifest';
+import { CHARACTERS, HEROINE_IDS } from '../data/characters';
 import { ENDINGS } from '../data/endings';
 import { VOICE_MANIFEST } from '../data/voiceManifest';
 import { evaluateCondition } from '../engine/conditionEvaluator';
@@ -149,6 +151,41 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
       expect(relUrl, `Missing voiceManifest entry for ${key}`).toBeTruthy();
       const absPath = path.resolve(process.cwd(), 'public', relUrl.replace(/^\.\//, ''));
       expect(existsSync(absPath), `Missing .ogg file: ${absPath}`).toBe(true);
+    }
+  });
+
+  it('verifies Phase 1 6-heroine roster, official qwen/doubao specs, expressions, and 19 CG assets on disk', () => {
+    expect(HEROINE_IDS).toEqual(['deepseek', 'chatgpt', 'claude', 'gemini', 'qwen', 'doubao']);
+
+    const init = createInitialGameState();
+    for (const hid of HEROINE_IDS) {
+      expect(typeof init.affection[hid]).toBe('number');
+      const ch = CHARACTERS[hid];
+      expect(ch).toBeDefined();
+      const expMap = ch.assets?.pngByExpression;
+      expect(expMap).toBeDefined();
+      for (const exp of ['normal', 'happy', 'shy', 'angry', 'sad'] as const) {
+        const relUrl = expMap?.[exp];
+        expect(relUrl, `Missing expression ${exp} for ${hid}`).toBeTruthy();
+        expect(relUrl!.startsWith('./assets/')).toBe(true);
+        const absPath = path.resolve(process.cwd(), 'public', relUrl!.replace(/^\.\//, ''));
+        expect(existsSync(absPath), `Missing expression PNG: ${absPath}`).toBe(true);
+      }
+    }
+
+    expect(CHARACTERS.qwen.role).toBe('main_heroine');
+    expect(CHARACTERS.doubao.role).toBe('main_heroine');
+    expect(CHARACTERS.qwen.bio).not.toContain('和风');
+    expect(CHARACTERS.qwen.badgeText).not.toContain('和风');
+
+    expect(CG_MANIFEST).toHaveLength(19);
+    for (let i = 1; i <= 19; i++) {
+      const id = `cg_${String(i).padStart(2, '0')}`;
+      const meta = CG_BY_ID[id];
+      expect(meta, `Missing CG_BY_ID entry for ${id}`).toBeDefined();
+      expect(meta.imagePath).toBe(`./assets/cg/${id}.webp`);
+      const absPath = path.resolve(process.cwd(), 'public', meta.imagePath.replace(/^\.\//, ''));
+      expect(existsSync(absPath), `Missing CG webp: ${absPath}`).toBe(true);
     }
   });
 });
