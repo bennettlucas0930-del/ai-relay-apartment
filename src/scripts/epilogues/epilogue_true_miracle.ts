@@ -922,7 +922,7 @@ export const epilogueTrueMiracle: SceneScript = {
     {
       id: 'tm_ep_d25_good_1',
       type: 'narration',
-      backgroundId: 'morning_room',
+      backgroundId: 'midnight_room',
       actors: [
         { characterId: 'deepseek', slot: 'left', expression: 'happy' },
         { characterId: 'doubao', slot: 'center', expression: 'happy' },
@@ -943,7 +943,7 @@ export const epilogueTrueMiracle: SceneScript = {
     {
       id: 'tm_ep_d25_good_3',
       type: 'narration',
-      backgroundId: 'morning_room',
+      backgroundId: 'midnight_room',
       cgId: null,
       bgmOverride: null,
       sfx: 'chime',

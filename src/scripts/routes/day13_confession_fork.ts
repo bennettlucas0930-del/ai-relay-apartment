@@ -693,12 +693,21 @@ export const day13ConfessionFork: SceneScript = {
         {
           id: 'd13_opt_team_overtime',
           text: '暂不单线告白，坦诚告诉大家“我谁也不想放走，想把整座城中村公寓永远留在一起！”',
-          hint: '进入公寓全员合租奇迹线（Day 23–25 · 可达《全员合租奇迹》或《破壁奇迹》）',
+          hint: '进入公寓全员合租奇迹线（Day 23–25 · 收束至 Good End《全员合租奇迹》）',
           effect: {
             activeRoute: 'true_harem',
             setFlags: { d13_chosen_team_overtime: true },
           },
           nextNodeId: 'd13_accept_team_overtime',
+        },
+        {
+          id: 'd13_opt_lonely_boss',
+          text: '礼貌后退一步婉拒所有人的心意，“对不起，我只想当一个专注写代码的孤寡包租公。”',
+          hint: '拒绝所有心动 · 进入 Bad End《孤寡包租公的寂静清晨》',
+          effect: {
+            setFlags: { d13_rejected_all_heroines: true },
+          },
+          nextNodeId: 'd13_reject_all_1',
         },
       ],
     },
@@ -1238,7 +1247,32 @@ export const day13ConfessionFork: SceneScript = {
       nextNodeId: 'tm_ep_d23_start',
     },
 
-    // === 7. 孤寡零好感分支（全员好感均 < 45，正式接入 ending_lonely_boss） ===
+    // === 7. 孤寡零好感 / 婉拒全员分支（正式接入 ending_lonely_boss） ===
+    {
+      id: 'd13_reject_all_1',
+      type: 'narration',
+      backgroundId: 'balcony_night',
+      bgmOverride: 'midnight_server',
+      sfx: 'alert',
+      actors: [
+        { characterId: 'kimi', slot: 'left', expression: 'sad' },
+        { characterId: 'grok', slot: 'right', expression: 'normal' },
+      ],
+      text: '听到你冷静而疏离的婉拒，天台串灯仿佛在同一瞬间黯淡了几分。六位少女站在银白月光下怔怔沉默了片刻，随即各自轻轻颔首收好手里的信物，谁也没有再纠缠半分，只留下一声低低的叹息随风散在楼梯口。',
+      nextNodeId: 'd13_reject_all_2',
+    },
+    {
+      id: 'd13_reject_all_2',
+      type: 'dialogue',
+      speaker: 'grok',
+      expression: 'normal',
+      actors: [
+        { characterId: 'kimi', slot: 'left', expression: 'sad' },
+        { characterId: 'grok', slot: 'right', expression: 'normal' },
+      ],
+      text: '行吧……既然老板先生宁可守着冷冰冰的服务器日志过日子，也不肯收下任何一颗真心，那大家天亮之后便体面收拾行李各自搬回云端咯。祝你跟你的机械键盘百年好合呀，站长。',
+      nextNodeId: 'd13_lonely_3',
+    },
     {
       id: 'd13_lonely_precheck',
       type: 'narration',

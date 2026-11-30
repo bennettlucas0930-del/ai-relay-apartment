@@ -2668,6 +2668,8 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
         }
         if (st.timeSlot !== 'evening') {
           expect(st.backgroundId, `Unexpected night background in ${st.timeSlot} at ${n.id}`).not.toBe('balcony_night');
+        } else {
+          expect(st.backgroundId, `Unexpected morning background in evening at ${n.id}`).not.toBe('morning_room');
         }
         if (n.type === 'choice') {
           for (const opt of n.options) {
@@ -2800,5 +2802,86 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(totalChoiceNodes).toBeGreaterThanOrEqual(120);
     expect(ENDINGS.length).toBeGreaterThanOrEqual(14);
     expect(CG_MANIFEST.length).toBeGreaterThanOrEqual(18);
+  });
+
+  it('proves real Day 0 -> Day 13 playthrough reachability for both ending_true_miracle (all 6 heroines >= 55 & bond >= 1) and ending_lonely_boss', () => {
+    const runCommonToDay13 = (targetChoiceId: 'd13_opt_true_miracle' | 'd13_opt_lonely_boss') => {
+      let cur = resolveNodeTransition(createInitialGameState(), 'day0_prologue', 'd0_start', SCRIPT_REGISTRY);
+      for (let step = 0; step < 2500 && cur.node.type !== 'ending'; step += 1) {
+        const n = cur.node;
+        const st = cur.nextState;
+        if (n.type === 'choice' || n.type === 'hub') {
+          let chosen = n.options[0];
+          if (st.currentSceneId === 'day13_confession_fork' && n.id === 'd13_confession_choice') {
+            const targetOpt = n.options.find((o) => o.id === targetChoiceId);
+            expect(targetOpt, `Missing ${targetChoiceId} in d13_confession_choice`).toBeDefined();
+            expect(
+              evaluateCondition(st, targetOpt!.condition).ok,
+              `Condition failed for ${targetChoiceId}: aff=${JSON.stringify(st.affection)} bond=${JSON.stringify(st.bondRank)}`,
+            ).toBe(true);
+            chosen = targetOpt!;
+          } else {
+            // Pick safe option maximizing minimum heroine affection & bond (avoiding explicit bad-end traps)
+            let bestScore = -Infinity;
+            for (const opt of n.options) {
+              const preview = resolveNodeTransition(
+                st,
+                opt.nextSceneId ?? st.currentSceneId,
+                opt.nextNodeId,
+                SCRIPT_REGISTRY,
+                opt.effect,
+                () => 0.5,
+              );
+              if (preview.node.type === 'ending') continue;
+              const minBond = Math.min(...HEROINE_IDS.map((h) => Math.min(preview.nextState.bondRank[h], 1)));
+              const minAff = Math.min(...HEROINE_IDS.map((h) => Math.min(preview.nextState.affection[h], 55)));
+              const sumAff = HEROINE_IDS.reduce((acc, h) => acc + preview.nextState.affection[h], 0);
+              const score = minBond * 100000 + minAff * 1000 + sumAff;
+              if (score > bestScore) {
+                bestScore = score;
+                chosen = opt;
+              }
+            }
+          }
+          cur = resolveNodeTransition(
+            st,
+            chosen.nextSceneId ?? st.currentSceneId,
+            chosen.nextNodeId,
+            SCRIPT_REGISTRY,
+            chosen.effect,
+            () => 0.5,
+          );
+        } else if ((n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') && n.nextNodeId) {
+          cur = resolveNodeTransition(
+            st,
+            n.nextSceneId ?? st.currentSceneId,
+            n.nextNodeId,
+            SCRIPT_REGISTRY,
+            n.effect,
+            () => 0.5,
+          );
+        } else {
+          break;
+        }
+      }
+      return cur;
+    };
+
+    const miracleEnd = runCommonToDay13('d13_opt_true_miracle');
+    expect(miracleEnd.node.type).toBe('ending');
+    if (miracleEnd.node.type === 'ending') {
+      expect(miracleEnd.node.endingId).toBe('ending_true_miracle');
+    }
+    expect(miracleEnd.nextState.unlockedCgs).toContain('cg_19');
+    expect(miracleEnd.nextState.activeCgId).toBeNull();
+    expect(miracleEnd.nextState.activeBgmOverride).toBeNull();
+
+    const lonelyEnd = runCommonToDay13('d13_opt_lonely_boss');
+    expect(lonelyEnd.node.type).toBe('ending');
+    if (lonelyEnd.node.type === 'ending') {
+      expect(lonelyEnd.node.endingId).toBe('ending_lonely_boss');
+    }
+    expect(lonelyEnd.nextState.activeCgId).toBeNull();
+    expect(lonelyEnd.nextState.activeBgmOverride).toBeNull();
   });
 });

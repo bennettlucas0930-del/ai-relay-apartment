@@ -145,6 +145,6 @@ export const ENDINGS: EndingMeta[] = [
     category: 'bad',
     title: '孤寡包租公的寂静清晨',
     subtitle: 'Bad End · 零心动孤寡终局',
-    hint: '前 12 天始终把大家当成冰冷工具、没有任何一位女主好感达到 45 门槛，Day 13 月夜天台空无一人。',
+    hint: '没有任何一位女主好感达到 45 门槛，或在 Day 13 月夜天台选择婉拒全员只做孤寡包租公，众人各自搬离。',
   },
 ];
