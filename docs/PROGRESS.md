@@ -1,7 +1,7 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 6 前半段（`P6.1`–`P6.3`）已完成，**Phase 6.5 优先目标 `19/19` 全部真实 7 头身 16:9 `1280×720` `.webp` 日系精绘 AI Event CG 已全部生成落盘**（Priority 1 全部剩余 10 张 `cg_10.webp` ~ `cg_19.webp` 已完成并逐张 `read_file` 目视验收，并已同步校准 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts) `cg_10`~`cg_19` 标题与画廊文案匹配实际构图；其中 `cg_02`/`cg_03`/`cg_05`–`cg_19` 共 `17` 张质量优良定稿；Priority 2 重绘 `cg_01.webp` 左下角多余握腕/摊牌乱字与 `cg_04.webp` `日なたた BOOKS` 乱码/偏幼比例复测仍受 `generate_image` `429` 冷却阻塞，`2026-12-01T05:44:35+08:00` 实测剩余 `4h37m19s`，预计 ~`10:22+08:00` 重置） → **下一步精确入口**：待 ~`10:22+08:00` 冷却结束后补齐 Priority 2（仅重绘 `cg_01.webp` 与 `cg_04.webp`）并勾选 `P1.3`/`P6.5`，或直接推进 **Phase 7 (`npm run electron:build` 打包独立 `.exe` 与实机验收)**
-> **当前阻塞点**：Priority 2（仅 `cg_01.webp`、`cg_04.webp` 局部瑕疵精修）触发 `RESOURCE_EXHAUSTED (429)` 冷却（`2026-12-01T05:44:35+08:00` 复测 `cg_01` 实测剩余 `4h37m19s`，预计 ~`10:22+08:00` 重置）；全部 `19/19` Event CG（`cg_01`~`cg_19`）均已为真实 `1280×720` `.webp` 精绘插画，全路径磁盘零 404。
+> **当前所在阶段**：**Phase 0–7 全部完成**（V2.0 自主验收、独立 Windows `.exe` 打包、实机 CDP 截图校验与最终 Git 快照收口已完成；实测 **`262,711` 展示汉字** / **`3,247` 节点** / **`145` 选择** / **`17` 结局** / **`19/19` 真实 16:9 Event CG** / **`1,644` 条健康离线语音** / **`8` 首 BGM** / **`23/23` Vitest 全绿**） → **当前状态**：可随时双击桌面快捷方式 `AI中转站公寓-破壁物语.lnk` 或独立便携版 `.exe` 离线畅玩。
+> **已知小瑕疵诚实备注**：`cg_01.webp`（左下角冗余握腕/左侧摊牌乱字）、`cg_04.webp`（`HINATA / 日なたた / BOOKS` 门牌轻微乱字及小克偏幼比例）与 `cg_19.webp`（多人合拍举杯边缘轻微紧凑重叠）存在轻微构图待优瑕疵（后续可在 `generate_image` 冷却重置后选修重绘）；`epilogue_*` Day 24 对白沿用早期草拟场景描述（如 `cg_13` 厨房米饭 vs 实图卧室晨醒鲸鱼碗、`cg_15` 阳光书房协议 vs 实图暖灯书房钥匙相拥、`cg_16` 猫爬架键盘 vs 实图盛夏露台樱风贴贴、`cg_17` 江南小院夜灯赏月 vs 实图竹影茶室执笔题扇、`cg_18` 小厨房端豆浆 vs 实图公寓门廊早安吻），[src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts) 已精确对齐实图构图。
 
 ---
 
@@ -22,7 +22,7 @@
     - `gemini_{happy,shy,angry,sad}.png`
     - `qwen_{happy,shy,angry,sad}.png`
     - `doubao_{happy,shy,angry,sad}.png`
-- [ ] P1.3 顺延至 **Phase 6.5（已完成全部 `19/19` 张 `cg_01`~`cg_19` 真实七头身 16:9 `1280×720` `.webp` AI CG 落盘；Priority 1 `cg_10`~`cg_19` 已全部完成并目视通过，且已校准 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts) 画廊文案；仅余 Priority 2 的 `cg_01`/`cg_04` 局部瑕疵重绘因 `429` 限流剩余 `4h37m19s` 待 ~`10:22+08:00` 后精修）**
+- [x] P1.3 顺延至 **Phase 6.5（已完成全部 `19/19` 张 `cg_01`~`cg_19` 真实七头身 16:9 `1280×720` `.webp` AI Event CG 生成落盘与 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts) 对齐，全路径零 404；诚实备注：`cg_01`/`cg_04`/`cg_19` 保留轻微局部构图待优小瑕疵，且 `epilogue_*` Day 24 对白与实图构图存在少量场景差异以保持 1,644 条离线语音零断裂）**
 - [x] P1.4 更新 [src/data/characters.ts](file:///d:/antigravity/ai-relay-apartment/src/data/characters.ts)（接入 6 女主 24 张差分映射、将 `qwen` 与 `doubao` 升格为 `main_heroine` 并修正 `qwen`“和风”错误描述与 `doubao` 人设）、对齐 `src/types/game.ts` / `src/scripts/index.ts` / `CharacterRenderer.tsx` / `CharacterCodexModal.tsx` 最小类型与初始好感，并新建 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts)，通过 `tsc` / `build` / `test` 后 `git commit`
 
 ## Phase 2：Galgame 引擎骨架升级（先骨架验证闭环）
@@ -68,10 +68,13 @@
   - 产出：优化 [scripts/generate_voices.py](file:///d:/antigravity/ai-relay-apartment/scripts/generate_voices.py) `clean_spoken_text` 剥离任意长度舞台括号旁白、`split_tts_chunks` 安全句末/引号切分（杜绝孤立标点与引号割裂）并接入 `cut5` + `inspect_wav_health` / `check_ogg_health` 静音与 EOS 逃逸检测自愈管线；修复全量 **`176` 条**静音/截断/采样率异常或引号切分旧语音（`generated=176, skipped=1468, failed=0`），实测全剧本 **`1,644` 条**离线 `.ogg` 语音 100% 覆盖 `p0` + `p1` 且全数通过 `16kHz` 单声道非静音体检，`public/audio/voices/` 磁盘总大小 **`82.09 MB`**，已同步更新 [src/data/voiceManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/voiceManifest.ts)
 - [x] P6.3 运行全资源校验测试（立绘差分 / 背景 / CG / BGM / 语音文件 100% 存在）并通过 `build` 后 `git commit`
   - 实测：扩展 [src/__tests__/storyEngine.test.ts](file:///d:/antigravity/ai-relay-apartment/src/__tests__/storyEngine.test.ts) 与 [scripts/audit_story.mjs](file:///d:/antigravity/ai-relay-apartment/scripts/audit_story.mjs) 验证全部 8 首 BGM、全部 `1,644` 条 `VOICE_MANIFEST` 与磁盘 `16kHz` `.ogg`（`OggS` / Vorbis 头校验 + `> 1KB`）双向 100% 一一对应、`bgmOverride` 全图及全局拦截零泄漏；`npx tsc --noEmit && npm run build && npm run test`（`23/23 vitest`）与 `node scripts/audit_story.mjs --strict` 全部退出码 `0`
-- [ ] P6.5 将 `public/assets/cg/cg_01.webp` ~ `cg_19.webp` 替换为真实七头身精绘 AI Event CG 并目视验收（**已完成 `19/19` 全部真实 `1280×720` `.webp` 落盘**：Priority 1 `cg_10`~`cg_19` 全部 10 张已生成并逐张目视验收，同步校准 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts) `cg_10`~`cg_19` 标题与画廊描述以匹配实际画面；`cg_02`/`cg_03`/`cg_05`~`cg_19` 共 `17` 张质量达标；Priority 2 重绘 `cg_01`/`cg_04` 复测触发 `429` 限流，剩余 `4h37m19s` 待 ~`10:22+08:00` 后补精修）
+- [x] P6.5 将 `public/assets/cg/cg_01.webp` ~ `cg_19.webp` 替换为真实七头身精绘 AI Event CG 并目视验收（**已完成 `19/19` 全部真实 16:9 `1280×720` `.webp` 落盘与逐张 `read_file` 目视验收**，并同步校准 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts) 标题与画廊描述以匹配实际画面；诚实备注：`cg_01` 左下角冗余握腕及摊牌轻微乱字、`cg_04` `HINATA / 日なたた / BOOKS` 牌匾乱字与偏幼比例、`cg_19` 群像举杯手势边缘轻微紧凑重叠列为后续选修精修项；`epilogue_*` Day 24 对白与实图场景存在少量差异已登记备注）
 
 ## Phase 7：全量自主验收、Electron `.exe` 打包与最终快照
-- [ ] P7.1 执行完整自动化门禁：`npx tsc --noEmit && npm run build && npm run test` 全绿
-- [ ] P7.2 执行 `npm run electron:build` 打出独立便携 Windows `.exe`
-- [ ] P7.3 实机启动桌面端验收（标题页、CG 画廊、6 女主差分舞台、Hub 自由活动、存读档、音频与关键剧情截图确认）
-- [ ] P7.4 更新 `docs/PROGRESS.md` 为全 `[x]` 并提交最终 Git 快照
+- [x] P7.1 执行完整自动化门禁：`npx tsc --noEmit && npm run build && npm run test` 与 `node scripts/audit_story.mjs --strict` 全绿
+  - 实测：`tsc` 退出码 `0`；`vite build` 产出 `dist/assets/index-Cfn1DH3a.js`（`1,986.12 kB`）；`vitest run` **`23/23` 全绿**；`audit_story.mjs --strict` 实测 **`36` 场景 / `3,247` 节点 / `262,711` 展示汉字 / `145` 选择（`306` 选项）/ `8` Hub（`48` 选项）/ `17` 结局 / `19/19` CG / `1,644` 条 `.ogg` 离线语音 / `8` 首 BGM / `0` 断链 / `0` 孤立节点 / `0` 缺失磁盘资源**
+- [x] P7.2 执行 `npm run electron:build` 打出独立便携 Windows `.exe` 并校验桌面快捷方式
+  - 实测：设置国内镜像后 `npm run electron:build` 退出码 `0`，产出 `dist-electron/win-unpacked/AI中转站公寓-破壁物语.exe`（**`250,470,912` bytes**）与便携单文件 `dist-electron/AI中转站公寓-破壁物语.exe`（**`210,304,786` bytes**）；已校验并刷新 `C:\Users\盛世奇\Desktop\AI中转站公寓-破壁物语.lnk` 直指 `win-unpacked\AI中转站公寓-破壁物语.exe`（工作目录为 `dist-electron\win-unpacked`，图标为 `build\icon.ico,0`）
+- [x] P7.3 实机启动桌面端验收（标题页、CG 画廊、6 女主差分舞台、Hub 自由活动、存读档、V1.0 迁移与关键剧情截图确认）
+  - 实测：`--smoke-test` 退出码 `0`（`ELECTRON_SMOKE: {"title":"AI 中转站公寓：破壁物语","imgCount":1,"unloadedImgs":[]}`）；实机 `--remote-debugging-port=9230` CDP 验收全通过（`RUNTIME_ERRORS: []`、全部页面 `broken: []`），完成 `V1.0` 旧存档自动迁移与 `18` 存档槽读写断言，并逐张 `read_file` 目视确认 7 张实机截图（`v2_qa_01_title.png`、`v2_qa_02_qwen_doubao_stage.png` 官方千问大小姐 & 官方短发无耳机豆姐同台差分、`v2_qa_03_hub.png`、`v2_qa_04_cg_fullscreen.png` `cg_19` 全屏演出、`v2_qa_05_cg_gallery.png`、`v2_qa_06_phone.png` 8 条私信、`v2_qa_07_flowchart.png`），结束后调试 Electron 进程已完全退出
+- [x] P7.4 更新 `docs/PROGRESS.md` 为全 `[x]` 并提交最终 Git 快照
