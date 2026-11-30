@@ -110,54 +110,56 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
           </button>
         </div>
 
-        <div className="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {filteredCgs.map((cg) => {
-            const isUnlocked = unlockedCgs.includes(cg.id);
-            const ownerLabel =
-              cg.heroineId === 'all'
-                ? '全员群像'
-                : CHARACTERS[cg.heroineId]?.alias.split(' / ')[0] ?? cg.heroineId;
+        <div className="flex-1 min-h-0 overflow-y-auto p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {filteredCgs.map((cg) => {
+              const isUnlocked = unlockedCgs.includes(cg.id);
+              const ownerLabel =
+                cg.heroineId === 'all'
+                  ? '全员群像'
+                  : CHARACTERS[cg.heroineId]?.alias.split(' / ')[0] ?? cg.heroineId;
 
-            return (
-              <div
-                key={cg.id}
-                data-testid={`cg-card-${cg.id}`}
-                onClick={() => isUnlocked && setPreviewCg(cg)}
-                className={`rounded-xl border overflow-hidden transition ${
-                  isUnlocked
-                    ? 'border-purple-400/45 bg-slate-900/90 hover:border-pink-400 cursor-pointer shadow-lg'
-                    : 'border-slate-800 bg-slate-900/50 opacity-75'
-                }`}
-              >
-                <div className="relative aspect-video bg-slate-950 flex items-center justify-center overflow-hidden">
-                  {isUnlocked ? (
-                    <img
-                      src={cg.imagePath}
-                      alt={cg.title}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center gap-1.5 text-slate-500">
-                      <Lock className="w-6 h-6" />
-                      <span className="text-[11px]">未解锁 ({cg.id})</span>
-                    </div>
-                  )}
-                  <span className="absolute top-2 left-2 rounded-md bg-slate-950/80 border border-slate-700/70 px-2 py-0.5 text-[10px] font-semibold text-purple-200">
-                    {ownerLabel}
-                  </span>
-                </div>
-                <div className="p-3">
-                  <div className="text-xs font-bold text-white truncate">
-                    {isUnlocked ? cg.title : '？？？未解锁记忆画面'}
+              return (
+                <div
+                  key={cg.id}
+                  data-testid={`cg-card-${cg.id}`}
+                  onClick={() => isUnlocked && setPreviewCg(cg)}
+                  className={`rounded-xl border overflow-hidden transition ${
+                    isUnlocked
+                      ? 'border-purple-400/45 bg-slate-900/90 hover:border-pink-400 cursor-pointer shadow-lg'
+                      : 'border-slate-800 bg-slate-900/50 opacity-75'
+                  }`}
+                >
+                  <div className="relative aspect-video bg-slate-950 flex items-center justify-center overflow-hidden">
+                    {isUnlocked ? (
+                      <img
+                        src={cg.imagePath}
+                        alt={cg.title}
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-1.5 text-slate-500">
+                        <Lock className="w-6 h-6" />
+                        <span className="text-[11px]">未解锁 ({cg.id})</span>
+                      </div>
+                    )}
+                    <span className="absolute top-2 left-2 rounded-md bg-slate-950/80 border border-slate-700/70 px-2 py-0.5 text-[10px] font-semibold text-purple-200">
+                      {ownerLabel}
+                    </span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-400">{cg.chapterHint}</div>
-                  {isUnlocked && (
-                    <p className="mt-1 text-[11px] text-slate-300 line-clamp-2">{cg.description}</p>
-                  )}
+                  <div className="p-3">
+                    <div className="text-xs font-bold text-white truncate">
+                      {isUnlocked ? cg.title : '？？？未解锁记忆画面'}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">{cg.chapterHint}</div>
+                    {isUnlocked && (
+                      <p className="mt-1 text-[11px] text-slate-300 line-clamp-2">{cg.description}</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -170,9 +172,9 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-6xl flex flex-col items-center"
+            className="relative w-full max-w-5xl max-h-full flex flex-col items-center"
           >
-            <div className="w-full flex items-center justify-between mb-3">
+            <div className="w-full flex items-center justify-between mb-2 shrink-0">
               <div className="flex items-center gap-2 text-sm font-bold text-pink-200">
                 <Sparkles className="w-4 h-4" />
                 <span>{previewCg.title}</span>
@@ -187,7 +189,7 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
               </button>
             </div>
 
-            <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-purple-400/40 bg-black shadow-2xl">
+            <div className="relative w-full max-h-[calc(100vh-8.5rem)] aspect-video rounded-2xl overflow-hidden border border-purple-400/40 bg-black shadow-2xl">
               <img
                 src={previewCg.imagePath}
                 alt={previewCg.title}
@@ -219,7 +221,7 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
               )}
             </div>
 
-            <p className="mt-3 text-xs sm:text-sm text-slate-300 text-center max-w-2xl">
+            <p className="mt-2.5 text-xs sm:text-sm text-slate-300 text-center max-w-2xl shrink-0">
               {previewCg.description}
             </p>
           </div>

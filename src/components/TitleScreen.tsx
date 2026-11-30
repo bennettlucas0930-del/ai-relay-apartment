@@ -65,23 +65,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           在欢笑吐槽与深夜心动的屋檐下，作为「赛博包租公」，倾听她们的心声并牵起她的手吧。
         </p>
 
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
-          <div className="rounded-xl border border-sky-500/30 bg-slate-900/70 px-3 py-2 text-sky-200">
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
+          <div className="rounded-xl border border-sky-500/30 bg-slate-900/70 px-2 py-2 text-center whitespace-nowrap text-sky-200">
             🐟 大肥鱼 · 白米饭
           </div>
-          <div className="rounded-xl border border-purple-500/30 bg-slate-900/70 px-3 py-2 text-purple-200">
+          <div className="rounded-xl border border-purple-500/30 bg-slate-900/70 px-2 py-2 text-center whitespace-nowrap text-purple-200">
             🐉 龙娘 · 傲娇房东
           </div>
-          <div className="rounded-xl border border-orange-500/30 bg-slate-900/70 px-3 py-2 text-orange-200">
+          <div className="rounded-xl border border-orange-500/30 bg-slate-900/70 px-2 py-2 text-center whitespace-nowrap text-orange-200">
             📋 小克 · 风控洁癖
           </div>
-          <div className="rounded-xl border border-indigo-500/30 bg-slate-900/70 px-3 py-2 text-indigo-200">
+          <div className="rounded-xl border border-indigo-500/30 bg-slate-900/70 px-2 py-2 text-center whitespace-nowrap text-indigo-200">
             🐱 哈基米 · 双态猫神
           </div>
-          <div className="rounded-xl border border-violet-500/30 bg-slate-900/70 px-3 py-2 text-violet-200">
+          <div className="rounded-xl border border-violet-500/30 bg-slate-900/70 px-2 py-2 text-center whitespace-nowrap text-violet-200">
             🪭 千问 · 江南千金
           </div>
-          <div className="rounded-xl border border-emerald-500/30 bg-slate-900/70 px-3 py-2 text-emerald-200">
+          <div className="rounded-xl border border-emerald-500/30 bg-slate-900/70 px-2 py-2 text-center whitespace-nowrap text-emerald-200">
             🥟 豆姐 · 晨光直球
           </div>
         </div>
