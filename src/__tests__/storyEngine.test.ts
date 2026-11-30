@@ -1120,7 +1120,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     );
     expect(toFinale.nextState.currentSceneId).toBe('day5_finale_routes');
 
-    // 5. jumpToScene resets chatgpt_out_of_quota and computes timeSlot appropriately
+    // 5. jumpToScene resets chatgpt_out_of_quota, restores safeTokens > 300 outside tiny-dragon scenes, and computes timeSlot appropriately
     useGameStore.getState().startNewGame();
     useGameStore.setState((s) => ({
       gameState: {
@@ -1138,10 +1138,154 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(afterJumpD9.day).toBe(9);
     expect(resolveEffectiveActorId('chatgpt', afterJumpD9)).toBe('chatgpt');
 
+    // Low tokens (<= 300) + chatgpt_out_of_quota from Day 8 jumping into Day 9 must NOT leave tiny dumb dragon active
+    useGameStore.setState((s) => ({
+      gameState: {
+        ...s.gameState,
+        day: 8,
+        tokens: 250,
+        flags: { ...s.gameState.flags, chatgpt_out_of_quota: true },
+      },
+    }));
+    expect(useGameStore.getState().jumpToScene('day9_dragon_dessert')).toBe(true);
+    const afterLowTokenJump = useGameStore.getState().gameState;
+    expect(afterLowTokenJump.flags.chatgpt_out_of_quota).toBe(false);
+    expect(afterLowTokenJump.tokens).toBeGreaterThan(300);
+    expect(resolveEffectiveActorId('chatgpt', afterLowTokenJump)).toBe('chatgpt');
+
     expect(useGameStore.getState().jumpToScene('hub6_events')).toBe(true);
     expect(useGameStore.getState().gameState.timeSlot).toBe('evening');
 
     expect(useGameStore.getState().jumpToScene('day0_prologue')).toBe(true);
     expect(useGameStore.getState().gameState.timeSlot).toBe('midnight');
+  });
+
+  it('walks end-to-end Hub #6-#8 options for all 6 heroines and completes full Day 0-12 playthrough without leaks', () => {
+    const walkHub = (
+      hubSceneId: string,
+      hubNodeId: string,
+      expectedReturnScene: string,
+      expectedReturnNode: string,
+      day: number,
+    ) => {
+      const hubNode = SCRIPT_REGISTRY[hubSceneId].nodes.find((n) => n.id === hubNodeId);
+      expect(hubNode?.type).toBe('hub');
+      if (!hubNode || hubNode.type !== 'hub') return;
+
+      for (const opt of hubNode.options) {
+        let cur = resolveNodeTransition(
+          { ...createInitialGameState(), day, timeSlot: 'evening' },
+          opt.nextSceneId ?? hubSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+        );
+        let guard = 0;
+        while (
+          guard < 40 &&
+          !(cur.nextState.currentSceneId === expectedReturnScene && cur.nextState.currentNodeId === expectedReturnNode)
+        ) {
+          guard += 1;
+          const n = cur.node;
+          if (n.type === 'choice') {
+            const firstOpt = n.options[0];
+            cur = resolveNodeTransition(
+              cur.nextState,
+              firstOpt.nextSceneId ?? cur.nextState.currentSceneId,
+              firstOpt.nextNodeId,
+              SCRIPT_REGISTRY,
+              firstOpt.effect,
+            );
+          } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+            expect(n.nextNodeId).toBeTruthy();
+            cur = resolveNodeTransition(
+              cur.nextState,
+              n.nextSceneId ?? cur.nextState.currentSceneId,
+              n.nextNodeId!,
+              SCRIPT_REGISTRY,
+              n.effect,
+            );
+          } else {
+            break;
+          }
+        }
+        expect(cur.nextState.currentSceneId).toBe(expectedReturnScene);
+        expect(cur.nextState.currentNodeId).toBe(expectedReturnNode);
+        expect(cur.nextState.activeCgId).toBeNull();
+        expect(cur.nextState.activeBgmOverride).toBeNull();
+
+        // Advance past night_return into night_branch -> heroine-specific goodnight
+        const retNode = cur.node;
+        expect(retNode.type).toBe('narration');
+        if (retNode.type === 'narration' && retNode.nextNodeId) {
+          const gn = resolveNodeTransition(
+            cur.nextState,
+            retNode.nextSceneId ?? cur.nextState.currentSceneId,
+            retNode.nextNodeId,
+            SCRIPT_REGISTRY,
+            retNode.effect,
+          );
+          expect(gn.node.id.endsWith(`_gn_${opt.heroineId}`)).toBe(true);
+        }
+      }
+    };
+
+    walkHub('day9_dragon_dessert', 'd9_hub6', 'day9_dragon_dessert', 'd9_night_return', 9);
+    walkHub('day10_rain_festival', 'd10_hub7', 'day10_rain_festival', 'd10_night_return', 10);
+    walkHub('day11_jealous_hotpot', 'd11_hub8', 'day11_jealous_hotpot', 'd11_night_return', 11);
+
+    // Full Day 0 -> Day 12 -> day5_finale_routes -> Ending simulation
+    let cur = resolveNodeTransition(createInitialGameState(), 'day0_prologue', 'd0_start', SCRIPT_REGISTRY);
+    let steps = 0;
+    while (steps < 1500 && cur.node.type !== 'ending') {
+      steps += 1;
+      const n = cur.node;
+      if (n.type === 'hub') {
+        expect(cur.nextState.activeCgId).toBeNull();
+        expect(cur.nextState.activeBgmOverride).toBeNull();
+        const opt = n.options.find((o) => o.heroineId === 'qwen') ?? n.options[0];
+        cur = resolveNodeTransition(
+          cur.nextState,
+          opt.nextSceneId ?? cur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+          () => 0.5,
+        );
+      } else if (n.type === 'choice') {
+        const opt =
+          n.options.find(
+            (o) => !o.id.includes('jailbreak') && !o.id.includes('outsource') && !o.id.includes('refuse'),
+          ) ?? n.options[0];
+        cur = resolveNodeTransition(
+          cur.nextState,
+          opt.nextSceneId ?? cur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+          () => 0.5,
+        );
+      } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        expect(n.nextNodeId).toBeTruthy();
+        cur = resolveNodeTransition(
+          cur.nextState,
+          n.nextSceneId ?? cur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+          () => 0.5,
+        );
+      } else {
+        break;
+      }
+    }
+
+    expect(cur.node.type).toBe('ending');
+    expect(cur.nextState.day).toBe(12);
+    expect(cur.nextState.activeCgId).toBeNull();
+    expect(cur.nextState.activeBgmOverride).toBeNull();
+    expect(cur.nextState.unlockedCgs).toEqual(
+      expect.arrayContaining(['cg_01', 'cg_02', 'cg_03', 'cg_04', 'cg_05', 'cg_06']),
+    );
   });
 });

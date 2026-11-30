@@ -706,6 +706,8 @@ export const useGameStore = create<GameStoreState>()(
         nextFlags.chatgpt_out_of_quota = false;
         let safeRisk = gameState.riskLevel;
         let safeTokens = gameState.tokens;
+        const isTinyDragonScene =
+          sceneId === 'day3_tiny_dragon' || sceneId === 'day8_dragon_crumble';
         if (targetNode.type !== 'ending') {
           delete nextFlags.tried_jailbreak_impersonate;
           delete nextFlags.bankrupt_outsource_overload;
@@ -715,6 +717,9 @@ export const useGameStore = create<GameStoreState>()(
           delete nextFlags.explicit_bad_end_bankrupt;
           if (safeRisk >= 100) safeRisk = 65;
           if (safeTokens <= 0) safeTokens = 300;
+          if (!isTinyDragonScene && sceneId !== 'day1_checkin' && safeTokens <= 300) {
+            safeTokens = 450;
+          }
         }
 
         const safeTimeSlot: TimeSlot =
