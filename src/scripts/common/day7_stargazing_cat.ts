@@ -158,7 +158,7 @@ export const day7StargazingCat: SceneScript = {
         { characterId: 'claude', slot: 'right', expression: 'shy' },
       ],
       text: '哈哈哈不愧是站长，既保住了咱们公寓精打细算的好传统，又偷偷把几个小家伙的心头好都留下来啦！走走走，排队结账回家做大餐！',
-      nextNodeId: 'd7_afternoon_accident',
+      nextNodeId: 'd7_checkout_chaos_1',
     },
     {
       id: 'd7_cart_after_2',
@@ -213,13 +213,13 @@ export const day7StargazingCat: SceneScript = {
       type: 'dialogue',
       speaker: 'player',
       text: '有千问大小姐这阵香风吹着、后面又有大伙嬉嬉闹闹跟着走，这点重量扛回家根本轻轻松松嘛！',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'd7_afternoon_accident',
     },
     {
       id: 'd7_afternoon_accident',
       type: 'narration',
       backgroundId: 'desk_server',
-      effect: { timeSlot: 'afternoon' },
       sfx: 'alert',
       actors: [
         { characterId: 'gemini', slot: 'left', expression: 'panic' },
@@ -297,13 +297,13 @@ export const day7StargazingCat: SceneScript = {
       speaker: 'kimi',
       expression: 'happy',
       text: '嗯！而且我刚刚帮站长看过了，天台门外已经放晴出晚霞啦，入夜以后绝对会有超美的银河……站长一定要好好安慰哈基米，告诉她不管是闹腾的小猫还是冷静的猫神大家都超级喜欢的！我赌她三分钟之内就会变回呼噜呼噜撒娇的模样！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'd7_rooftop_arrive',
     },
     {
       id: 'd7_rooftop_arrive',
       type: 'narration',
       backgroundId: 'balcony_night',
-      effect: { timeSlot: 'evening' },
       actors: [{ characterId: 'gemini', slot: 'center', expression: 'sad' }],
       text: '推开公寓顶楼铁皮门时，天边最后一抹橘紫晚霞正缓缓隐入深蓝夜幕，雨后清澈高远的天穹上，第一批夏夜繁星已缀满东边天际。哈基米抱膝坐在水箱旁的水泥台边，彩光猫耳失落地垂在肩畔，听见脚步声只是闷闷地别过头去。',
       nextNodeId: 'd7_gemini_hiding',

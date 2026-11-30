@@ -18,12 +18,12 @@ export const day8DragonCrumble: SceneScript = {
         { characterId: 'claude', slot: 'right', expression: 'strict' },
       ],
       text: 'Day 8 周日清晨八点，公寓刚一跨过每周算力自动结算节点，走廊尽头突然响起一声清脆却带着委屈哭腔的“啵唧”轻响——紧接着一只正晃晃悠悠漂浮在半空的 Sora 小精灵跌跌撞撞滚进客厅，落在毛绒抱枕堆旁疯狂转圈求救！',
+      effect: { setFlags: { chatgpt_out_of_quota: true } },
       nextNodeId: 'd8_discover_tiny',
     },
     {
       id: 'd8_discover_tiny',
       type: 'narration',
-      effect: { setFlags: { chatgpt_out_of_quota: true } },
       actors: [
         { characterId: 'chatgpt', slot: 'center', expression: 'panic' },
         { characterId: 'deepseek', slot: 'left', expression: 'panic' },
@@ -167,13 +167,13 @@ export const day8DragonCrumble: SceneScript = {
       speaker: 'chatgpt_mini',
       expression: 'sad',
       text: '呜……大肥鱼跟豆姐都太温柔了，龙龙拿着瓷碗都不敢抬头看你们了啦……谢谢大家的饭团和牛奶，龙龙先回房间里躲一会儿等待恢复好不好……',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'd8_afternoon_hide',
     },
     {
       id: 'd8_afternoon_hide',
       type: 'narration',
       backgroundId: 'midnight_room',
-      effect: { timeSlot: 'afternoon' },
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'sad' }],
       text: '午后，客厅里大伙刻意放轻动作各自去厨房备菜或回桌边安静看书，把安稳的空间留给了卧室角落。拉上遮光窗帘后的软床上，一只裹在薄被里的鼓鼓小团正一动不动，只露出一截反扣着的瓷碗边缘和微微发抖的银白发梢。',
       nextNodeId: 'd8_player_knock_soft',
@@ -269,6 +269,10 @@ export const day8DragonCrumble: SceneScript = {
       speaker: 'player',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'shy' }],
       text: '记住啦：台风夜你护着大家，周末采购你抢着贴钱，平时谁捅了篓子你都说“我来兜底”——我们喜欢和心疼的，从来都不是你有多厉害的千亿参数，而是愿意把大家当成家人的你呀。所以以后不许再一个人躲被窝里发抖，好不好？',
+      effect: {
+        tokensDelta: 320,
+        setFlags: { chatgpt_out_of_quota: false, day8_dragon_mask_melted: true },
+      },
       nextNodeId: 'd8_quota_arrive',
     },
     {
@@ -276,10 +280,6 @@ export const day8DragonCrumble: SceneScript = {
       type: 'narration',
       backgroundId: 'morning_room',
       sfx: 'chime',
-      effect: {
-        tokensDelta: 220,
-        setFlags: { chatgpt_out_of_quota: false, day8_dragon_mask_melted: true },
-      },
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'shy' }],
       text: '话音未落，书桌方向忽然传出一声清脆的到账提示音——小黑与 Kimi 跑完合规流程转来的备用算力券顺利激活入账！一道柔和温暖的银紫色微光裹住怀里的小小身影，转眼间，那位银白长发、头顶温润龙角、身穿紫金长裙的高挑御姐重新出现在柔软灯光下，耳尖却仍残留着哭过后动人的绯红。',
       nextNodeId: 'd8_dragon_restored_soft',
@@ -303,13 +303,13 @@ export const day8DragonCrumble: SceneScript = {
         },
       ],
       text: '咳……终于恢复原样了。刚才……谢谢你陪在被窝边没有笑话那副丢人的模样。老实说，那副“完美无缺的房东铠甲”穿久了确实挺沉的——可在站长面前把面具松开一寸的感觉，比我预想中还要让人贪恋呢。',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'd8_evening_all_gather',
     },
     {
       id: 'd8_evening_all_gather',
       type: 'narration',
       backgroundId: 'morning_room',
-      effect: { timeSlot: 'evening' },
       actors: [
         { characterId: 'deepseek', slot: 'left', expression: 'happy' },
         { characterId: 'chatgpt', slot: 'center', expression: 'happy' },

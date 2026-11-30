@@ -179,6 +179,7 @@ export const day5TyphoonBlackout: SceneScript = {
         { characterId: 'doubao', slot: 'right', expression: 'happy' },
       ],
       text: '嗯……门窗胶带贴得横平竖直，总算勉强达到我的及格线了。站长刚才踮脚贴高处的时候衣角都被风吹湿了吧？快拿豆姐递的干毛巾擦擦肩头。',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'd5t_afternoon_tea_1',
     },
     {
@@ -191,6 +192,7 @@ export const day5TyphoonBlackout: SceneScript = {
         { characterId: 'qwen', slot: 'right', expression: 'happy' },
       ],
       text: '耶！白米饭顺利煮好跳保温档啦！千问大小姐熬的桂圆红糖姜茶也装进大保温壶了，今晚哪怕停电一整宿，咱们也有热乎乎的干饭吃咯！',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'd5t_afternoon_tea_1',
     },
     {
@@ -203,13 +205,13 @@ export const day5TyphoonBlackout: SceneScript = {
         { characterId: 'gemini', slot: 'right', expression: 'happy' },
       ],
       text: '哇啊啊！用抱枕和毛毯搭出来的客厅大猫窝也太软太舒服了吧！连 Sora 小精灵和本猫猫的星星小串灯都挂上去啦，站长快钻进来躺着！',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'd5t_afternoon_tea_1',
     },
     {
       id: 'd5t_afternoon_tea_1',
       type: 'narration',
       backgroundId: 'morning_room',
-      effect: { timeSlot: 'afternoon' },
       actors: [
         { characterId: 'qwen', slot: 'left', expression: 'happy' },
         { characterId: 'doubao', slot: 'center', expression: 'happy' },
@@ -266,13 +268,13 @@ export const day5TyphoonBlackout: SceneScript = {
       id: 'd5t_afternoon_tea_7',
       type: 'narration',
       text: '客厅里立刻爆发出清脆的笑闹声。大肥鱼一连三把精准踩进龙娘设下的“高额房租收费站”，气得鼓起腮帮子抱住不锈钢铁盆喊着要申请破产保护；而豆姐则温柔地替玩得脸颊微红的你续了满满一杯温姜茶，把窗外呼啸的狂风暴雨彻底隔绝在温暖之外。',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'd5t_dinner_before_storm',
     },
     {
       id: 'd5t_dinner_before_storm',
       type: 'narration',
       backgroundId: 'morning_room',
-      effect: { timeSlot: 'evening' },
       actors: [
         { characterId: 'doubao', slot: 'left', expression: 'happy' },
         { characterId: 'qwen', slot: 'center', expression: 'happy' },

@@ -897,7 +897,10 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       expect(res.node.id).toBe(`d6_gn_${hid}`);
     }
 
-    // 4. Day 7 cg_05 enter & exit
+    // 4. Day 7 cg_05 enter & exit + both supermarket cart branches converge cleanly to checkout
+    const d7CartAfter1 = SCRIPT_REGISTRY.day7_stargazing_cat.nodes.find((n) => n.id === 'd7_cart_after_1');
+    expect(d7CartAfter1?.type === 'dialogue' ? d7CartAfter1.nextNodeId : '').toBe('d7_checkout_chaos_1');
+
     const cg05Enter = resolveNodeTransition(
       { ...createInitialGameState(), day: 7 },
       'day7_stargazing_cat',
@@ -918,25 +921,25 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(cg05Exit.nextState.activeCgId).toBeNull();
     expect(cg05Exit.nextState.activeBgmOverride).toBeNull();
 
-    // 5. Day 8 tiny-dragon shrink & recovery + Hub #5 routing + finale handoff
-    const d8ShrinkNode = SCRIPT_REGISTRY.day8_dragon_crumble.nodes.find((n) => n.id === 'd8_discover_tiny');
+    // 5. Day 8 tiny-dragon shrink & recovery using actual sequential advance semantics (even from low tokens) + Hub #5 routing + finale handoff
+    const d8StartNode = SCRIPT_REGISTRY.day8_dragon_crumble.nodes.find((n) => n.id === 'd8_start');
     const shrinkRes = resolveNodeTransition(
       { ...createInitialGameState(), day: 8, tokens: 600 },
       'day8_dragon_crumble',
       'd8_discover_tiny',
       SCRIPT_REGISTRY,
-      d8ShrinkNode?.type === 'narration' ? d8ShrinkNode.effect : undefined,
+      d8StartNode?.type === 'narration' ? d8StartNode.effect : undefined,
     );
     expect(shrinkRes.nextState.flags.chatgpt_out_of_quota).toBe(true);
     expect(resolveEffectiveActorId('chatgpt', shrinkRes.nextState)).toBe('chatgpt_mini');
 
-    const d8RecoverNode = SCRIPT_REGISTRY.day8_dragon_crumble.nodes.find((n) => n.id === 'd8_quota_arrive');
+    const d8BridgeNode = SCRIPT_REGISTRY.day8_dragon_crumble.nodes.find((n) => n.id === 'd8_comfort_bridge');
     const recoverRes = resolveNodeTransition(
-      shrinkRes.nextState,
+      { ...shrinkRes.nextState, tokens: 50 },
       'day8_dragon_crumble',
       'd8_quota_arrive',
       SCRIPT_REGISTRY,
-      d8RecoverNode?.type === 'narration' ? d8RecoverNode.effect : undefined,
+      d8BridgeNode?.type === 'dialogue' ? d8BridgeNode.effect : undefined,
     );
     expect(recoverRes.nextState.flags.chatgpt_out_of_quota).toBe(false);
     expect(recoverRes.nextState.flags.day8_dragon_mask_melted).toBe(true);
