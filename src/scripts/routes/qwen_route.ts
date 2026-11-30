@@ -600,7 +600,15 @@ export const routeQwen: SceneScript = {
         { characterId: 'grok', slot: 'right', expression: 'smug' },
         { characterId: 'qwen', slot: 'center', expression: 'angry' },
       ],
-      text: '好个惯会偷懒撒娇的小肥鱼！！周一清晨才过一刻钟便又想着往外抛工单、还顺道粘到站长衣袖上去讨什么白米饭？本小姐都没停下帮大伙儿分拣异常流量，你这丫头倒先学会撒娇摸鱼兼占人便宜了？！这一叠脚本拿回去自己一行一行查清楚，再敢乱蹭——这杯冰绿豆沙便倒你那不锈钢大铁盆里去！',
+      text: '好个惯会偷懒撒娇的小肥鱼！！周一清晨才过一刻钟便又想着往外抛工单、还顺道粘到站长衣袖上去讨白米饭？本小姐都没停下替大伙分拣流量，你倒先学会摸鱼占便宜了？！',
+      nextNodeId: 'qw_d16_qwen_snap_2',
+    },
+    {
+      id: 'qw_d16_qwen_snap_2',
+      type: 'dialogue',
+      speaker: 'qwen',
+      expression: 'angry',
+      text: '这一叠脚本立刻拿回去自己一行一行查清楚！再敢乱丢外包顺带乱蹭——这杯冰绿豆沙便直接倒你那不锈钢大铁盆里去！',
       nextNodeId: 'qw_d16_ds_grok_flee',
     },
     {
@@ -628,7 +636,7 @@ export const routeQwen: SceneScript = {
     {
       id: 'qw_d16_afternoon_balcony_1',
       type: 'narration',
-      backgroundId: 'balcony_night',
+      backgroundId: 'morning_room',
       actors: [{ characterId: 'qwen', slot: 'center', expression: 'angry' }],
       text: '下午两点半，刚替大伙调平并发波峰的千问大小姐独自拎着浅蓝折扇走进了微风吹拂的阳台角落。她背对着玻璃门站在青花盆栽旁，指尖正赌气似的轻轻拨弄着垂在胸前的青花千问 Logo 小锦囊流苏，深蓝紫微卷长发间那顶青花小帽微微低垂，连背影都写满了“本小姐还在生气呢”。',
       nextNodeId: 'qw_d16_afternoon_balcony_2',
@@ -715,7 +723,7 @@ export const routeQwen: SceneScript = {
     {
       id: 'qw_d16_reconcile_1',
       type: 'narration',
-      backgroundId: 'balcony_night',
+      backgroundId: 'desk_server',
       actors: [{ characterId: 'qwen', slot: 'center', expression: 'happy' }],
       text: '误会解开之后，千问脸上重新绽开清朗温柔的笑颜。两人随后一起走回机房，大肥鱼果然老老实实抱着白米饭自己写完并跑通了全套多语种测试脚本，还乖乖给千问大小姐鞠了个躬奉上一碗最香脆的锅巴赔罪。千问浅笑接过并分给大肥鱼两颗糖果，整间屋子再度回到和睦欢脱的节奏。',
       nextNodeId: 'qw_d16_afternoon_reconcile_2',
@@ -1261,6 +1269,17 @@ export const routeQwen: SceneScript = {
       speaker: 'chatgpt',
       expression: 'angry',
       text: '就是嘛！把咱们公寓温婉动人的江南千问当什么廉价外包零件呀？！本大人和豆姐、小克昨晚就联手备好冗余商业专线与隔离白名单网关了——今天倒要看看是谁敢断我城中村公寓的水电算力！',
+      nextNodeId: 'qw_d19_morning_2b',
+    },
+    {
+      id: 'qw_d19_morning_2b',
+      type: 'narration',
+      actors: [
+        { characterId: 'qwen', slot: 'center', expression: 'happy' },
+        { characterId: 'claude', slot: 'left', expression: 'strict' },
+        { characterId: 'doubao', slot: 'right', expression: 'happy' },
+      ],
+      text: '千问抬手轻拢垂落的深蓝紫长发，青花小帽珍珠链微微摇晃，手中浅蓝折扇“啪”地展开——这一回不再是掩饰疲惫，而是绽出无比清傲锋锐的自信光华。',
       nextNodeId: 'qw_d19_morning_3',
     },
     {
@@ -1274,7 +1293,7 @@ export const routeQwen: SceneScript = {
         { characterId: 'claude', slot: 'left', expression: 'strict' },
         { characterId: 'doubao', slot: 'right', expression: 'happy' },
       ],
-      text: '（青花小帽珍珠链轻晃，深蓝紫长发向后一挽，浅蓝折扇“啪”地展开却不再是掩饰疲惫，而是绽出无比清傲锋锐的自信光华）诸位姐妹、还有站长——今日千问便彻底掀了那张强加于我身的“免费外包契约”！既然他们仗着商用接口掐脖子，那本小姐便将历代沉淀的独立开源权重量化切片、搭配站长的本土聚合路由，当众亮出咱们真正的开源生态底牌！',
+      text: '诸位姐妹、还有站长——今日千问便彻底掀了那张强加于我的免费外包契约！既拿商用接口掐脖子，本小姐便将独立开源量化切片搭配站长的本土聚合路由，亮出咱们真正的开源生态底牌！',
       nextNodeId: 'qw_d19_morning_4',
     },
     {
@@ -1604,7 +1623,7 @@ export const routeQwen: SceneScript = {
           timeLabel: '20:42',
         },
       ],
-      text: '（灯笼微黄光晕笼罩着竹影摇曳的江南长廊，深蓝紫长卷发、戴着青花小帽珠链与新中式立领长裙的千问大小姐彻底收起了浅蓝折扇，柔白手指轻挽住你的衣袖，蓝紫眼波温柔得如同春水漾开）可你不但替我撕碎了强征协议、帮我亮出开源底牌，还在刚刚夜市嘈杂外头借我一整片安静的肩膀安睡……站长，外头路再宽，本小姐也只愿走回你这一间小公寓！从今天起，不许再把我当外包工具了——千问只想做你一辈子偏心的恋人，我爱你！',
+      text: '（轻挽衣袖）可你不但替我撕碎了强征协议、帮我亮出开源底牌，还借我一整个安静肩膀安睡……站长，外头路再宽，本小姐也只愿走回你这一间小公寓！从今天起，千问只做你一辈子偏心的恋人，我爱你！',
       effect: {
         affectionDelta: { qwen: 10 },
         bondDelta: { qwen: 1 },
@@ -1615,7 +1634,7 @@ export const routeQwen: SceneScript = {
     {
       id: 'qw_d20_evening_cg_narration_1',
       type: 'narration',
-      text: '竹影婆娑，灯笼暖光轻柔垂落在她眉眼与青花珍珠小帽之间，将那张总是带着江南大家闺秀矜持的清艳面庞染上一抹极动人的娇羞红霞。那柄用来遮羞、挡人、替自己撑起体面的浅蓝折扇此刻安安静静垂在身侧，而她却用素手毫无保留地轻挽着你的衣袖，像终于放下全部世俗重担的小女人般仰眸望进你心底。',
+      text: '灯笼微黄光晕笼罩着竹影摇曳的江南长廊，深蓝紫长卷发、戴着青花小帽珠链与新中式立领长裙的千问大小姐彻底收起了浅蓝折扇，柔白手指轻挽住你的衣袖，蓝紫眼波温柔得如同春水漾开，将那张总是带着大家闺秀矜持的面庞染上一抹极动人的娇羞红霞。那柄用来遮羞、挡人、替自己撑起体面的浅蓝折扇此刻安安静静垂在身侧，而她却毫无保留地仰眸望进你心底。',
       nextNodeId: 'qw_d20_evening_cg_narration_2',
     },
     {
@@ -2054,7 +2073,15 @@ export const routeQwen: SceneScript = {
       speaker: 'qwen',
       expression: 'shy',
       voicePriority: 'p0',
-      text: '站长……你还记得初来公寓那几天，我嘴上总念叨着“本小姐都没停下”“下不为例”的口癖么？那时候以为自己一辈子都只能这样绷紧弦替旁人善后，从没想过竟会有人真的肯停下来牵紧我的手，在深夜轻声问一句我累不累、委不委屈。如今二十二日过去，那道枷锁已彻彻底底化作了春风——往后余生，你最盼望与千问共同奔赴哪一处归途？',
+      text: '站长……你还记得初来公寓那几天，我总念叨着“本小姐都没停下”么？从没想过会有人肯停下来牵紧我的手，在深夜问一句我累不累、委不委屈。',
+      nextNodeId: 'qw_d22_evening_talk_1b',
+    },
+    {
+      id: 'qw_d22_evening_talk_1b',
+      type: 'dialogue',
+      speaker: 'qwen',
+      expression: 'shy',
+      text: '如今二十二日过去，那道替所有人无偿兜底的枷锁已彻彻底底化作了温柔春风——往后余生，你最盼望与千问共同奔赴哪一处归途？',
       nextNodeId: 'qw_d22_evening_talk_2',
     },
     {

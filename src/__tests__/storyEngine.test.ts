@@ -1590,7 +1590,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       }
     }
 
-    // 6. Flowchart jumpToScene works cleanly for Day 13, DeepSeek, ChatGPT, Claude, and Gemini routes
+    // 6. Flowchart jumpToScene works cleanly for Day 13 and all 6 heroine routes
     expect(useGameStore.getState().jumpToScene('day13_confession_fork')).toBe(true);
     expect(useGameStore.getState().gameState.day).toBe(13);
     expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
@@ -2111,6 +2111,9 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
           expect(st.activeCgId, `CG leak at day start ${sid}:${n.id}`).toBeNull();
           expect(st.activeBgmOverride, `BGM leak at day start ${sid}:${n.id}`).toBeNull();
         }
+        if (sid === 'route_qwen' && st.timeSlot !== 'evening') {
+          expect(st.backgroundId, `Unexpected night background in ${st.timeSlot} at ${sid}:${n.id}`).not.toBe('balcony_night');
+        }
 
         if (n.type === 'choice') {
           for (const opt of n.options) {
@@ -2138,13 +2141,43 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       }
     }
 
-    // 5. Official visual anchor discipline on Qwen & Doubao routes (zero legacy/discarded items)
+    // 5. Official visual anchor discipline, signature catchphrases, zero typos, and clean non-truncated P0 voice lines
     const qwText = JSON.stringify(SCRIPT_REGISTRY.route_qwen);
     expect(qwText).not.toContain('和风');
     expect(qwText).not.toContain('和服');
+    expect(qwText).toContain('本小姐都没停下');
     const dbText = JSON.stringify(SCRIPT_REGISTRY.route_doubao);
-    for (const bad of ['红围巾', '桃子抱枕', '相机', '耳机', '耳麦', '酒红裙', '丸子头']) {
+    for (const bad of ['红围巾', '桃子抱枕', '相机', '耳机', '耳麦', '酒红裙', '丸子头', '小奇米']) {
       expect(dbText).not.toContain(bad);
+    }
+    expect(dbText).toContain('最直接、最真挚、最不绕弯子');
+
+    // Verify P0 lines in day13_confession_fork, route_qwen, route_doubao neither contain >24-char stage directions nor exceed 117 chars
+    for (const sid of ['day13_confession_fork', 'route_qwen', 'route_doubao'] as const) {
+      for (const node of SCRIPT_REGISTRY[sid].nodes) {
+        if ((node.type === 'dialogue' || node.type === 'thinking') && node.voicePriority === 'p0') {
+          const raw = node.type === 'thinking' ? node.replyText : node.text;
+          const cleaned = raw
+            .replace(/（[^）]{1,24}）/g, '')
+            .replace(/\([^)]{1,24}\)/g, '')
+            .replace(/……/g, '，')
+            .replace(/\s+/g, ' ')
+            .trim();
+          expect(cleaned, `Long unstripped stage direction in ${sid}:${node.id}`).not.toMatch(/（[^）]+）/);
+          expect(cleaned.length, `P0 voice line truncated (>=118 chars) at ${sid}:${node.id}`).toBeLessThan(118);
+        }
+      }
+    }
+
+    // Verify unique unlockMessages IDs across the entire script registry
+    const seenMsgIds = new Set<string>();
+    for (const [sid, scene] of Object.entries(SCRIPT_REGISTRY)) {
+      for (const node of scene.nodes) {
+        for (const msg of node.unlockMessages ?? []) {
+          expect(seenMsgIds.has(msg.id), `Duplicate unlockMessages id ${msg.id} at ${sid}:${node.id}`).toBe(false);
+          seenMsgIds.add(msg.id);
+        }
+      }
     }
   });
 });

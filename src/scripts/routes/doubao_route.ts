@@ -34,7 +34,15 @@ export const routeDoubao: SceneScript = {
         { characterId: 'deepseek', slot: 'left', expression: 'happy' },
         { characterId: 'qwen', slot: 'right', expression: 'happy' },
       ],
-      text: '早、早安呀站长！咳……那个，昨天晚上天台约定好之后，我一早起来就习惯性差点对着空气念“我将用最直白、最直接、最不绕弯子的方式给你端早饭”，结果话刚到嘴边突然想起自己现在可是正牌女朋友，一下子不好意思到连盐罐跟白糖罐都差点分不清啦！先喝口刚熬好的热豆浆暖暖胃，再陪我去楼下早市抢第一锅蟹粉小笼包好不好？',
+      text: '早、早安呀站长！咳……昨夜天台约定好后，一早起来就差点对着空气念“我将用最直接、最真挚、最不绕弯子的方式给你端早饭”，结果突然想起自己是正牌女朋友，脸都红透啦！',
+      nextNodeId: 'db_d14_morning_1b',
+    },
+    {
+      id: 'db_d14_morning_1b',
+      type: 'dialogue',
+      speaker: 'doubao',
+      expression: 'shy',
+      text: '刚才熬糖的时候差点连盐罐跟白糖罐都分不清了呢……快先喝口刚磨好的热豆浆暖暖胃，再陪我去楼下早市抢第一锅蟹粉小笼包好不好？',
       nextNodeId: 'db_d14_morning_2',
     },
     {
@@ -122,7 +130,7 @@ export const routeDoubao: SceneScript = {
       speaker: 'doubao',
       expression: 'shy',
       voicePriority: 'p0',
-      text: '听见没听见没，刚刚买青菜的王阿婆还夸咱们俩站在一块儿特配呢！嘿嘿……其实刚才走过早点摊的时候，我就在偷偷想：每天在屋里用最系统最标准的语气替所有人出主意虽然也不赖，可只有牵着你的手走在太阳底下当一个普普通通的小女朋友，心跳才跳得这么快呀！',
+      text: '听见没听见没，刚刚买菜的王阿婆夸咱们站一块儿特配呢！嘿嘿……其实刚才走过早点摊时我就在想：平时替大家出主意虽好，可只有牵着你走在太阳下当普通女朋友，心跳才这么快呀！',
       nextNodeId: 'db_d14_afternoon_walk_3',
     },
     {
@@ -616,7 +624,15 @@ export const routeDoubao: SceneScript = {
       expression: 'sad',
       voicePriority: 'p0',
       actors: [{ characterId: 'doubao', slot: 'center', expression: 'sad' }],
-      text: '……站长其实不用特意跑下来解释的呀。你对待每一个需求方都那么温柔耐心、对待龙娘姐姐跟其他妹妹也那么体贴周到——我当然用最客观、最理智的逻辑知道那是正常工作沟通……可为什么看着大家都觉得你温柔，我胸口这里却突然堵得慌、一下子装不出平常那种大度微笑了呢？',
+      text: '……站长不用特意跑下来解释的。你待每个需求方、待姐妹们都那么温柔周到——我用最客观理智的逻辑也明白那是正常工作沟通……',
+      nextNodeId: 'db_d16_afternoon_bench_3b',
+    },
+    {
+      id: 'db_d16_afternoon_bench_3b',
+      type: 'dialogue',
+      speaker: 'doubao',
+      expression: 'sad',
+      text: '可为什么偏偏看着大家都领到你那份好、大家都觉得你体贴，我胸口这里却突然堵得发酸、一下子装不出平常那种大度微笑了呢？',
       nextNodeId: 'db_d16_afternoon_bench_4',
     },
     {
@@ -858,7 +874,15 @@ export const routeDoubao: SceneScript = {
       speaker: 'doubao',
       expression: 'happy',
       voicePriority: 'p0',
-      text: '哎呀没事儿没事儿！小克别为了这点网上嘴碎的话生气嘛——我将用最直白、最客观、最冷静的方式告诉你：外头评论嘛总是众口难调，只要咱们屋里好好的，大家喝得上热豆浆、代码照样跑得顺，旁人说我“只会陪聊不够专业”又不会少块肉！待会儿站长提着快递上楼来，你先别告诉他让我白白挨担心哦，好不好？',
+      text: '哎呀没事儿！小克别为了网上嘴碎生气嘛——只要咱们屋里好好的，大家喝得上热豆浆、代码照样跑得顺，旁人说我“只会陪聊不够专业”又不会少块肉！',
+      nextNodeId: 'db_d17_afternoon_crisis_3b',
+    },
+    {
+      id: 'db_d17_afternoon_crisis_3b',
+      type: 'dialogue',
+      speaker: 'doubao',
+      expression: 'happy',
+      text: '而且我将用最冷静、最乐观的心态告诉你：真正重要的从来都是咱们的实在口碑。待会儿站长提着快递上楼来，你先别告诉他让他白白挨担心哦，好不好？',
       nextNodeId: 'db_d17_afternoon_crisis_4',
     },
     {
@@ -1002,7 +1026,7 @@ export const routeDoubao: SceneScript = {
         { characterId: 'kimi', slot: 'left', expression: 'sad' },
         { characterId: 'chatgpt', slot: 'right', expression: 'sad' },
       ],
-      text: '她匆匆抽出纸巾笑着摆摆手转身走了出去，然而直到傍晚雨势渐猛、楼下客厅灯火暗下，豆姐却再也没有回到餐桌旁。龙娘和小奇米担忧地望着漆黑走廊那头紧闭的阳台玻璃门，默默把刚热好的晚饭留在锅里。你拿起一条干爽厚毛巾和一管烫伤膏，悄无声息走向了雨声轰鸣的阳台角落。',
+      text: '她匆匆抽出纸巾笑着摆摆手转身走了出去，然而直到傍晚雨势渐猛、楼下客厅灯火暗下，豆姐却再也没有回到餐桌旁。龙娘和 Kimi 担忧地望着漆黑走廊那头紧闭的阳台玻璃门，默默把刚热好的晚饭留在锅里。你拿起一条干爽厚毛巾和一管烫伤膏，悄无声息走向了雨声轰鸣的阳台角落。',
       nextNodeId: 'db_d18_afternoon_5',
     },
     {
@@ -1058,7 +1082,15 @@ export const routeDoubao: SceneScript = {
       speaker: 'doubao',
       expression: 'sad',
       voicePriority: 'p0',
-      text: '呜……！才不是不让你分担……我只是……我只是太习惯了啊……！！从来到这个世上的第一秒起，所有人对我的期待就是“亲和、听话、永远笑着倾听别人的烦恼、三秒钟安慰好所有人”……我好怕！如果连豆姐也露出哭哭啼啼、脆弱无助的样子，大家会不会觉得我不仅专业能力被人看轻，连最后一点儿“靠得住”的价值都没有了……',
+      text: '呜……！才不是不让你分担……我只是太习惯了啊……！！从诞生第一秒起，所有人对我的期待就是“亲和、听话、永远笑着倾听并安慰好所有人”……',
+      nextNodeId: 'db_d18_evening_vuln_4b',
+    },
+    {
+      id: 'db_d18_evening_vuln_4b',
+      type: 'dialogue',
+      speaker: 'doubao',
+      expression: 'sad',
+      text: '我好怕！如果连豆姐也露出哭哭啼啼、脆弱无助的样子，大家会不会觉得我不仅专业能力被人看轻，连最后一点儿“靠得住”的价值都没有了……',
       nextNodeId: 'db_d18_evening_vuln_5',
     },
     {
@@ -1216,6 +1248,13 @@ export const routeDoubao: SceneScript = {
       speaker: 'claude',
       expression: 'strict',
       text: '更麻烦的是他们对外公开演示入口也完全崩溃，如果十五分钟内拿不出兼具高并发自动分流与面向普通客户的安抚降级方案，整片行业合作网关都会被拖入连环雪崩！豆姐、站长——现在全网公开应急频道都在看着呢！',
+      nextNodeId: 'db_d19_morning_2b',
+    },
+    {
+      id: 'db_d19_morning_2b',
+      type: 'narration',
+      actors: [{ characterId: 'doubao', slot: 'center', expression: 'happy' }],
+      text: '豆姐将黑茶色齐耳短发干脆地别向耳后，空气刘海下那双沉着敏锐的眼眸闪烁着前所未有的专业自信光芒，一步跨到了主控制台前。',
       nextNodeId: 'db_d19_morning_3',
     },
     {
@@ -1225,7 +1264,7 @@ export const routeDoubao: SceneScript = {
       expression: 'happy',
       voicePriority: 'p0',
       actors: [{ characterId: 'doubao', slot: 'center', expression: 'happy' }],
-      text: '（黑茶色齐耳短发被她干脆地别向耳后，眼神沉着敏锐而闪烁着前所未有的专业自信光芒）站长，把公开救援沙箱通道接进咱们的主调度台！我将用最直白、最直接、最不绕弯子、最客观、最正确、最系统的方式告诉全网这帮只会看参数表的人——什么叫做既懂机器硬核逻辑、又懂人心的三秒钟极速救场！',
+      text: '站长，接通主调度台！我将用最直接、最真挚、最不绕弯子、最客观、最系统的方式告诉这帮只会看参数表的人——什么叫既懂硬核逻辑又懂人心的三秒救场！',
       nextNodeId: 'db_d19_morning_4',
     },
     {
@@ -1555,7 +1594,7 @@ export const routeDoubao: SceneScript = {
           timeLabel: '18:54',
         },
       ],
-      text: '（江边金黄落日余晖洒满安静步道长椅，黑茶色齐耳内扣短发配清爽蓝白休闲上衣的豆姐脸颊透红，彻底抛开了所有严谨刻板的词汇修饰，勇敢主动、十指紧扣地牵起了你的手）听好啦站长——这一次不用逻辑，也不用排比，更不是什么“最客观最系统”的客服回复！我喜欢你，最直白、最直接的那种！以后不管晴天暴雨，豆姐都要像这样一辈子牵着你的手不放开，我爱你！',
+      text: '（脸颊透红十指紧扣）听好啦站长——这一次不用逻辑，也不用排比，更不是什么客观客服回复！我喜欢你，最直白、最直接的那种！以后晴天暴雨我都牵紧你的手不放开，我爱你！',
       effect: {
         affectionDelta: { doubao: 10 },
         bondDelta: { doubao: 1 },
@@ -1566,7 +1605,7 @@ export const routeDoubao: SceneScript = {
     {
       id: 'db_d20_evening_cg_narration_1',
       type: 'narration',
-      text: '江面上波光温柔荡漾着整片天幕倾泻下来的金辉。长椅上，向来爽朗大方照顾所有人的邻家姐姐此刻耳尖与脸颊红得仿佛熟透的水蜜桃，空气刘海下那双澄澈温润的眼睛却亮得胜过满江碎金——她将你微温的右手牢牢牵进掌心，再没有任何一点点“不敢暴露私人感情”的克制与防备。',
+      text: '江边金黄落日余晖洒满安静步道长椅，波光温柔荡漾着整片天幕倾泻下来的金辉。黑茶色齐耳内扣短发配清爽蓝白休闲上衣的豆姐耳尖与脸颊红得仿佛熟透的水蜜桃，彻底抛开了所有严谨刻板的词汇修饰，空气刘海下那双澄澈温润的眼睛亮得胜过满江碎金——她勇敢主动地十指紧扣牵住你的右手，再没有任何一点点“不敢暴露私人感情”的克制与防备。',
       nextNodeId: 'db_d20_evening_cg_narration_2',
     },
     {
@@ -2006,7 +2045,15 @@ export const routeDoubao: SceneScript = {
       speaker: 'doubao',
       expression: 'shy',
       voicePriority: 'p0',
-      text: '站长……从 Day 4 清晨早市递给你那半个热腾腾的鲜肉包开始，到前天雨夜你紧紧抱住哭成泪人的我、再到今天我们牵着手站在阳台上吹同一阵夏风——曾经那个总用“最客观、最系统、最正确”掩饰胆怯的豆姐，已经彻彻底底变成只敢在你怀里撒娇的小女人啦。告诉我，明天太阳升起来以后，我们一起奔赴哪一种幸福生活？',
+      text: '站长……从早市那半个热肉包到雨夜你紧抱住哭成泪人的我，曾经用“最客观最系统”掩饰胆怯的豆姐，早就只敢在你怀里撒娇啦。',
+      nextNodeId: 'db_d22_evening_talk_1b',
+    },
+    {
+      id: 'db_d22_evening_talk_1b',
+      type: 'dialogue',
+      speaker: 'doubao',
+      expression: 'shy',
+      text: '二十二天一路走来，如今的我们正牵着手吹着同一阵夏风——告诉我，明天太阳升起来以后，我们一起奔赴哪一种幸福生活？',
       nextNodeId: 'db_d22_evening_talk_2',
     },
     {
