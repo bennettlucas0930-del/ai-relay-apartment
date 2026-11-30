@@ -1,6 +1,6 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 3 第二批（`P3.2`：Day 5–8 共通线扩写 + 自由活动 Hub #3–#5，`62,294` 展示汉字 / `889` 节点 / `494` 条 `@冬冰` 离线配音全部生成）已完成 → **下一步精确入口**：进入 **Phase 3 (`P3.3` 扩写 Day 9–12 与 Hub #6–#8)**
+> **当前所在阶段**：Phase 3 收尾（`P3.3` & `P3.4`：Day 0–12 共通线 + Hub #1–#8 完整闭环，实测 `97,065` 展示汉字 / `1,360` 节点 / `761` 条 `@冬冰` 离线配音全部生成）已完成 → **下一步精确入口**：进入 **Phase 4 (`P4.1` 编写 Day 13《月夜天台抉择》并接入 6 女主个人线与全员奇迹分歧)**
 > **当前阻塞点**：`generate_image` 处于约 4 小时 429 冷却期，真实七头身 AI 精绘 Event CG 替换（原 `P1.3`）已顺延至 **Phase 6.5**；当前已在 `public/assets/cg/` 备齐 19 张 `1280×720` `.webp` 复合占位 CG，Phase 2–5 全路径磁盘无 404 阻塞。（另：`claude_sad` 已由 `generate_image` 重新生成并完成刘海遮罩对齐；`gemini`/`qwen`/`doubao` 12 张差分已精修完成，全员 30 张主/差分立绘均为 `512x640 RGBA` 干净透明 PNG，且已清理 `chatgpt_mini.png` 与 `grok.png` 的封闭白洞与白边）
 
 ---
@@ -36,8 +36,10 @@
   - 产出：拆分重构至 `src/scripts/common/{day0_prologue,day1_checkin,day2_rice_and_fan,hub1_events,day3_tiny_dragon,day4_morning_market,hub2_events,index}.ts`（清理旧版 `src/scripts/day0..4*.ts`），实测 **`32,232` 展示汉字**（`476` 节点：`narration=127, dialogue=309, thinking=4, choice=23, hub=2, branch=4, ending=7`；0 断链、0 孤立节点、0 缺失资源），并同步预生成 `245` 条 `@冬冰` `.ogg` 离线语音与 `voiceManifest.ts`，`tsc` / `build` / `13/13 vitest` 全绿
 - [x] P3.2 扩写 Day 5 – Day 8（台风停电夜谈、大肥鱼天桥烤肠、哈基米观星与 Hub #3–#5）
   - 产出：新增并注册 `src/scripts/common/{day5_typhoon_blackout,hub3_events,day6_skybridge_sausage,hub4_events,day7_stargazing_cat,day8_dragon_crumble,hub5_events}.ts`（更新 `day4_morning_market.ts` 出口、`cgManifest.ts`、`FlowchartModal.tsx` 与 `src/scripts/common/index.ts`），实测 **`62,294` 展示汉字**（`889` 节点：`narration=206, dialogue=611, thinking=6, choice=47 (105 选项), hub=5 (30 选项), branch=7, ending=7`；0 断链、0 孤立节点、0 缺失资源），解锁 `cg_02`（Day 6 天桥烤肠）与 `cg_05`（Day 7 星光天台）及配套手机私信，并同步补齐 `249` 条新增 `@冬冰` `.ogg` 离线语音（累计 `494` 条），`tsc` / `build` / `14/14 vitest` 全绿
-- [ ] P3.3 扩写 Day 9 – Day 12（龙娘甜品约会、夏日庙会小克共伞/千问茶楼、修罗场、火锅夜与 Hub #6–#8），累计共通线 **`>= 90,000` 汉字**
-- [ ] P3.4 Phase 3 全图连通性测试、字数检查、`build` 通过后 `git commit`
+- [x] P3.3 扩写 Day 9 – Day 12（龙娘甜品约会、夏日庙会小克共伞/千问茶楼、修罗场、火锅夜与 Hub #6–#8），累计共通线 **`>= 90,000` 汉字**
+  - 产出：新增并注册 `src/scripts/common/{day9_dragon_dessert,hub6_events,day10_rain_festival,hub7_events,day11_jealous_hotpot,hub8_events,day12_confession_eve}.ts`（更新 `day8_dragon_crumble.ts` 出口、`src/scripts/common/index.ts`、`FlowchartModal.tsx` Day 9–12 章节入口，并在 `useGameStore.ts` `jumpToScene()` 中重置 `flags.chatgpt_out_of_quota = false` 与合理解算 `timeSlot`），解锁 `cg_03`（Day 9 龙娘高空焦糖布丁）、`cg_04`（Day 10 小克旧书店共伞）与 `cg_06`（Day 10 千问江南茶楼敬茶）及全员深夜邀约私信；同步补齐 `267` 条新增 `@冬冰` `.ogg` 离线语音（累计 `761` 条，含 P0 核心台词与全量 P1 对白，`VOICE_MANIFEST` 与磁盘 100% 一致）
+- [x] P3.4 Phase 3 全图连通性测试、字数检查、`build` 通过后 `git commit`
+  - 实测：`node scripts/audit_story.mjs` 累计 **`97,065` 展示汉字**（`1,360` 节点：`narration=304, dialogue=952, thinking=8, choice=71 (153 选项), hub=8 (48 选项), branch=10, ending=7`，`cg_01`~`cg_06` 全部引用，0 断链、0 孤立节点、0 缺失磁盘资源）；`npx tsc --noEmit && npm run build && npm run test`（`15/15 vitest` 含 P3.3 全覆盖与 `jumpToScene()` 状态清理测试）全绿
 
 ## Phase 4：Day 13 分歧 + 六大女主个人恋爱线（Day 14–22）
 - [ ] P4.1 编写 Day 13《月夜天台抉择》（6 女主心意锁定分歧 + 零好感孤寡判定）

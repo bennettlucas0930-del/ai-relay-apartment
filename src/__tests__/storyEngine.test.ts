@@ -963,12 +963,185 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       SCRIPT_REGISTRY,
     );
     expect(d8Exit.nextState.currentSceneId).toBe('day8_dragon_crumble');
-    const toFinale = resolveNodeTransition(
+    const d8ExitNode = SCRIPT_REGISTRY.day8_dragon_crumble.nodes.find((n) => n.id === 'd8_to_next');
+    const toDay9 = resolveNodeTransition(
       d8Exit.nextState,
+      'day9_dragon_dessert',
+      'd9_start',
+      SCRIPT_REGISTRY,
+      d8ExitNode?.type === 'narration' ? d8ExitNode.effect : undefined,
+    );
+    expect(toDay9.nextState.currentSceneId).toBe('day9_dragon_dessert');
+    expect(toDay9.nextState.day).toBe(9);
+    expect(toDay9.nextState.timeSlot).toBe('morning');
+  });
+
+  it('verifies P3.3 Day 9-12 common route, cg_03/cg_04/cg_06 enter & exit, Hub #6-#8 routing, and jumpToScene state cleanup', () => {
+    // 1. Day 9 cg_03 enter & exit + Hub #6 routing -> Day 10
+    const cg03Enter = resolveNodeTransition(
+      { ...createInitialGameState(), day: 9 },
+      'day9_dragon_dessert',
+      'd9_cg_chatgpt_pudding',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg03Enter.nextState.activeCgId).toBe('cg_03');
+    expect(cg03Enter.nextState.unlockedCgs).toContain('cg_03');
+    expect(cg03Enter.nextState.activeBgmOverride).toBe('sweet_ending');
+    expect(cg03Enter.nextState.messages.some((m) => m.id === 'msg_d9_chatgpt_cg')).toBe(true);
+
+    const cg03Exit = resolveNodeTransition(
+      cg03Enter.nextState,
+      'day9_dragon_dessert',
+      'd9_cg_exit_dessert',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg03Exit.nextState.activeCgId).toBeNull();
+    expect(cg03Exit.nextState.activeBgmOverride).toBeNull();
+
+    for (const hid of HEROINE_IDS) {
+      const hub6State = {
+        ...createInitialGameState(),
+        day: 9,
+        flags: { [`hub6_dated_${hid}`]: true },
+      };
+      const res = resolveNodeTransition(hub6State, 'day9_dragon_dessert', 'd9_night_branch', SCRIPT_REGISTRY);
+      expect(res.node.id).toBe(`d9_gn_${hid}`);
+    }
+
+    const d9ToD10Node = SCRIPT_REGISTRY.day9_dragon_dessert.nodes.find((n) => n.id === 'd9_to_day10');
+    const toDay10 = resolveNodeTransition(
+      { ...createInitialGameState(), day: 9 },
+      'day10_rain_festival',
+      'd10_start',
+      SCRIPT_REGISTRY,
+      d9ToD10Node?.type === 'narration' ? d9ToD10Node.effect : undefined,
+    );
+    expect(toDay10.nextState.day).toBe(10);
+    expect(toDay10.nextState.timeSlot).toBe('morning');
+
+    // 2. Day 10 cg_04 & cg_06 enter & exit + Hub #7 routing -> Day 11
+    const cg04Enter = resolveNodeTransition(
+      toDay10.nextState,
+      'day10_rain_festival',
+      'd10_cg_claude_umbrella',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg04Enter.nextState.activeCgId).toBe('cg_04');
+    expect(cg04Enter.nextState.unlockedCgs).toContain('cg_04');
+    expect(cg04Enter.nextState.activeBgmOverride).toBe('sweet_ending');
+    expect(cg04Enter.nextState.messages.some((m) => m.id === 'msg_d10_claude_cg')).toBe(true);
+
+    const cg04Exit = resolveNodeTransition(
+      cg04Enter.nextState,
+      'day10_rain_festival',
+      'd10_cg_exit_umbrella',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg04Exit.nextState.activeCgId).toBeNull();
+    expect(cg04Exit.nextState.activeBgmOverride).toBeNull();
+
+    const cg06Enter = resolveNodeTransition(
+      cg04Exit.nextState,
+      'day10_rain_festival',
+      'd10_cg_qwen_teahouse',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg06Enter.nextState.activeCgId).toBe('cg_06');
+    expect(cg06Enter.nextState.unlockedCgs).toContain('cg_06');
+    expect(cg06Enter.nextState.activeBgmOverride).toBe('sweet_ending');
+    expect(cg06Enter.nextState.messages.some((m) => m.id === 'msg_d10_qwen_cg')).toBe(true);
+
+    const cg06Exit = resolveNodeTransition(
+      cg06Enter.nextState,
+      'day10_rain_festival',
+      'd10_cg_exit_teahouse',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg06Exit.nextState.activeCgId).toBeNull();
+    expect(cg06Exit.nextState.activeBgmOverride).toBeNull();
+
+    for (const hid of HEROINE_IDS) {
+      const hub7State = {
+        ...createInitialGameState(),
+        day: 10,
+        flags: { [`hub7_dated_${hid}`]: true },
+      };
+      const res = resolveNodeTransition(hub7State, 'day10_rain_festival', 'd10_night_branch', SCRIPT_REGISTRY);
+      expect(res.node.id).toBe(`d10_gn_${hid}`);
+    }
+
+    const d10ToD11Node = SCRIPT_REGISTRY.day10_rain_festival.nodes.find((n) => n.id === 'd10_to_day11');
+    const toDay11 = resolveNodeTransition(
+      { ...createInitialGameState(), day: 10 },
+      'day11_jealous_hotpot',
+      'd11_start',
+      SCRIPT_REGISTRY,
+      d10ToD11Node?.type === 'narration' ? d10ToD11Node.effect : undefined,
+    );
+    expect(toDay11.nextState.day).toBe(11);
+
+    // 3. Day 11 Hub #8 routing -> Day 12
+    for (const hid of HEROINE_IDS) {
+      const hub8State = {
+        ...createInitialGameState(),
+        day: 11,
+        flags: { [`hub8_dated_${hid}`]: true },
+      };
+      const res = resolveNodeTransition(hub8State, 'day11_jealous_hotpot', 'd11_night_branch', SCRIPT_REGISTRY);
+      expect(res.node.id).toBe(`d11_gn_${hid}`);
+    }
+
+    const d11ToD12Node = SCRIPT_REGISTRY.day11_jealous_hotpot.nodes.find((n) => n.id === 'd11_to_day12');
+    const toDay12 = resolveNodeTransition(
+      { ...createInitialGameState(), day: 11 },
+      'day12_confession_eve',
+      'd12_start',
+      SCRIPT_REGISTRY,
+      d11ToD12Node?.type === 'narration' ? d11ToD12Node.effect : undefined,
+    );
+    expect(toDay12.nextState.day).toBe(12);
+
+    // 4. Day 12 6-heroine midnight phone invites & clean handoff to day5_finale_routes
+    const inv1 = resolveNodeTransition(toDay12.nextState, 'day12_confession_eve', 'd12_phone_invite_1', SCRIPT_REGISTRY);
+    const inv2 = resolveNodeTransition(inv1.nextState, 'day12_confession_eve', 'd12_phone_invite_2', SCRIPT_REGISTRY);
+    for (const hid of HEROINE_IDS) {
+      expect(inv2.nextState.messages.some((m) => m.id === `msg_d12_invite_${hid}`)).toBe(true);
+    }
+    const handoff = resolveNodeTransition(inv2.nextState, 'day12_confession_eve', 'd12_finale_handoff', SCRIPT_REGISTRY);
+    expect(handoff.nextState.activeCgId).toBeNull();
+    expect(handoff.nextState.activeBgmOverride).toBeNull();
+    const d12HandoffNode = SCRIPT_REGISTRY.day12_confession_eve.nodes.find((n) => n.id === 'd12_finale_handoff');
+    const toFinale = resolveNodeTransition(
+      handoff.nextState,
       'day5_finale_routes',
       'd5_start',
       SCRIPT_REGISTRY,
+      d12HandoffNode?.type === 'narration' ? d12HandoffNode.effect : undefined,
     );
     expect(toFinale.nextState.currentSceneId).toBe('day5_finale_routes');
+
+    // 5. jumpToScene resets chatgpt_out_of_quota and computes timeSlot appropriately
+    useGameStore.getState().startNewGame();
+    useGameStore.setState((s) => ({
+      gameState: {
+        ...s.gameState,
+        day: 8,
+        timeSlot: 'evening',
+        tokens: 800,
+        flags: { ...s.gameState.flags, chatgpt_out_of_quota: true },
+      },
+    }));
+    expect(useGameStore.getState().jumpToScene('day9_dragon_dessert')).toBe(true);
+    const afterJumpD9 = useGameStore.getState().gameState;
+    expect(afterJumpD9.flags.chatgpt_out_of_quota).toBe(false);
+    expect(afterJumpD9.timeSlot).toBe('morning');
+    expect(afterJumpD9.day).toBe(9);
+    expect(resolveEffectiveActorId('chatgpt', afterJumpD9)).toBe('chatgpt');
+
+    expect(useGameStore.getState().jumpToScene('hub6_events')).toBe(true);
+    expect(useGameStore.getState().gameState.timeSlot).toBe('evening');
+
+    expect(useGameStore.getState().jumpToScene('day0_prologue')).toBe(true);
+    expect(useGameStore.getState().gameState.timeSlot).toBe('midnight');
   });
 });

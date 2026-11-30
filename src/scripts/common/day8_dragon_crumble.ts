@@ -617,9 +617,9 @@ export const day8DragonCrumble: SceneScript = {
         },
       ],
       text: '台风过境后的停电相依、天桥上的六元烤肠、满天银河下的猫咪膝枕，以及今夜悄悄卸下房东铠甲的银发龙娘……八天的同居点滴早已把原本冷清的城中村出租屋，捂热成了谁也舍不得离开的家。而属于你们的故事与抉择，也正准备迎接接下来的崭新篇章。',
-      effect: { timeSlot: 'morning' },
-      nextSceneId: 'day5_finale_routes',
-      nextNodeId: 'd5_start',
+      effect: { dayDelta: 1, timeSlot: 'morning' },
+      nextSceneId: 'day9_dragon_dessert',
+      nextNodeId: 'd9_start',
     },
   ],
 };

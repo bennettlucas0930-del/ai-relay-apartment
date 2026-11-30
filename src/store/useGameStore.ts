@@ -24,6 +24,7 @@ import type {
   StageActor,
   StateEffect,
   StoryNode,
+  TimeSlot,
 } from '../types/game';
 
 export const TOTAL_SAVE_SLOTS = 18;
@@ -702,6 +703,7 @@ export const useGameStore = create<GameStoreState>()(
 
         const { gameState, unlockedCgs, unlockedScenes } = get();
         const nextFlags = { ...gameState.flags };
+        nextFlags.chatgpt_out_of_quota = false;
         let safeRisk = gameState.riskLevel;
         let safeTokens = gameState.tokens;
         if (targetNode.type !== 'ending') {
@@ -715,10 +717,20 @@ export const useGameStore = create<GameStoreState>()(
           if (safeTokens <= 0) safeTokens = 300;
         }
 
+        const safeTimeSlot: TimeSlot =
+          scene.day === 0
+            ? 'midnight'
+            : sceneId.startsWith('hub') || targetNode.type === 'hub'
+              ? 'evening'
+              : 'backgroundId' in targetNode && targetNode.backgroundId === 'balcony_night'
+                ? 'evening'
+                : 'morning';
+
         const resolved = resolveNodeTransition(
           {
             ...gameState,
             day: scene.day,
+            timeSlot: safeTimeSlot,
             riskLevel: safeRisk,
             tokens: safeTokens,
             flags: nextFlags,
