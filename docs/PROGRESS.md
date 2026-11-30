@@ -1,7 +1,7 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 6 前半段（`P6.1`–`P6.3`）已完成，**Phase 6.5 优先目标 `19/19` 全部真实 7 头身 16:9 `1280×720` `.webp` 日系精绘 AI Event CG 已全部生成落盘**（本轮完成 Priority 1 全部剩余 10 张 `cg_10.webp` ~ `cg_19.webp` 并逐张 `read_file` 目视验收通过；其中 `cg_02`/`cg_03`/`cg_05`–`cg_19` 共 `17` 张质量优良定稿；进入 Priority 2 重绘 `cg_01.webp` 左下角多余握腕/摊牌乱字与 `cg_04.webp` `日なたた BOOKS` 乱码/偏幼比例时触发 `generate_image` `429` 冷却，实测剩余 `4h43m40s`，预计 ~`10:22+08:00` 重置） → **下一步精确入口**：待 ~`10:22+08:00` 冷却结束后补齐 Priority 2（仅重绘 `cg_01.webp` 与 `cg_04.webp`）并勾选 `P1.3`/`P6.5`，或直接推进 **Phase 7 (`npm run electron:build` 打包独立 `.exe` 与实机验收)**
-> **当前阻塞点**：Priority 2（仅 `cg_01.webp`、`cg_04.webp` 局部瑕疵精修）触发 `RESOURCE_EXHAUSTED (429)` 冷却（`2026-12-01T05:37:50+08:00` 实测剩余 `4h43m40s`，预计 ~`10:22+08:00` 重置）；全部 `19/19` Event CG（`cg_01`~`cg_19`）均已为真实 `1280×720` `.webp` 精绘插画，全路径磁盘零 404。
+> **当前所在阶段**：Phase 6 前半段（`P6.1`–`P6.3`）已完成，**Phase 6.5 优先目标 `19/19` 全部真实 7 头身 16:9 `1280×720` `.webp` 日系精绘 AI Event CG 已全部生成落盘**（Priority 1 全部剩余 10 张 `cg_10.webp` ~ `cg_19.webp` 已完成并逐张 `read_file` 目视验收，并已同步校准 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts) `cg_10`~`cg_19` 标题与画廊文案匹配实际构图；其中 `cg_02`/`cg_03`/`cg_05`–`cg_19` 共 `17` 张质量优良定稿；Priority 2 重绘 `cg_01.webp` 左下角多余握腕/摊牌乱字与 `cg_04.webp` `日なたた BOOKS` 乱码/偏幼比例复测仍受 `generate_image` `429` 冷却阻塞，`2026-12-01T05:44:35+08:00` 实测剩余 `4h37m19s`，预计 ~`10:22+08:00` 重置） → **下一步精确入口**：待 ~`10:22+08:00` 冷却结束后补齐 Priority 2（仅重绘 `cg_01.webp` 与 `cg_04.webp`）并勾选 `P1.3`/`P6.5`，或直接推进 **Phase 7 (`npm run electron:build` 打包独立 `.exe` 与实机验收)**
+> **当前阻塞点**：Priority 2（仅 `cg_01.webp`、`cg_04.webp` 局部瑕疵精修）触发 `RESOURCE_EXHAUSTED (429)` 冷却（`2026-12-01T05:44:35+08:00` 复测 `cg_01` 实测剩余 `4h37m19s`，预计 ~`10:22+08:00` 重置）；全部 `19/19` Event CG（`cg_01`~`cg_19`）均已为真实 `1280×720` `.webp` 精绘插画，全路径磁盘零 404。
 
 ---
 
@@ -22,7 +22,7 @@
     - `gemini_{happy,shy,angry,sad}.png`
     - `qwen_{happy,shy,angry,sad}.png`
     - `doubao_{happy,shy,angry,sad}.png`
-- [ ] P1.3 顺延至 **Phase 6.5（已完成全部 `19/19` 张 `cg_01`~`cg_19` 真实七头身 16:9 `1280×720` `.webp` AI CG 落盘；Priority 1 `cg_10`~`cg_19` 已全部完成并目视通过；仅余 Priority 2 的 `cg_01`/`cg_04` 局部瑕疵重绘因 `429` 限流剩余 `4h43m40s` 待 ~`10:22+08:00` 后精修）**
+- [ ] P1.3 顺延至 **Phase 6.5（已完成全部 `19/19` 张 `cg_01`~`cg_19` 真实七头身 16:9 `1280×720` `.webp` AI CG 落盘；Priority 1 `cg_10`~`cg_19` 已全部完成并目视通过，且已校准 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts) 画廊文案；仅余 Priority 2 的 `cg_01`/`cg_04` 局部瑕疵重绘因 `429` 限流剩余 `4h37m19s` 待 ~`10:22+08:00` 后精修）**
 - [x] P1.4 更新 [src/data/characters.ts](file:///d:/antigravity/ai-relay-apartment/src/data/characters.ts)（接入 6 女主 24 张差分映射、将 `qwen` 与 `doubao` 升格为 `main_heroine` 并修正 `qwen`“和风”错误描述与 `doubao` 人设）、对齐 `src/types/game.ts` / `src/scripts/index.ts` / `CharacterRenderer.tsx` / `CharacterCodexModal.tsx` 最小类型与初始好感，并新建 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts)，通过 `tsc` / `build` / `test` 后 `git commit`
 
 ## Phase 2：Galgame 引擎骨架升级（先骨架验证闭环）
@@ -68,7 +68,7 @@
   - 产出：优化 [scripts/generate_voices.py](file:///d:/antigravity/ai-relay-apartment/scripts/generate_voices.py) `clean_spoken_text` 剥离任意长度舞台括号旁白、`split_tts_chunks` 安全句末/引号切分（杜绝孤立标点与引号割裂）并接入 `cut5` + `inspect_wav_health` / `check_ogg_health` 静音与 EOS 逃逸检测自愈管线；修复全量 **`176` 条**静音/截断/采样率异常或引号切分旧语音（`generated=176, skipped=1468, failed=0`），实测全剧本 **`1,644` 条**离线 `.ogg` 语音 100% 覆盖 `p0` + `p1` 且全数通过 `16kHz` 单声道非静音体检，`public/audio/voices/` 磁盘总大小 **`82.09 MB`**，已同步更新 [src/data/voiceManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/voiceManifest.ts)
 - [x] P6.3 运行全资源校验测试（立绘差分 / 背景 / CG / BGM / 语音文件 100% 存在）并通过 `build` 后 `git commit`
   - 实测：扩展 [src/__tests__/storyEngine.test.ts](file:///d:/antigravity/ai-relay-apartment/src/__tests__/storyEngine.test.ts) 与 [scripts/audit_story.mjs](file:///d:/antigravity/ai-relay-apartment/scripts/audit_story.mjs) 验证全部 8 首 BGM、全部 `1,644` 条 `VOICE_MANIFEST` 与磁盘 `16kHz` `.ogg`（`OggS` / Vorbis 头校验 + `> 1KB`）双向 100% 一一对应、`bgmOverride` 全图及全局拦截零泄漏；`npx tsc --noEmit && npm run build && npm run test`（`23/23 vitest`）与 `node scripts/audit_story.mjs --strict` 全部退出码 `0`
-- [ ] P6.5 将 `public/assets/cg/cg_01.webp` ~ `cg_19.webp` 替换为真实七头身精绘 AI Event CG 并目视验收（**已完成 `19/19` 全部真实 `1280×720` `.webp` 落盘**：本轮完成 Priority 1 `cg_10`~`cg_19` 全部 10 张生成与逐张目视验收，`cg_02`/`cg_03`/`cg_05`~`cg_19` 共 `17` 张质量达标；Priority 2 重绘 `cg_01`/`cg_04` 时触发 `429` 限流，剩余 `4h43m40s` 待 ~`10:22+08:00` 后补精修）
+- [ ] P6.5 将 `public/assets/cg/cg_01.webp` ~ `cg_19.webp` 替换为真实七头身精绘 AI Event CG 并目视验收（**已完成 `19/19` 全部真实 `1280×720` `.webp` 落盘**：Priority 1 `cg_10`~`cg_19` 全部 10 张已生成并逐张目视验收，同步校准 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts) `cg_10`~`cg_19` 标题与画廊描述以匹配实际画面；`cg_02`/`cg_03`/`cg_05`~`cg_19` 共 `17` 张质量达标；Priority 2 重绘 `cg_01`/`cg_04` 复测触发 `429` 限流，剩余 `4h37m19s` 待 ~`10:22+08:00` 后补精修）
 
 ## Phase 7：全量自主验收、Electron `.exe` 打包与最终快照
 - [ ] P7.1 执行完整自动化门禁：`npx tsc --noEmit && npm run build && npm run test` 全绿
