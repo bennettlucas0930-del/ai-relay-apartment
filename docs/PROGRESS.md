@@ -1,7 +1,7 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 6 前半段（`P6.1`–`P6.3`）已完成，**Phase 6.5 部分推进中（已将 `cg_01` ~ `cg_09` 共 9 张替换为真实 7 头身 16:9 `1280×720` `.webp` 日系精绘 AI Event CG 并目视验收通过，`cg_10` ~ `cg_19` 因 `generate_image` 触发 `429` 冷却暂保留现有复合占位图完好无损）** → **下一步精确入口**：待 `generate_image` 429 冷却（约 `4h54m42s`）结束后继续完成 **Phase 6.5 剩余 `cg_10` ~ `cg_19` 共 10 张七头身 AI CG**，随后进入 **Phase 7 (`npm run electron:build` 打包独立 `.exe` 与实机验收)**
-> **当前阻塞点**：`generate_image` 在完成 `cg_01`~`cg_09` 后再次触发 `RESOURCE_EXHAUSTED (429)` 冷却（提示重置剩余 `4h54m42s`），剩余 `cg_10`~`cg_19`（`10` 张）仍保留 `1280×720` `.webp` 复合占位图，全路径磁盘零 404。
+> **当前所在阶段**：Phase 6 前半段（`P6.1`–`P6.3`）已完成，**Phase 6.5 部分推进中（已将 `cg_01` ~ `cg_09` 共 9 张替换为真实 7 头身 16:9 `1280×720` `.webp` 日系精绘 AI Event CG；其中 `cg_02`/`cg_03`/`cg_05`/`cg_06`/`cg_07`/`cg_08`/`cg_09` 质量优良，`cg_01` 存在左下角多手握腕与摊位乱字、`cg_04` 存在招牌 `日なたた BOOKS` 与偏幼 ~5.5 头身比例瑕疵待后续余量重绘；`cg_10` ~ `cg_19` 因 `generate_image` 触发 `429` 冷却暂保留现有复合占位图完好无损）** → **下一步精确入口**：待 `generate_image` 429 冷却（`2026-12-01T00:33:15+08:00` 实测剩余 `4h48m34s`，预计 ~`05:22+08:00` 重置）结束后优先完成 **Phase 6.5 剩余 `cg_10` ~ `cg_19` 共 10 张七头身 AI CG** 并视余量重绘 `cg_01`/`cg_04`，随后进入 **Phase 7 (`npm run electron:build` 打包独立 `.exe` 与实机验收)**
+> **当前阻塞点**：`generate_image` 仍处于 `RESOURCE_EXHAUSTED (429)` 冷却（`2026-12-01T00:33:15+08:00` 复测 `cg_10` 提示重置剩余 `4h48m34s`），剩余 `cg_10`~`cg_19`（`10` 张）仍保留 `1280×720` `.webp` 复合占位图，全路径磁盘零 404。
 
 ---
 
@@ -22,7 +22,7 @@
     - `gemini_{happy,shy,angry,sad}.png`
     - `qwen_{happy,shy,angry,sad}.png`
     - `doubao_{happy,shy,angry,sad}.png`
-- [ ] P1.3 顺延至 **Phase 6.5（已完成 `cg_01`~`cg_09` 共 9 张七头身 AI CG；`cg_10`~`cg_19` 待 `generate_image` 429 冷却约 `4h54m42s` 结束后替换，当前保持 `1280×720` 复合占位图完好无损）**
+- [ ] P1.3 顺延至 **Phase 6.5（已完成 `cg_01`~`cg_09` 共 9 张七头身 AI CG；`cg_10`~`cg_19` 待 `generate_image` 429 冷却约 `4h48m34s` 于 ~`05:22+08:00` 结束后替换，并视余量复绘 `cg_01`/`cg_04` 局部瑕疵，当前保持 `1280×720` 复合占位图完好无损）**
 - [x] P1.4 更新 [src/data/characters.ts](file:///d:/antigravity/ai-relay-apartment/src/data/characters.ts)（接入 6 女主 24 张差分映射、将 `qwen` 与 `doubao` 升格为 `main_heroine` 并修正 `qwen`“和风”错误描述与 `doubao` 人设）、对齐 `src/types/game.ts` / `src/scripts/index.ts` / `CharacterRenderer.tsx` / `CharacterCodexModal.tsx` 最小类型与初始好感，并新建 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts)，通过 `tsc` / `build` / `test` 后 `git commit`
 
 ## Phase 2：Galgame 引擎骨架升级（先骨架验证闭环）
@@ -68,7 +68,7 @@
   - 产出：优化 [scripts/generate_voices.py](file:///d:/antigravity/ai-relay-apartment/scripts/generate_voices.py) `clean_spoken_text` 剥离任意长度舞台括号旁白、`split_tts_chunks` 安全句末/引号切分（杜绝孤立标点与引号割裂）并接入 `cut5` + `inspect_wav_health` / `check_ogg_health` 静音与 EOS 逃逸检测自愈管线；修复全量 **`176` 条**静音/截断/采样率异常或引号切分旧语音（`generated=176, skipped=1468, failed=0`），实测全剧本 **`1,644` 条**离线 `.ogg` 语音 100% 覆盖 `p0` + `p1` 且全数通过 `16kHz` 单声道非静音体检，`public/audio/voices/` 磁盘总大小 **`82.09 MB`**，已同步更新 [src/data/voiceManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/voiceManifest.ts)
 - [x] P6.3 运行全资源校验测试（立绘差分 / 背景 / CG / BGM / 语音文件 100% 存在）并通过 `build` 后 `git commit`
   - 实测：扩展 [src/__tests__/storyEngine.test.ts](file:///d:/antigravity/ai-relay-apartment/src/__tests__/storyEngine.test.ts) 与 [scripts/audit_story.mjs](file:///d:/antigravity/ai-relay-apartment/scripts/audit_story.mjs) 验证全部 8 首 BGM、全部 `1,644` 条 `VOICE_MANIFEST` 与磁盘 `16kHz` `.ogg`（`OggS` / Vorbis 头校验 + `> 1KB`）双向 100% 一一对应、`bgmOverride` 全图及全局拦截零泄漏；`npx tsc --noEmit && npm run build && npm run test`（`23/23 vitest`）与 `node scripts/audit_story.mjs --strict` 全部退出码 `0`
-- [ ] P6.5 将 `public/assets/cg/cg_01.webp` ~ `cg_19.webp` 替换为真实七头身精绘 AI Event CG 并目视验收（已完成 `9/19`：`cg_01`~`cg_09` 已生成并压缩为 `1280×720` `.webp`；`cg_10`~`cg_19` 因 `429` 限流剩余 `4h54m42s` 待续）
+- [ ] P6.5 将 `public/assets/cg/cg_01.webp` ~ `cg_19.webp` 替换为真实七头身精绘 AI Event CG 并目视验收（已完成 `9/19`：`cg_01`~`cg_09` 已生成并压缩为 `1280×720` `.webp`，其中 `cg_01` 存在左下角多手握腕与摊位乱字、`cg_04` 存在招牌 `日なたた BOOKS` 与偏幼比例待余量精修；`cg_10`~`cg_19` 因 `429` 限流剩余 `4h48m34s` 待续）
 
 ## Phase 7：全量自主验收、Electron `.exe` 打包与最终快照
 - [ ] P7.1 执行完整自动化门禁：`npx tsc --noEmit && npm run build && npm run test` 全绿
