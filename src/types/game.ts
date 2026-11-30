@@ -83,6 +83,7 @@ export interface ConditionSpec {
   riskLevelMax?: number;
   affectionMin?: Partial<Record<MainHeroineId, number>>;
   bondMin?: Partial<Record<MainHeroineId, number>>;
+  highestAffection?: MainHeroineId;
   requiredFlags?: string[];
   forbiddenFlags?: string[];
 }

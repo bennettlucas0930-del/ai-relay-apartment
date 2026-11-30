@@ -1352,6 +1352,30 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     const cgptGuided = resolveNodeTransition(cgptFocusedState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
     expect(cgptGuided.node.id).toBe('d13_accept_chatgpt');
 
+    const doubaoFocusedState = {
+      ...createInitialGameState(),
+      day: 13,
+      affection: { deepseek: 55, chatgpt: 50, claude: 48, gemini: 45, qwen: 46, doubao: 90 },
+      bondRank: { deepseek: 1, chatgpt: 1, claude: 0, gemini: 0, qwen: 0, doubao: 4 },
+    };
+    const doubaoGuided = resolveNodeTransition(doubaoFocusedState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
+    expect(doubaoGuided.node.id).toBe('d13_placeholder_doubao');
+    const doubaoGuidedNext = resolveNodeTransition(
+      doubaoGuided.nextState,
+      'day13_confession_fork',
+      'd13_placeholder_doubao_2',
+      SCRIPT_REGISTRY,
+    );
+    const d13PhDb2 = SCRIPT_REGISTRY.day13_confession_fork.nodes.find((n) => n.id === 'd13_placeholder_doubao_2');
+    const toPlaceholderFinale = resolveNodeTransition(
+      doubaoGuidedNext.nextState,
+      'day5_finale_routes',
+      'd5_start',
+      SCRIPT_REGISTRY,
+      d13PhDb2?.type === 'narration' ? d13PhDb2.effect : undefined,
+    );
+    expect(toPlaceholderFinale.nextState.activeRoute).toBe('doubao');
+
     // 3. Full walkthrough of DeepSeek Day 14-22 route from Day 13 choice -> cg_07 -> clean exit -> ending_deepseek_rice
     let dsCur = resolveNodeTransition(
       dsFocusedState,
@@ -1381,6 +1405,12 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       } else if (sawCg07DuringWalk && dsCur.nextState.activeCgId === null) {
         exitedCg07Cleanly = true;
         expect(dsCur.nextState.activeBgmOverride).toBeNull();
+      }
+      if (dsCur.node.id === 'ds_d14_evening_1' || dsCur.node.id === 'ds_d15_evening_cook' || dsCur.node.id === 'ds_d16_evening_peace') {
+        expect(dsCur.nextState.timeSlot, `Expected evening at ${dsCur.node.id}`).toBe('evening');
+      }
+      if (dsCur.node.id === 'ds_d17_afternoon_prep' || dsCur.node.id === 'ds_d21_afternoon_home') {
+        expect(dsCur.nextState.timeSlot, `Expected afternoon at ${dsCur.node.id}`).toBe('afternoon');
       }
       const n = dsCur.node;
       if (n.type === 'choice') {
@@ -1441,10 +1471,20 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     let exitedCg08Cleanly = false;
     for (let step = 0; step < 500 && cgptCur.node.type !== 'ending'; step += 1) {
       cgptVisitedDays.add(cgptCur.nextState.day);
+      if (cgptCur.node.id === 'cgpt_d16_start' || cgptCur.node.id === 'cgpt_d17_start' || cgptCur.node.id === 'cgpt_d22_start') {
+        expect(cgptCur.nextState.timeSlot, `Expected morning at ${cgptCur.node.id}`).toBe('morning');
+      }
+      if (cgptCur.node.id === 'cgpt_d14_evening_1' || cgptCur.node.id === 'cgpt_d15_evening_back' || cgptCur.node.id === 'cgpt_d21_evening_walk') {
+        expect(cgptCur.nextState.timeSlot, `Expected evening at ${cgptCur.node.id}`).toBe('evening');
+      }
+      if (cgptCur.node.id === 'cgpt_d18_rescue_dawn') {
+        expect(cgptCur.nextState.flags.chatgpt_out_of_quota).toBe(false);
+        expect(resolveEffectiveActorId('chatgpt', cgptCur.nextState)).toBe('chatgpt');
+      }
       if (cgptCur.nextState.flags.chatgpt_out_of_quota) {
         sawMiniDragon = true;
         expect(resolveEffectiveActorId('chatgpt', cgptCur.nextState)).toBe('chatgpt_mini');
-      } else if (sawMiniDragon && !recoveredFromMiniDragon && cgptCur.nextState.day >= 19) {
+      } else if (sawMiniDragon && !recoveredFromMiniDragon && cgptCur.nextState.day >= 18) {
         recoveredFromMiniDragon = true;
         expect(resolveEffectiveActorId('chatgpt', cgptCur.nextState)).toBe('chatgpt');
       }
@@ -1531,10 +1571,13 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(useGameStore.getState().jumpToScene('day13_confession_fork')).toBe(true);
     expect(useGameStore.getState().gameState.day).toBe(13);
     expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
+    expect(useGameStore.getState().gameState.activeRoute).toBe('common');
     expect(useGameStore.getState().jumpToScene('route_deepseek')).toBe(true);
     expect(useGameStore.getState().gameState.day).toBe(14);
+    expect(useGameStore.getState().gameState.activeRoute).toBe('deepseek');
     expect(useGameStore.getState().jumpToScene('route_chatgpt')).toBe(true);
     expect(useGameStore.getState().gameState.day).toBe(14);
+    expect(useGameStore.getState().gameState.activeRoute).toBe('chatgpt');
     expect(resolveEffectiveActorId('chatgpt', useGameStore.getState().gameState)).toBe('chatgpt');
   });
 });

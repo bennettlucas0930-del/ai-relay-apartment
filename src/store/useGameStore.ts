@@ -731,6 +731,23 @@ export const useGameStore = create<GameStoreState>()(
                 ? 'evening'
                 : 'morning';
 
+        const safeActiveRoute: ActiveRouteId =
+          sceneId === 'route_deepseek'
+            ? 'deepseek'
+            : sceneId === 'route_chatgpt'
+              ? 'chatgpt'
+              : sceneId === 'route_claude'
+                ? 'claude'
+                : sceneId === 'route_gemini'
+                  ? 'gemini'
+                  : sceneId === 'route_qwen'
+                    ? 'qwen'
+                    : sceneId === 'route_doubao'
+                      ? 'doubao'
+                      : sceneId.startsWith('day')
+                        ? 'common'
+                        : gameState.activeRoute;
+
         const resolved = resolveNodeTransition(
           {
             ...gameState,
@@ -739,6 +756,7 @@ export const useGameStore = create<GameStoreState>()(
             riskLevel: safeRisk,
             tokens: safeTokens,
             flags: nextFlags,
+            activeRoute: safeActiveRoute,
             stageActors: targetNodeId === scene.entryNodeId ? [] : gameState.stageActors,
             activeCgId: null,
             activeBgmOverride: null,

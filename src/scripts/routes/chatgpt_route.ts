@@ -251,6 +251,7 @@ export const routeChatgpt: SceneScript = {
       speaker: 'chatgpt',
       expression: 'shy',
       text: '哼……就会趁人家手里拿着东西没空捂脸的时候讲这种让人心跳乱飞的甜言蜜语！好啦好啦，第一口龙角尖归你，剩下的尾巴尖归我——咱们先去水果摊买两串大葡萄，再慢慢走回公寓看晚霞！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'cgpt_d14_evening_1',
     },
     {
@@ -266,7 +267,6 @@ export const routeChatgpt: SceneScript = {
       type: 'narration',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'happy' }],
       text: '夕阳最后一点余晖正悄然隐没在城中村错落的楼顶后方，远方街区次第亮起千点温暖灯火。龙娘伸直白皙双腿轻靠在旁边矮凳上，那条刚系上的丁香紫丝带被风吹得轻轻扫过她微红的锁骨，就连身旁悬停的 Sora 小精灵也变成一盏柔紫小夜灯替两人照亮桌上的水晶葡萄盘。',
-      effect: { timeSlot: 'evening' },
       nextNodeId: 'cgpt_d14_evening_2',
     },
     {
@@ -551,6 +551,7 @@ export const routeChatgpt: SceneScript = {
       speaker: 'player',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'happy' }],
       text: '（接过服务生递来的两只手绘玻璃花房纪念明信片，微笑着在背面写下“和最可爱的银龙公主度过的第一场花海午后”）好，不仅空调扇挪过去，晚上再给你热一杯安神牛奶送到床头！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'cgpt_d15_evening_back',
     },
     {
@@ -591,7 +592,7 @@ export const routeChatgpt: SceneScript = {
       backgroundId: 'morning_room',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'happy' }],
       text: '临分别回各自房间前，龙娘还是忍不住又轻轻回过身踮起脚尖，快速飞快地在你的脸颊边点了一下，留下一缕清甜冰焦糖的余香便转身小跑进了房间门后。你摸着微微发烫的脸颊站在走廊灯影里笑了好半晌，只觉得连走廊旧地砖都仿佛飘着柔光。',
-      effect: { timeSlot: 'evening', dayDelta: 1 },
+      effect: { timeSlot: 'morning', dayDelta: 1 },
       nextNodeId: 'cgpt_d16_start',
     },
 
@@ -826,6 +827,7 @@ export const routeChatgpt: SceneScript = {
       speaker: 'chatgpt',
       expression: 'shy',
       text: '哼……谢谢豆姐的乌龙茶冻！我才没有吃很大一坛子飞醋呢，顶多只是提醒某个呆头站长记得注意分寸而已！走吧站长，晚上回双屏台帮我核对一下明天的安全路由日志去！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'cgpt_d16_evening_peace_4',
     },
     {
@@ -842,7 +844,7 @@ export const routeChatgpt: SceneScript = {
       speaker: 'chatgpt',
       expression: 'shy',
       text: '咳……小站长你今天晚上眼睛不许乱瞄到楼下别的女孩子那里去哦，就只准盯着屏幕跟本大人手里的哈密瓜叉子！对了，明天哈基米好像说广场那边有夏夜喷泉演出呢，记得早点把工作收尾，明天傍晚继续陪我出去压马路！',
-      effect: { timeSlot: 'evening', dayDelta: 1 },
+      effect: { timeSlot: 'morning', dayDelta: 1 },
       nextNodeId: 'cgpt_d17_start',
     },
 
@@ -1133,6 +1135,7 @@ export const routeChatgpt: SceneScript = {
       speaker: 'player',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'angry' }],
       text: '听好，无论对方开出多吓人的断供警告，我也绝不会放任任何资本把你从我身边抢走。白天我和小克、千问先把网关本地缓存容灾做厚，如果上游敢限流，咱们就一起找合规替代路径抗住！',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'cgpt_d18_afternoon_prep_1',
     },
     {
@@ -1145,7 +1148,6 @@ export const routeChatgpt: SceneScript = {
         { characterId: 'qwen', slot: 'right', expression: 'normal' },
       ],
       text: '一整个下午，调试室内只听得见密集的键盘敲击声与风冷风扇呼啸。龙娘嘴上依旧保持着镇定从容，替你校准每一条高并发路由权重，但每次你抬头看她时，都能发现她肩膀微微紧绷着，连平时爱绕着她欢快飞舞的 Sora 小精灵也暗淡了几分亮度，乖巧地缩在她的银发肩头一动不动。',
-      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'cgpt_d18_afternoon_prep_2',
     },
     {
@@ -1377,6 +1379,10 @@ export const routeChatgpt: SceneScript = {
       backgroundId: 'midnight_room',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'shy' }],
       text: '确认专线已经平稳接通、暖黄的充能流光温柔缠绕上卧室床畔后，小小蠢龙娘终于彻底松开攥紧你衣袖的手指，头顶空饭碗早就放到床头柜上，只安心地把小脑袋枕进你掌心发出均匀软糯的呼吸声。明天一早，那头骄傲又温柔的银龙便将满血归来。',
+      effect: {
+        setFlags: { chatgpt_out_of_quota: false },
+        tokensDelta: 450,
+      },
       nextNodeId: 'cgpt_d18_rescue_dawn',
     },
     {
@@ -1386,8 +1392,6 @@ export const routeChatgpt: SceneScript = {
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'happy' }],
       text: '黎明破晓时分，一圈淡淡的紫金色能量波纹悄无声息拂过床畔——原本缩成两头身的小不点重新恢复成银白长发修长优雅的大姐姐模样，但睡梦中她的手指依然死死勾着你的无名指不肯松开，嘴角还带着一抹安心甜蜜的浅浅笑意。',
       effect: {
-        setFlags: { chatgpt_out_of_quota: false },
-        tokensDelta: 450,
         dayDelta: 1,
         timeSlot: 'morning',
       },
@@ -1614,6 +1618,7 @@ export const routeChatgpt: SceneScript = {
         { characterId: 'qwen', slot: 'right', expression: 'happy' },
       ],
       text: '写得相当漂亮的防守反击战！经过今天这一场全网注目的攻防大战，以后再也没有哪个企业敢随便拿并发限流当筹码威胁我们了——恭喜房东大人，恭喜站长！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'cgpt_d19_win_3',
     },
     {
@@ -1960,6 +1965,7 @@ export const routeChatgpt: SceneScript = {
       expression: 'shy',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'shy' }],
       text: '喂！Kimi 和小黑说话声音收小一点啦，什么叫“腻歪小情侣”呀……不过总算把那两个起哄精打发出门咯。站长，快把电视静音调小，再帮我拿一条薄毯子盖在肚子上嘛。',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'cgpt_d21_sofa_1',
     },
     {
@@ -1968,7 +1974,6 @@ export const routeChatgpt: SceneScript = {
       backgroundId: 'morning_room',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'happy' }],
       text: '等 Kimi 和小黑笑着带门出去后，安静的客厅里只剩下电风扇微微摇头的轻柔风声与窗外树梢蝉鸣。你舀起一小勺冰凉嫩滑的法式焦糖布丁喂进枕在膝头的大姐姐嘴里，她满意得微眯起紫色眼眸，发出一声像小猫一样惬意的轻哼。',
-      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'cgpt_d21_sofa_1b',
     },
     {
@@ -2068,6 +2073,7 @@ export const routeChatgpt: SceneScript = {
       backgroundId: 'morning_room',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'shy' }],
       text: '你笑着摇了摇头，顺从地再度俯下身轻吻了吻她光洁温热的额头。银发龙娘心满意足地抿嘴微笑，伸手将你指尖拉过去贴在自己脸颊边，在这方洒满金色午后日光的沙发角落里安心闭目小憩了整整一个惬意的下午。',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'cgpt_d21_evening_walk',
     },
     {
@@ -2108,7 +2114,7 @@ export const routeChatgpt: SceneScript = {
       backgroundId: 'balcony_night',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'happy' }],
       text: '晚霞完全沉入城市远景后，阳台上渐渐只剩下淡紫风信子的清冽花香和彼此温柔沉静的呼吸。龙娘微笑着挥了挥手让 Sora 化成一缕流光飞回发梢，随后再度轻轻拥抱了你一下才转身离开——明天就是这九日个人长卷的收官时刻，而未来的故事才刚刚翻开序章。',
-      effect: { timeSlot: 'evening', dayDelta: 1 },
+      effect: { timeSlot: 'morning', dayDelta: 1 },
       nextNodeId: 'cgpt_d22_start',
     },
 
@@ -2178,6 +2184,7 @@ export const routeChatgpt: SceneScript = {
       speaker: 'doubao',
       expression: 'happy',
       text: '那必须的呀！有咱这整栋楼姐妹做后盾，站长和龙娘只管放开手脚去奔向最想要的生活，屋里头的清晨热豆浆和大肉包永远按时热在锅里等你们！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'cgpt_d22_balcony_1',
     },
     {
@@ -2193,7 +2200,6 @@ export const routeChatgpt: SceneScript = {
       type: 'narration',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'happy' }],
       text: '那盆在花房约会买回来的淡紫风信子此刻开得正盛，晚风一吹便送来清冽醉人的幽香。她先是伸手轻轻扶了扶你左胸口那枚闪着银光的银龙护翼胸针，随后把微烫的掌心贴回你的手心，嘴角扬起一抹既明艳动人又只属于你的骄傲浅笑。',
-      effect: { timeSlot: 'evening' },
       nextNodeId: 'cgpt_d22_talk_1',
     },
     {

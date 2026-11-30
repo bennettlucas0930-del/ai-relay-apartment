@@ -1,4 +1,4 @@
-import { CHARACTERS } from '../data/characters';
+import { CHARACTERS, HEROINE_IDS } from '../data/characters';
 import type { ConditionSpec, GameState, MainHeroineId } from '../types/game';
 
 export interface ConditionEvalResult {
@@ -70,6 +70,34 @@ export function evaluateCondition(
           reason: `${charName} 羁绊等级不足（需要 ≥ ${minVal}，当前 ${currentBond}）`,
         };
       }
+    }
+  }
+
+  if (condition.highestAffection) {
+    const score = (hid: MainHeroineId): [number, number, number] => {
+      const aff = state.affection[hid] ?? 0;
+      const bond = state.bondRank?.[hid] ?? 0;
+      const hub8Bonus = state.flags[`hub8_dated_${hid}`] ? 5 : 0;
+      return [aff + bond * 10 + hub8Bonus, aff, bond];
+    };
+    let bestHeroine: MainHeroineId = HEROINE_IDS[0];
+    let bestScore = score(bestHeroine);
+    for (const hid of HEROINE_IDS.slice(1)) {
+      const cur = score(hid);
+      if (
+        cur[0] > bestScore[0] ||
+        (cur[0] === bestScore[0] && cur[1] > bestScore[1]) ||
+        (cur[0] === bestScore[0] && cur[1] === bestScore[1] && cur[2] > bestScore[2])
+      ) {
+        bestHeroine = hid;
+        bestScore = cur;
+      }
+    }
+    if (bestHeroine !== condition.highestAffection) {
+      return {
+        ok: false,
+        reason: '非当前最高好感与羁绊女主',
+      };
     }
   }
 

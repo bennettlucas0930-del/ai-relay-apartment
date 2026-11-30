@@ -281,6 +281,7 @@ export const routeDeepseek: SceneScript = {
       speaker: 'deepseek',
       expression: 'happy',
       text: '站长你看它们游得多自在呀！以后不管工作多忙，咱们每周都抽一天出来踩踩石板路、看看河边水波好不好？只要身边牵着你的手，去哪儿都像在逛游乐园一样开心！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'ds_d14_evening_1',
     },
     {
@@ -289,7 +290,6 @@ export const routeDeepseek: SceneScript = {
       backgroundId: 'balcony_night',
       actors: [{ characterId: 'deepseek', slot: 'center', expression: 'happy' }],
       text: '黄昏归来时，两人提着一袋脆甜水蜜桃和两束小雏菊爬上天台。晚霞余温尚未散尽，大肥鱼把今天买来的小雏菊仔细插进一只洗净的玻璃牛奶瓶里，然后转身把那枚小巧清脆的陶瓷饭碗挂坠小心挂上你的钥匙环，又仰起脸用那双带着水光的蓝眸亮晶晶望着你。',
-      effect: { timeSlot: 'evening' },
       nextNodeId: 'ds_d14_evening_1b',
     },
     {
@@ -588,6 +588,7 @@ export const routeDeepseek: SceneScript = {
       speaker: 'deepseek',
       expression: 'happy',
       text: '哇！真的嘛？那晚上洗碗也归咱们俩一块儿包啦，你洗碗我擦盘子——正好试一试咱们那只“吐泡泡鲸鱼”和“敲键盘小人”一对瓷碗装热米饭有多好看！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'ds_d15_evening_cook',
     },
     {
@@ -599,7 +600,6 @@ export const routeDeepseek: SceneScript = {
         { characterId: 'doubao', slot: 'right', expression: 'happy' },
       ],
       text: '傍晚回到公寓，大肥鱼兴冲冲洗净新买的“吐泡泡鲸鱼”和“敲键盘小人”一对瓷碗，甚至罕见地没有把做晚饭外包给任何人，自己系上围裙在豆姐指导下亲手炒了一盘青椒肉丝配热腾腾的白米饭。刚进厨房门时她紧张得连铲子都握反了，偏偏还不准你凑太近偷看。',
-      effect: { timeSlot: 'evening' },
       nextNodeId: 'ds_d15_evening_cook_b',
     },
     {
@@ -889,6 +889,7 @@ export const routeDeepseek: SceneScript = {
       speaker: 'deepseek',
       expression: 'shy',
       text: '唔哇……！谁可爱了啦，不许把人家闹别扭躲起来偷偷难过的黑历史写进笔记本里！好啦好啦，现在心里舒坦多啦，咱们端着剩下的草莓下楼去跟千问姐姐和大家一起吃晚饭吧！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'ds_d16_evening_peace',
     },
     {
@@ -900,7 +901,6 @@ export const routeDeepseek: SceneScript = {
         { characterId: 'qwen', slot: 'left', expression: 'happy' },
       ],
       text: '晚饭后，彻底雨过天晴的大肥鱼自己拿着一颗最大最红的草莓笑嘻嘻塞进你嘴里，顺带大方地把另外几颗送去给千问大小姐赔了个笑脸。千问大小姐只是轻摇青紫折扇柔笑，顺手还摸了摸大肥鱼头顶的鲸鱼耳鳍。',
-      effect: { timeSlot: 'evening' },
       nextNodeId: 'ds_d16_evening_peace_b',
     },
     {
@@ -996,6 +996,7 @@ export const routeDeepseek: SceneScript = {
         { characterId: 'gemini', slot: 'left', expression: 'happy' },
       ],
       text: '整个上午，你俩一齐坐在工作台前飞快收尾完了常规路由校验，大肥鱼甚至自己主动把长文归纳队列也跑得利索漂亮，一丝一毫也没打算摸鱼。午饭刚放下碗筷，她就迫不及待拉着你跑进小超市搬回来一大袋干玉米粒、黄油块、蜂蜜跟一大把彩色小串灯。',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'ds_d17_afternoon_prep',
     },
     {
@@ -1702,6 +1703,7 @@ export const routeDeepseek: SceneScript = {
       speaker: 'claude',
       expression: 'happy',
       text: '全站错误率控制在万分之一以下、零风控异常，堪称教科书级别的本地弹性抗压样本。……大肥鱼，今天干得非常漂亮，今晚厨房那两锅白米饭随便你盛多少碗！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'ds_d19_win_5',
     },
     {
@@ -2096,6 +2098,7 @@ export const routeDeepseek: SceneScript = {
       backgroundId: 'noodle_shop',
       actors: [{ characterId: 'deepseek', slot: 'center', expression: 'happy' }],
       text: '两人抱了一捧蓝绣球花又顺路在巷口早点铺点了两笼蟹黄小汤包和两碗加糖冰豆花。大肥鱼小心翼翼咬破汤包皮吹凉热汤递到你嘴边，自己则像只偷腥成功的小猫咪一样眯起眼睛，笑嘻嘻地用勺子舀了一大块滑嫩嫩的豆花塞进嘴里，脸上洋溢着彻底无忧无虑的甜笑。',
+      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'ds_d21_afternoon_home',
     },
     {
@@ -2108,7 +2111,6 @@ export const routeDeepseek: SceneScript = {
         { characterId: 'grok', slot: 'right', expression: 'happy' },
       ],
       text: '午后回到公寓，小黑与 Kimi 一眼就盯上了你们手里拎着的小鲸鱼与荷包蛋情侣围裙，立刻起哄非要你们当场套上合拍一张纪念照。大肥鱼这回不但没有躲闪，还大大方方挽住你的胳膊靠在你肩头露出了比盛夏阳光更灿烂的甜笑。',
-      effect: { timeSlot: 'afternoon' },
       nextNodeId: 'ds_d21_afternoon_photo_1',
     },
     {
@@ -2152,6 +2154,7 @@ export const routeDeepseek: SceneScript = {
       speaker: 'doubao',
       expression: 'happy',
       text: '瞧你们俩这默契，简直像已经一块儿过了十年日子的老夫老妻一样呢！今晚这顿小排骨海带汤就拜托你们这对情侣搭档咯，大伙儿都等着沾喜气呢！',
+      effect: { timeSlot: 'evening' },
       nextNodeId: 'ds_d21_evening_dinner',
     },
     {
