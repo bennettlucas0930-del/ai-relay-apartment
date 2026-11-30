@@ -674,8 +674,8 @@ export const day4MorningMarket: SceneScript = {
       type: 'narration',
       text: '星辰微垂，属于这座 AI 中转站公寓的故事才刚刚掀开温柔的序幕。在彼此越来越近的心跳声与轻风里，崭新的明天正悄悄来临。',
       effect: { dayDelta: 1, timeSlot: 'morning' },
-      nextSceneId: 'day5_finale_routes',
-      nextNodeId: 'd5_start',
+      nextSceneId: 'day5_typhoon_blackout',
+      nextNodeId: 'd5t_start',
     },
   ],
 };

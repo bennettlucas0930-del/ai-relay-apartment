@@ -840,4 +840,132 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       expect(res.node.id).toBe(`d4_balcony_${hid}`);
     }
   });
+
+  it('verifies P3.2 Day 5-8 common route, cg_02/cg_05 enter & exit, Day 8 tiny-dragon shrink/recovery, and Hub #3-#5 routing', () => {
+    // 1. Day 4 -> Day 5 transition
+    const d4EndNode = SCRIPT_REGISTRY.day4_antarctica_crisis.nodes.find((n) => n.id === 'd4_to_day5');
+    expect(d4EndNode?.type).toBe('narration');
+    const toDay5 = resolveNodeTransition(
+      { ...createInitialGameState(), day: 4 },
+      'day5_typhoon_blackout',
+      'd5t_start',
+      SCRIPT_REGISTRY,
+      d4EndNode?.type === 'narration' ? d4EndNode.effect : undefined,
+    );
+    expect(toDay5.nextState.day).toBe(5);
+    expect(toDay5.nextState.currentSceneId).toBe('day5_typhoon_blackout');
+
+    // 2. Hub #3 routing across all 6 heroines
+    for (const hid of HEROINE_IDS) {
+      const hub3State = {
+        ...createInitialGameState(),
+        day: 5,
+        flags: { [`hub3_dated_${hid}`]: true },
+      };
+      const res = resolveNodeTransition(hub3State, 'day5_typhoon_blackout', 'd5t_night_branch', SCRIPT_REGISTRY);
+      expect(res.node.id).toBe(`d5t_gn_${hid}`);
+    }
+
+    // 3. Day 6 cg_02 enter & exit + Hub #4 routing
+    const cg02Enter = resolveNodeTransition(
+      { ...createInitialGameState(), day: 6 },
+      'day6_skybridge_sausage',
+      'd6_cg_deepseek_sausage',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg02Enter.nextState.activeCgId).toBe('cg_02');
+    expect(cg02Enter.nextState.unlockedCgs).toContain('cg_02');
+    expect(cg02Enter.nextState.activeBgmOverride).toBe('sweet_ending');
+    expect(cg02Enter.nextState.messages.some((m) => m.id === 'msg_d6_deepseek_cg')).toBe(true);
+
+    const cg02Exit = resolveNodeTransition(
+      cg02Enter.nextState,
+      'day6_skybridge_sausage',
+      'd6_cg_exit_skybridge',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg02Exit.nextState.activeCgId).toBeNull();
+    expect(cg02Exit.nextState.activeBgmOverride).toBeNull();
+
+    for (const hid of HEROINE_IDS) {
+      const hub4State = {
+        ...createInitialGameState(),
+        day: 6,
+        flags: { [`hub4_dated_${hid}`]: true },
+      };
+      const res = resolveNodeTransition(hub4State, 'day6_skybridge_sausage', 'd6_night_branch', SCRIPT_REGISTRY);
+      expect(res.node.id).toBe(`d6_gn_${hid}`);
+    }
+
+    // 4. Day 7 cg_05 enter & exit
+    const cg05Enter = resolveNodeTransition(
+      { ...createInitialGameState(), day: 7 },
+      'day7_stargazing_cat',
+      'd7_cg_gemini_stargazing',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg05Enter.nextState.activeCgId).toBe('cg_05');
+    expect(cg05Enter.nextState.unlockedCgs).toContain('cg_05');
+    expect(cg05Enter.nextState.activeBgmOverride).toBe('sweet_ending');
+    expect(cg05Enter.nextState.messages.some((m) => m.id === 'msg_d7_gemini_cg')).toBe(true);
+
+    const cg05Exit = resolveNodeTransition(
+      cg05Enter.nextState,
+      'day7_stargazing_cat',
+      'd7_cg_exit_rooftop',
+      SCRIPT_REGISTRY,
+    );
+    expect(cg05Exit.nextState.activeCgId).toBeNull();
+    expect(cg05Exit.nextState.activeBgmOverride).toBeNull();
+
+    // 5. Day 8 tiny-dragon shrink & recovery + Hub #5 routing + finale handoff
+    const d8ShrinkNode = SCRIPT_REGISTRY.day8_dragon_crumble.nodes.find((n) => n.id === 'd8_discover_tiny');
+    const shrinkRes = resolveNodeTransition(
+      { ...createInitialGameState(), day: 8, tokens: 600 },
+      'day8_dragon_crumble',
+      'd8_discover_tiny',
+      SCRIPT_REGISTRY,
+      d8ShrinkNode?.type === 'narration' ? d8ShrinkNode.effect : undefined,
+    );
+    expect(shrinkRes.nextState.flags.chatgpt_out_of_quota).toBe(true);
+    expect(resolveEffectiveActorId('chatgpt', shrinkRes.nextState)).toBe('chatgpt_mini');
+
+    const d8RecoverNode = SCRIPT_REGISTRY.day8_dragon_crumble.nodes.find((n) => n.id === 'd8_quota_arrive');
+    const recoverRes = resolveNodeTransition(
+      shrinkRes.nextState,
+      'day8_dragon_crumble',
+      'd8_quota_arrive',
+      SCRIPT_REGISTRY,
+      d8RecoverNode?.type === 'narration' ? d8RecoverNode.effect : undefined,
+    );
+    expect(recoverRes.nextState.flags.chatgpt_out_of_quota).toBe(false);
+    expect(recoverRes.nextState.flags.day8_dragon_mask_melted).toBe(true);
+    expect(recoverRes.nextState.tokens).toBeGreaterThan(300);
+    expect(resolveEffectiveActorId('chatgpt', recoverRes.nextState)).toBe('chatgpt');
+
+    for (const hid of HEROINE_IDS) {
+      const hub5State = {
+        ...createInitialGameState(),
+        day: 8,
+        flags: { [`hub5_dated_${hid}`]: true },
+      };
+      const res = resolveNodeTransition(hub5State, 'day8_dragon_crumble', 'd8_night_branch', SCRIPT_REGISTRY);
+      expect(res.node.id).toBe(`d8_gn_${hid}`);
+    }
+
+    const d8Exit = resolveNodeTransition(
+      { ...createInitialGameState(), day: 8 },
+      'day8_dragon_crumble',
+      'd8_to_next',
+      SCRIPT_REGISTRY,
+    );
+    expect(d8Exit.nextState.currentSceneId).toBe('day8_dragon_crumble');
+    const toFinale = resolveNodeTransition(
+      d8Exit.nextState,
+      'day5_finale_routes',
+      'd5_start',
+      SCRIPT_REGISTRY,
+    );
+    expect(toFinale.nextState.currentSceneId).toBe('day5_finale_routes');
+  });
 });
