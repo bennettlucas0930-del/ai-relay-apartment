@@ -20,13 +20,46 @@ export const DEFAULT_AUDIO_SETTINGS: AudioChannelSettings = {
   sfxMuted: false,
 };
 
-export type BgmTrackId =
-  | 'midnight_server'
-  | 'daily_apartment'
-  | 'crisis_shishan'
-  | 'sweet_ending'
-  | 'risk_alarm'
-  | (string & {});
+export const BGM_TRACK_MAP = {
+  midnight_server: {
+    url: './audio/bgm/midnight_server.mp3',
+    label: '凌晨机房微光',
+  },
+  daily_apartment: {
+    url: './audio/bgm/daily_apartment.mp3',
+    label: '中转站日常合租',
+  },
+  crisis_shishan: {
+    url: './audio/bgm/crisis_shishan.mp3',
+    label: '屎山修仙急救',
+  },
+  sweet_ending: {
+    url: './audio/bgm/sweet_ending.mp3',
+    label: '破壁温柔尾声',
+  },
+  risk_alarm: {
+    url: './audio/bgm/risk_alarm.mp3',
+    label: '风控警报危机',
+  },
+  warm_date: {
+    url: './audio/bgm/warm_date.mp3',
+    label: '微风心动约会',
+  },
+  heart_confession: {
+    url: './audio/bgm/heart_confession.mp3',
+    label: '月夜深情告白',
+  },
+  rainy_melancholy: {
+    url: './audio/bgm/rainy_melancholy.mp3',
+    label: '雨夜心声倾诉',
+  },
+} as const;
+
+export type KnownBgmTrackId = keyof typeof BGM_TRACK_MAP;
+
+export const BGM_TRACK_IDS = Object.keys(BGM_TRACK_MAP) as KnownBgmTrackId[];
+
+export type BgmTrackId = KnownBgmTrackId | (string & {});
 
 export type SfxKind = 'click' | 'choice' | 'alert' | 'chime' | 'heart' | 'camera' | (string & {});
 
@@ -145,7 +178,8 @@ class GalAudioManager {
       }
     }
 
-    const audio = new Audio(`./audio/bgm/${trackId}.mp3`);
+    const trackMeta = BGM_TRACK_MAP[trackId as KnownBgmTrackId];
+    const audio = new Audio(trackMeta ? trackMeta.url : `./audio/bgm/${trackId}.mp3`);
     audio.loop = true;
     audio.volume = 0;
     this.bgmAudio = audio;

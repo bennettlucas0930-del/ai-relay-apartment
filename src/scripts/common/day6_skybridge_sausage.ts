@@ -220,6 +220,7 @@ export const day6SkybridgeSausage: SceneScript = {
       id: 'd6_skybridge_walk',
       type: 'narration',
       backgroundId: 'noodle_shop',
+      bgmOverride: 'warm_date',
       actors: [{ characterId: 'deepseek', slot: 'center', expression: 'happy' }],
       text: '傍晚七点半，台风洗净后的城市华灯初上。你带着换好清爽蓝白裙装的大肥鱼一路逛过挂满灯笼的城中村小巷，走上那座横跨老街与夜市灯海的斑驳人行天桥。晚风吹散白天的闷热，桥下车流划出流动的金色光带，桥头烤肠摊飘来令人垂涎的焦香。',
       nextNodeId: 'd6_skybridge_breeze_1',

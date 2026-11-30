@@ -27,6 +27,7 @@ export const day4MorningMarket: SceneScript = {
     {
       id: 'd4_market_walk',
       type: 'narration',
+      bgmOverride: 'warm_date',
       text: '清晨的暖阳落在她乌黑齐耳的波波头短发与轻薄空气刘海上，蓝白拼接的现代休闲上衣干净得像一阵夏日晨风。没有工作表单，也没有报错日志，她像最亲近的邻家女孩一样拉着你的袖口穿梭在熙攘摊位间，鼻尖微微渗出一点细汗。街边早餐店的蒸笼白雾时不时拂过两人肩头，周围阿姨大叔亲切地招呼着“小情侣这么早来买包子呀”，逗得豆姐耳根悄悄泛红，却还是笑着连声答应。',
       nextNodeId: 'd4_market_stalls',
     },

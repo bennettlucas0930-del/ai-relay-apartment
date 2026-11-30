@@ -1,6 +1,6 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 5（`P5.1`~`P5.3` 6 位女主 Day 23–25 后日谈 + 全员合租奇迹线 `epilogue_true_miracle`、`cg_01`~`cg_19` 全部 19 张 CG 引用与全部 17 个结局收束，实测全剧本 **`262,711` 展示汉字** / **`3,247` 节点** / **`928` 条 `@冬冰` 离线配音**，`--strict` 门禁与 `22/22 vitest` 全绿）已全部完成 → **下一步精确入口**：进入 **Phase 6 (`P6.1` 制作并接入恋爱向新 BGM + `P6.2` 批量合成全剧本剩余 P1 离线配音)**
+> **当前所在阶段**：Phase 6 前半段（`P6.1` 3 首恋爱向新 BGM `warm_date` / `heart_confession` / `rainy_melancholy` 制作与全剧本 `bgmOverride` 零泄漏挂载 + `P6.2` 优化 `clean_spoken_text` 任意长舞台括号剥离与完整句末切分合成全剧本 **`1,644` 条** P0+P1 离线 `.ogg` 语音共 **`84.58 MB`** + `P6.3` 全资源与图校验全绿）已完成 → **下一步精确入口**：进入 **Phase 6.5 (`P6.5` 待 `generate_image` 429 冷却结束后替换 `cg_01`~`cg_19` 为真实七头身精绘 AI CG)**，随后进入 **Phase 7 (`npm run electron:build` 打包独立 `.exe` 与实机验收)**
 > **当前阻塞点**：`generate_image` 处于约 4 小时 429 冷却期，真实七头身 AI 精绘 Event CG 替换（原 `P1.3`）已顺延至 **Phase 6.5**；当前已在 `public/assets/cg/` 备齐 19 张 `1280×720` `.webp` 复合占位 CG，Phase 2–5 全路径磁盘无 404 阻塞。（另：`claude_sad` 已由 `generate_image` 重新生成并完成刘海遮罩对齐；`gemini`/`qwen`/`doubao` 12 张差分已精修完成，全员 30 张主/差分立绘均为 `512x640 RGBA` 干净透明 PNG，且已清理 `chatgpt_mini.png` 与 `grok.png` 的封闭白洞与白边）
 
 ---
@@ -62,9 +62,12 @@
   - 实测：运行 `python -u scripts/generate_voices.py --priority p0` 预生成 `10` 条新增 P0 `@冬冰` `.ogg` 语音（累计 `928` 条，`VOICE_MANIFEST` 与磁盘 100% 一致）；扩展 `src/__tests__/storyEngine.test.ts`（`22/22 vitest` 全绿，覆盖 `epilogue_true_miracle` 全分支穷举 BFS、Day 0 起真实游玩 `ending_true_miracle` 与 `ending_lonely_boss` 实测可达性、全 17 结局声明与可达性、`19/19` CG 引用、零 off-stage speaker、干净 P0 台词与定量门禁）；`npx tsc --noEmit`、`npm run build`、`npm run test` 与 `node scripts/audit_story.mjs --strict`（实测 `262,711` 展示汉字 / `3,247` 节点 / `145` 选择 / `17` 结局 / `19` CG / 0 断链 / 0 孤立节点 / 0 缺失资源）全部退出码 `0` 后提交 Git 快照
 
 ## Phase 6：恋爱向新 BGM 与全量离线语音管线
-- [ ] P6.1 制作并接入 3–4 首恋爱向新 BGM（`warm_date.mp3`、`heart_confession.mp3`、`rainy_melancholy.mp3`）
-- [ ] P6.2 升级 `scripts/generate_voices.py` 支持 `rglob` 递归分片目录扫描、稳健节点解析与 `-ar 16000 -ac 1 -c:a libvorbis -q:a 1` 高压缩比 `.ogg`，批量合成全剧本离线配音并更新 `voiceManifest.ts`
-- [ ] P6.3 运行全资源校验测试（立绘差分 / 背景 / CG / BGM / 语音文件 100% 存在）并通过 `build` 后 `git commit`
+- [x] P6.1 制作并接入 3–4 首恋爱向新 BGM（`warm_date.mp3`、`heart_confession.mp3`、`rainy_melancholy.mp3`）
+  - 产出：扩展 [scripts/generate_bgm.py](file:///d:/antigravity/ai-relay-apartment/scripts/generate_bgm.py) 合成 `warm_date.mp3`（32s/90BPM）、`heart_confession.mp3`（40s/72BPM）与 `rainy_melancholy.mp3`（32s/60BPM 带柔和雨声）至 `public/audio/bgm/`；在 [src/engine/audioManager.ts](file:///d:/antigravity/ai-relay-apartment/src/engine/audioManager.ts) 注册 `BGM_TRACK_MAP` / `BGM_TRACK_IDS` / `BgmTrackId`；并在共通线浪漫约会、`day13_confession_fork`、6 条个人线（脆弱坦白段 `rainy_melancholy`、告白 CG 段 `heart_confession`、甜蜜约会 `warm_date`）及 `epilogue_*` 合理挂载 `bgmOverride`（全图 BFS 验证出节点/进 Hub/进结局零泄漏）
+- [x] P6.2 升级 `scripts/generate_voices.py` 支持 `rglob` 递归分片目录扫描、稳健节点解析与 `-ar 16000 -ac 1 -c:a libvorbis -q:a 1` 高压缩比 `.ogg`，批量合成全剧本离线配音并更新 `voiceManifest.ts`
+  - 产出：优化 [scripts/generate_voices.py](file:///d:/antigravity/ai-relay-apartment/scripts/generate_voices.py) `clean_spoken_text` 剥离任意长度舞台括号旁白并新增 `split_tts_chunks` + `wavs_to_ogg` 按完整句末标点分段合成拼接，避免长告白句从句中截断；并发连接本地 GPT-SoVITS（`127.0.0.1:9880`, `--concurrency 2`）补齐 P1 全部语音与 53 条旧截断句（`generated=767, skipped=877, failed=0`），实测全剧本 **`1,644` 条**离线 `.ogg` 语音（100% 覆盖 `p0` + `p1`），`public/audio/voices/` 磁盘总大小 **`84.58 MB`**，已同步更新 [src/data/voiceManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/voiceManifest.ts)
+- [x] P6.3 运行全资源校验测试（立绘差分 / 背景 / CG / BGM / 语音文件 100% 存在）并通过 `build` 后 `git commit`
+  - 实测：扩展 [src/__tests__/storyEngine.test.ts](file:///d:/antigravity/ai-relay-apartment/src/__tests__/storyEngine.test.ts) 与 [scripts/audit_story.mjs](file:///d:/antigravity/ai-relay-apartment/scripts/audit_story.mjs) 验证全部 8 首 BGM、全部 `1,644` 条 `VOICE_MANIFEST` 与磁盘 `.ogg`（`> 1KB`）双向 100% 一一对应、`bgmOverride` 全图零泄漏；`npx tsc --noEmit && npm run build && npm run test`（`23/23 vitest`）与 `node scripts/audit_story.mjs --strict` 全部退出码 `0`
 - [ ] P6.5 待 `generate_image` 429 冷却结束后，将 `public/assets/cg/cg_01.webp` ~ `cg_19.webp` 替换为真实七头身精绘 AI Event CG 并目视验收
 
 ## Phase 7：全量自主验收、Electron `.exe` 打包与最终快照

@@ -249,7 +249,7 @@ export const epilogueChatgpt: SceneScript = {
       expression: 'shy',
       cgId: 'cg_14',
       cgTransition: 'fade',
-      bgmOverride: 'sweet_ending',
+      bgmOverride: 'heart_confession',
       sfx: 'heart',
       voicePriority: 'p0',
       unlockMessages: [

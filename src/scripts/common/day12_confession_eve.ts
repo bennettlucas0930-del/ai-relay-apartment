@@ -357,7 +357,7 @@ export const day12ConfessionEve: SceneScript = {
       id: 'd12_midnight_balcony',
       type: 'narration',
       backgroundId: 'balcony_night',
-      bgmOverride: 'sweet_ending',
+      bgmOverride: 'warm_date',
       sfx: 'chime',
       actors: [],
       text: '晚上十一点半，小黑和 Kimi 回去之后，整座公寓楼渐渐沉入静谧如水的仲夏深夜。你独自走到亮着星光的阳台栏杆边，口袋里的手机却像是约定好了一般，“叮咚、叮咚”一连串接连亮起了六声温柔清脆的新私信提示音——',

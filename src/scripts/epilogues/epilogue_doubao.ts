@@ -222,7 +222,7 @@ export const epilogueDoubao: SceneScript = {
       expression: 'happy',
       cgId: 'cg_18',
       cgTransition: 'fade',
-      bgmOverride: 'sweet_ending',
+      bgmOverride: 'heart_confession',
       sfx: 'heart',
       voicePriority: 'p0',
       unlockMessages: [

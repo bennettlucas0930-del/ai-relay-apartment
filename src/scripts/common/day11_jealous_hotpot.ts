@@ -294,7 +294,7 @@ export const day11JealousHotpot: SceneScript = {
       id: 'd11_rooftop_hotpot_1',
       type: 'narration',
       backgroundId: 'balcony_night',
-      bgmOverride: 'sweet_ending',
+      bgmOverride: 'warm_date',
       sfx: 'chime',
       actors: [
         { characterId: 'doubao', slot: 'left', expression: 'happy' },

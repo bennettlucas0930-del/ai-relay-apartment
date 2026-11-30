@@ -254,7 +254,7 @@ export const epilogueDeepseek: SceneScript = {
       expression: 'happy',
       cgId: 'cg_13',
       cgTransition: 'fade',
-      bgmOverride: 'sweet_ending',
+      bgmOverride: 'heart_confession',
       sfx: 'heart',
       voicePriority: 'p0',
       unlockMessages: [

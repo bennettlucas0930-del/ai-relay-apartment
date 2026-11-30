@@ -48,6 +48,8 @@ async function loadGameData() {
     export { BACKGROUNDS } from './src/data/backgrounds.ts';
     export { CG_MANIFEST, CG_BY_ID } from './src/data/cgManifest.ts';
     export { ENDINGS } from './src/data/endings.ts';
+    export { BGM_TRACK_IDS, BGM_TRACK_MAP } from './src/engine/audioManager.ts';
+    export { VOICE_MANIFEST } from './src/data/voiceManifest.ts';
   `;
 
   const result = await build({
@@ -69,7 +71,7 @@ async function loadGameData() {
 }
 
 async function main() {
-  const { SCRIPT_REGISTRY, CHARACTERS, HEROINE_IDS, BACKGROUNDS, CG_MANIFEST, CG_BY_ID, ENDINGS } =
+  const { SCRIPT_REGISTRY, CHARACTERS, HEROINE_IDS, BACKGROUNDS, CG_MANIFEST, CG_BY_ID, ENDINGS, BGM_TRACK_IDS, BGM_TRACK_MAP, VOICE_MANIFEST } =
     await loadGameData();
 
   const typeCounts = {
@@ -120,7 +122,12 @@ async function main() {
           }
         }
       }
-      if (typeof node.bgmOverride === 'string') referencedBgms.add(node.bgmOverride);
+      if (typeof node.bgmOverride === 'string') {
+        referencedBgms.add(node.bgmOverride);
+        if (!BGM_TRACK_IDS.includes(node.bgmOverride)) {
+          invalidMediaRefs.push(`Node ${sceneId}:${node.id} unknown bgmOverride: ${node.bgmOverride}`);
+        }
+      }
 
       const chars = countCjkChars(getDisplayedTextForNode(node));
       sceneChars += chars;
@@ -225,8 +232,14 @@ async function main() {
   for (const cg of CG_MANIFEST) {
     checkPublicRel(cg.imagePath, `cg ${cg.id}`);
   }
+  for (const bgmId of BGM_TRACK_IDS) {
+    checkPublicRel(BGM_TRACK_MAP[bgmId].url, `registered bgm ${bgmId}`);
+  }
   for (const bgmId of referencedBgms) {
     checkPublicRel(`./audio/bgm/${bgmId}.mp3`, `bgm ${bgmId}`);
+  }
+  for (const [voiceKey, relUrl] of Object.entries(VOICE_MANIFEST)) {
+    checkPublicRel(relUrl, `voice ${voiceKey}`);
   }
   for (const errRef of invalidMediaRefs) {
     missingAssets.push(errRef);

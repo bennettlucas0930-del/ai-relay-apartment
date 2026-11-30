@@ -833,6 +833,7 @@ export const routeDoubao: SceneScript = {
       id: 'db_d17_afternoon_market_1',
       type: 'narration',
       backgroundId: 'noodle_shop',
+      bgmOverride: 'warm_date',
       actors: [{ characterId: 'doubao', slot: 'center', expression: 'happy' }],
       text: '午后阳光舒爽，城南花鸟集市一派青翠生机。豆姐开心地挑了一盆叶片肥厚清香的留兰香薄荷，又买了一小包适合阳台种植的小番茄种子，打算以后每天摘几片新鲜薄荷叶泡茶给大家喝。然而就在两人手牵手高高兴兴回到公寓楼梯间、你先下楼去便利店取快递的那短短十分钟里，一则突如其来的行业论坛匿名热帖与几封冷漠甲方退单函，却同时弹在了客厅公用终端屏幕上。',
       nextNodeId: 'db_d17_afternoon_market_2',
@@ -848,6 +849,7 @@ export const routeDoubao: SceneScript = {
       id: 'db_d17_afternoon_crisis_1',
       type: 'narration',
       backgroundId: 'desk_server',
+      bgmOverride: null,
       sfx: 'alert',
       actors: [
         { characterId: 'doubao', slot: 'center', expression: 'sad' },
@@ -1053,7 +1055,7 @@ export const routeDoubao: SceneScript = {
       id: 'db_d18_evening_vuln_1',
       type: 'narration',
       backgroundId: 'balcony_night',
-      bgmOverride: 'midnight_server',
+      bgmOverride: 'rainy_melancholy',
       actors: [{ characterId: 'doubao', slot: 'center', expression: 'sad' }],
       text: '暴雨如银瀑般倾泻在阳台铁栏外，冷湿的风灌进屋檐。没有了其他人在场，那个白天永远笑着替所有人端豆浆、永远安慰着大家“没事交给我”的短发大姐姐，此刻竟独自抱紧膝盖蜷坐在旧塑料凳上。黑茶色空气刘海被水汽打湿贴在苍白额角，她死死咬住自己的手背不让自己发出半点哭声，可滚烫的眼泪还是大颗大颗砸在蓝白休闲上衣领口，肩膀剧烈地一抽一抽发着抖。',
       nextNodeId: 'db_d18_evening_vuln_2',
@@ -1581,7 +1583,7 @@ export const routeDoubao: SceneScript = {
       expression: 'shy',
       cgId: 'cg_12',
       cgTransition: 'fade',
-      bgmOverride: 'sweet_ending',
+      bgmOverride: 'heart_confession',
       sfx: 'heart',
       voicePriority: 'p0',
       unlockMessages: [

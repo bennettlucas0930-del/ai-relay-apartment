@@ -275,6 +275,7 @@ export const day10RainFestival: SceneScript = {
       id: 'd10_bookstore_shelter',
       type: 'narration',
       backgroundId: 'midnight_room',
+      bgmOverride: 'rainy_melancholy',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'shy' }],
       text: '倾盆大雨如银色珠帘般砸在青石古街上，腾起一阵清凉湿润的泥土与旧书纸墨香。你和小克恰巧停在街角那家“拾光旧书肆”宽阔的木质屋檐下——由于雨势伴着侧风斜斜吹进檐角，小克二话没说，“啪”地撑开了昨晚特意为你买好的那把加宽透明长柄伞。',
       nextNodeId: 'd10_claude_umbrella_talk',

@@ -188,6 +188,7 @@ export const day9DragonDessert: SceneScript = {
       type: 'dialogue',
       speaker: 'chatgpt',
       expression: 'happy',
+      bgmOverride: 'warm_date',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'happy' }],
       text: '哇……从这个高度往下看，整座城市的街道和河流好像都在轻轻发光呢。服务生刚刚引我们坐的靠窗双人座视野真好——平时只会在服务器监控面板里看全国并发曲线，还是头一回安安静静看着真实的云朵从窗边飘过去。',
       nextNodeId: 'd9_player_menu',

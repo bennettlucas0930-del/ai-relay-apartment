@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -18,6 +18,7 @@ import { CG_BY_ID, CG_MANIFEST } from '../data/cgManifest';
 import { CHARACTERS, HEROINE_IDS } from '../data/characters';
 import { ENDINGS } from '../data/endings';
 import { VOICE_MANIFEST } from '../data/voiceManifest';
+import { BGM_TRACK_IDS, BGM_TRACK_MAP } from '../engine/audioManager';
 import { evaluateCondition } from '../engine/conditionEvaluator';
 import {
   applySoftComicBuffer,
@@ -423,42 +424,29 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(bankruptCheck.nextState.currentNodeId).toBe('ending_relay_bankrupt');
   });
 
-  it('verifies Phase 0-3 AI-girl lines and Phase 4-5.1 P0 lines have generated offline .ogg voice files and 100% manifest-disk consistency', () => {
-    const deferredP1Scenes = new Set([
-      'day13_confession_fork',
-      'route_deepseek',
-      'route_chatgpt',
-      'route_claude',
-      'route_gemini',
-      'route_qwen',
-      'route_doubao',
-      'epilogue_deepseek',
-      'epilogue_chatgpt',
-      'epilogue_claude',
-      'epilogue_gemini',
-      'epilogue_qwen',
-      'epilogue_doubao',
-      'epilogue_true_miracle',
-    ]);
+  it('verifies ALL AI-girl lines (P0 + P1 across all 36 scenes) have generated offline .ogg voice files (>1KB) and 100% bidirectional manifest-disk consistency', () => {
     const requiredKeys: string[] = [];
     for (const [sceneId, scene] of Object.entries(SCRIPT_REGISTRY)) {
       for (const node of scene.nodes) {
-        if ((node.type === 'dialogue' || node.type === 'thinking') && node.speaker !== 'player') {
-          if (!deferredP1Scenes.has(sceneId) || node.voicePriority === 'p0') {
-            requiredKeys.push(`${sceneId}:${node.id}`);
-          }
+        if ((node.type === 'dialogue' || node.type === 'thinking') && node.speaker !== 'player' && node.speaker !== 'narrator') {
+          requiredKeys.push(`${sceneId}:${node.id}`);
         }
       }
     }
-    expect(requiredKeys.length).toBeGreaterThan(25);
+    expect(requiredKeys.length).toBeGreaterThanOrEqual(1600);
+    expect(Object.keys(VOICE_MANIFEST).length).toBe(requiredKeys.length);
+
+    const requiredSet = new Set(requiredKeys);
     for (const key of requiredKeys) {
       const relUrl = VOICE_MANIFEST[key];
       expect(relUrl, `Missing voiceManifest entry for ${key}`).toBeTruthy();
       const absPath = path.resolve(process.cwd(), 'public', relUrl.replace(/^\.\//, ''));
       expect(existsSync(absPath), `Missing .ogg file: ${absPath}`).toBe(true);
+      expect(statSync(absPath).size, `Invalid/empty .ogg file: ${absPath}`).toBeGreaterThan(1000);
     }
 
     for (const [key, relUrl] of Object.entries(VOICE_MANIFEST)) {
+      expect(requiredSet.has(key), `Orphaned VOICE_MANIFEST key not in SCRIPT_REGISTRY: ${key}`).toBe(true);
       const absPath = path.resolve(process.cwd(), 'public', relUrl.replace(/^\.\//, ''));
       expect(existsSync(absPath), `Orphaned VOICE_MANIFEST entry ${key} -> ${absPath}`).toBe(true);
     }
@@ -1443,7 +1431,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       dsVisitedDays.add(dsCur.nextState.day);
       if (dsCur.nextState.activeCgId === 'cg_07') {
         sawCg07DuringWalk = true;
-        expect(dsCur.nextState.activeBgmOverride).toBe('sweet_ending');
+        expect(dsCur.nextState.activeBgmOverride).toBe('heart_confession');
       } else if (sawCg07DuringWalk && dsCur.nextState.activeCgId === null) {
         exitedCg07Cleanly = true;
         expect(dsCur.nextState.activeBgmOverride).toBeNull();
@@ -1532,7 +1520,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       }
       if (cgptCur.nextState.activeCgId === 'cg_08') {
         sawCg08DuringWalk = true;
-        expect(cgptCur.nextState.activeBgmOverride).toBe('sweet_ending');
+        expect(cgptCur.nextState.activeBgmOverride).toBe('heart_confession');
       } else if (sawCg08DuringWalk && cgptCur.nextState.activeCgId === null) {
         exitedCg08Cleanly = true;
         expect(cgptCur.nextState.activeBgmOverride).toBeNull();
@@ -1718,7 +1706,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       }
       if (clCur.nextState.activeCgId === 'cg_09') {
         sawCg09 = true;
-        expect(clCur.nextState.activeBgmOverride).toBe('sweet_ending');
+        expect(clCur.nextState.activeBgmOverride).toBe('heart_confession');
       } else if (sawCg09 && clCur.nextState.activeCgId === null) {
         exitedCg09Cleanly = true;
         expect(clCur.nextState.activeBgmOverride).toBeNull();
@@ -1807,7 +1795,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       }
       if (gmCur.nextState.activeCgId === 'cg_10') {
         sawCg10 = true;
-        expect(gmCur.nextState.activeBgmOverride).toBe('sweet_ending');
+        expect(gmCur.nextState.activeBgmOverride).toBe('heart_confession');
       } else if (sawCg10 && gmCur.nextState.activeCgId === null) {
         exitedCg10Cleanly = true;
         expect(gmCur.nextState.activeBgmOverride).toBeNull();
@@ -1979,7 +1967,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       }
       if (qwCur.nextState.activeCgId === 'cg_11') {
         sawCg11 = true;
-        expect(qwCur.nextState.activeBgmOverride).toBe('sweet_ending');
+        expect(qwCur.nextState.activeBgmOverride).toBe('heart_confession');
       } else if (sawCg11 && qwCur.nextState.activeCgId === null) {
         exitedCg11Cleanly = true;
         expect(qwCur.nextState.activeBgmOverride).toBeNull();
@@ -2048,7 +2036,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       }
       if (dbCur.nextState.activeCgId === 'cg_12') {
         sawCg12 = true;
-        expect(dbCur.nextState.activeBgmOverride).toBe('sweet_ending');
+        expect(dbCur.nextState.activeBgmOverride).toBe('heart_confession');
       } else if (sawCg12 && dbCur.nextState.activeCgId === null) {
         exitedCg12Cleanly = true;
         expect(dbCur.nextState.activeBgmOverride).toBeNull();
@@ -2883,5 +2871,99 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     }
     expect(lonelyEnd.nextState.activeCgId).toBeNull();
     expect(lonelyEnd.nextState.activeBgmOverride).toBeNull();
+  });
+
+  it('verifies P6.1 all 8 registered BGMs exist on disk, all bgmOverride IDs are valid, and zero bgmOverride leaks occur across the full script graph', () => {
+    expect(BGM_TRACK_IDS).toEqual(
+      expect.arrayContaining([
+        'midnight_server',
+        'daily_apartment',
+        'crisis_shishan',
+        'sweet_ending',
+        'risk_alarm',
+        'warm_date',
+        'heart_confession',
+        'rainy_melancholy',
+      ]),
+    );
+    for (const bgmId of BGM_TRACK_IDS) {
+      const meta = BGM_TRACK_MAP[bgmId];
+      expect(meta.url).toBe(`./audio/bgm/${bgmId}.mp3`);
+      const absPath = path.resolve(process.cwd(), 'public', meta.url.replace(/^\.\//, ''));
+      expect(existsSync(absPath), `Missing BGM file: ${absPath}`).toBe(true);
+      expect(statSync(absPath).size, `Empty BGM file: ${absPath}`).toBeGreaterThan(10000);
+    }
+
+    const usedOverrides = new Set<string>();
+    for (const [sid, scene] of Object.entries(SCRIPT_REGISTRY)) {
+      for (const node of scene.nodes) {
+        if (typeof node.bgmOverride === 'string') {
+          expect(
+            BGM_TRACK_IDS.includes(node.bgmOverride as (typeof BGM_TRACK_IDS)[number]),
+            `Unregistered bgmOverride "${node.bgmOverride}" at ${sid}:${node.id}`,
+          ).toBe(true);
+          usedOverrides.add(node.bgmOverride);
+        }
+      }
+    }
+    expect(usedOverrides.has('warm_date')).toBe(true);
+    expect(usedOverrides.has('heart_confession')).toBe(true);
+    expect(usedOverrides.has('rainy_melancholy')).toBe(true);
+
+    // Static graph state-tracking BFS across ALL nodes from day0_prologue:d0_start:
+    // activeBgmOverride must NEVER leak into any hub, ending, or across scene boundaries.
+    const visited = new Set<string>();
+    const queue: Array<{ sceneId: string; nodeId: string; bgm: string | null }> = [
+      { sceneId: 'day0_prologue', nodeId: 'd0_start', bgm: null },
+    ];
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      const scene = SCRIPT_REGISTRY[cur.sceneId];
+      const node = scene?.nodes.find((n) => n.id === cur.nodeId);
+      expect(node, `Missing node ${cur.sceneId}:${cur.nodeId}`).toBeDefined();
+      if (!node) continue;
+
+      let nextBgm = cur.bgm;
+      if ('bgmOverride' in node) {
+        if (typeof node.bgmOverride === 'string') nextBgm = node.bgmOverride;
+        else if (node.bgmOverride === null) nextBgm = null;
+      }
+
+      if (node.type === 'hub') {
+        expect(nextBgm, `bgmOverride leaked into hub at ${cur.sceneId}:${cur.nodeId}`).toBeNull();
+      }
+      if (node.type === 'ending') {
+        expect(nextBgm, `bgmOverride leaked into ending at ${cur.sceneId}:${cur.nodeId}`).toBeNull();
+        continue;
+      }
+
+      const key = `${cur.sceneId}:${cur.nodeId}|${nextBgm ?? ''}`;
+      if (visited.has(key)) continue;
+      visited.add(key);
+
+      const edges: Array<[string, string]> = [];
+      if (node.type === 'narration' || node.type === 'dialogue' || node.type === 'thinking') {
+        if (node.nextNodeId) edges.push([node.nextSceneId ?? cur.sceneId, node.nextNodeId]);
+      } else if (node.type === 'choice' || node.type === 'hub') {
+        for (const opt of node.options) edges.push([opt.nextSceneId ?? cur.sceneId, opt.nextNodeId]);
+      } else if (node.type === 'branch') {
+        for (const r of node.rules) edges.push([r.nextSceneId ?? cur.sceneId, r.nextNodeId]);
+        edges.push([node.fallbackSceneId ?? cur.sceneId, node.fallbackNodeId]);
+      }
+
+      for (const [ts, tn] of edges) {
+        if (ts !== cur.sceneId) {
+          const targetNode = SCRIPT_REGISTRY[ts]?.nodes.find((n) => n.id === tn);
+          const clearsAtTarget = targetNode && 'bgmOverride' in targetNode && targetNode.bgmOverride === null;
+          if (!clearsAtTarget) {
+            expect(
+              nextBgm,
+              `bgmOverride "${nextBgm}" leaked across scene boundary ${cur.sceneId}:${cur.nodeId} -> ${ts}:${tn}`,
+            ).toBeNull();
+          }
+        }
+        queue.push({ sceneId: ts, nodeId: tn, bgm: nextBgm });
+      }
+    }
   });
 });

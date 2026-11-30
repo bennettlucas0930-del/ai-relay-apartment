@@ -10,12 +10,14 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import wave
 from pathlib import Path
 from typing import Optional
 
@@ -43,12 +45,52 @@ SPEAKER_MAP = {
 
 
 def clean_spoken_text(raw: str) -> str:
-    txt = re.sub(r"（[^）]{1,24}）", "", raw or "")
-    txt = re.sub(r"\([^)]{1,24}\)", "", txt)
+    txt = raw or ""
+    prev = None
+    while prev != txt:
+        prev = txt
+        txt = re.sub(r"（[^（）]*）", "", txt)
+        txt = re.sub(r"\([^()]*\)", "", txt)
     txt = re.sub(r"[🖐️😡🤚🍚🥣✨💖😏💦😳💢💤⚡📘📋🐱🐉🐟🪭🥟]", "", txt)
     txt = txt.replace("\\n", " ").replace("……", "，")
     txt = re.sub(r"\s+", " ", txt).strip()
-    return txt[:118]
+    return txt
+
+
+def split_tts_chunks(text: str, max_len: int = 115) -> list[str]:
+    """Split long spoken lines on complete sentence punctuation so synthesize_character_tts never hard-truncates at 120 chars."""
+    if len(text) <= max_len:
+        return [text] if text else []
+    parts = re.split(r"(?<=[。！？!?；;])", text)
+    chunks: list[str] = []
+    cur = ""
+    for part in parts:
+        p = part.strip()
+        if not p:
+            continue
+        if len(cur) + len(p) <= max_len:
+            cur += p
+            continue
+        if cur:
+            chunks.append(cur)
+            cur = ""
+        if len(p) <= max_len:
+            cur = p
+        else:
+            subparts = re.split(r"(?<=[，,、])", p)
+            for sp in subparts:
+                s = sp.strip()
+                if not s:
+                    continue
+                if len(cur) + len(s) <= max_len:
+                    cur += s
+                else:
+                    if cur:
+                        chunks.append(cur)
+                    cur = s[:max_len]
+    if cur:
+        chunks.append(cur)
+    return [c for c in chunks if c]
 
 
 def _extract_top_level_node_blocks(src: str) -> list[str]:
@@ -370,59 +412,67 @@ def wav_to_ogg(wav_bytes: bytes, out_ogg: Path, *, pitch_up: bool = False):
             pass
 
 
-async def run_batch(
-    scene_filter: Optional[str] = None,
-    priority_filter: str = "all",
-    dry_run: bool = False,
-):
-    items = extract_lines_from_scripts()
-    target_items = items
-    if scene_filter:
-        allowed = {s.strip() for s in scene_filter.split(",") if s.strip()}
-        target_items = [it for it in target_items if it["scene_id"] in allowed]
-    if priority_filter in ("p0", "p1"):
-        target_items = [it for it in target_items if it["priority"] == priority_filter]
-
-    if dry_run:
-        print(f"DRY_RUN total_scanned={len(items)} target_filtered={len(target_items)} priority={priority_filter}")
+def wavs_to_ogg(wav_chunks: list[bytes], out_ogg: Path, *, pitch_up: bool = False):
+    """Concatenate one or more WAV byte chunks seamlessly into a single 16kHz mono libvorbis q1 .ogg file."""
+    if len(wav_chunks) == 1:
+        wav_to_ogg(wav_chunks[0], out_ogg, pitch_up=pitch_up)
         return
+    # Try fast in-memory PCM concat when all WAV headers match
+    try:
+        params0 = None
+        frames_list: list[bytes] = []
+        for wb in wav_chunks:
+            with wave.open(io.BytesIO(wb), "rb") as wf:
+                p = wf.getparams()
+                if params0 is None:
+                    params0 = p
+                elif (p.nchannels, p.sampwidth, p.framerate) != (params0.nchannels, params0.sampwidth, params0.framerate):
+                    raise ValueError("WAV param mismatch")
+                frames_list.append(wf.readframes(wf.getnframes()))
+                # 100ms soft pause between concatenated sentences
+                silence_frames = int(params0.framerate * 0.10) * params0.nchannels * params0.sampwidth
+                frames_list.append(b"\x00" * silence_frames)
+        if params0 is not None and frames_list:
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as out_wf:
+                out_wf.setnchannels(params0.nchannels)
+                out_wf.setsampwidth(params0.sampwidth)
+                out_wf.setframerate(params0.framerate)
+                out_wf.writeframes(b"".join(frames_list[:-1]))
+            wav_to_ogg(buf.getvalue(), out_ogg, pitch_up=pitch_up)
+            return
+    except Exception:
+        pass
 
-    from server.characters import synthesize_character_tts  # noqa: E402
+    # Fallback via ffmpeg concat filter if sample rates differ
+    out_ogg.parent.mkdir(parents=True, exist_ok=True)
+    tmp_files: list[str] = []
+    try:
+        cmd = ["ffmpeg", "-y"]
+        filter_inputs = []
+        for idx, wb in enumerate(wav_chunks):
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
+                tf.write(wb)
+                tmp_files.append(tf.name)
+            cmd += ["-i", tf.name]
+            filter_inputs.append(f"[{idx}:a]")
+        fc = f"{''.join(filter_inputs)}concat=n={len(wav_chunks)}:v=0:a=1[cat]"
+        if pitch_up:
+            fc += ";[cat]asetrate=32000*1.16,aresample=16000,atempo=0.86[out]"
+        else:
+            fc += ";[cat]aresample=16000[out]"
+        cmd += ["-filter_complex", fc, "-map", "[out]", "-ac", "1", "-c:a", "libvorbis", "-q:a", "1", str(out_ogg)]
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    finally:
+        for p in tmp_files:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
 
-    VOICES_DIR.mkdir(parents=True, exist_ok=True)
-    hash_index: dict[str, str] = {}
-    if CACHE_INDEX.is_file():
-        try:
-            hash_index = json.loads(CACHE_INDEX.read_text(encoding="utf-8"))
-        except Exception:
-            hash_index = {}
 
-    generated = 0
-    skipped = 0
-    failed = 0
-
-    for idx, it in enumerate(target_items, start=1):
-        key = it["key"]
-        ogg_path = VOICES_DIR / it["scene_id"] / f"{it['node_id']}.ogg"
-        sig = hashlib.sha256(f"{it['speaker']}|{it['text']}".encode("utf-8")).hexdigest()[:16]
-        if ogg_path.is_file() and ogg_path.stat().st_size > 1000 and hash_index.get(key) == sig:
-            skipped += 1
-            continue
-
-        char_id = SPEAKER_MAP.get(it["speaker"], "deepseek")
-        wav_bytes = await synthesize_character_tts(it["text"], char_id=char_id)
-        if not wav_bytes:
-            failed += 1
-            print(f"[{idx}/{len(target_items)}] FAIL {key} ({it['speaker']})")
-            continue
-        is_mini = it["speaker"] == "chatgpt_mini" or "蠢龙" in it["text"]
-        wav_to_ogg(wav_bytes, ogg_path, pitch_up=is_mini)
-        hash_index[key] = sig
-        generated += 1
-        print(f"[{idx}/{len(target_items)}] OK {key} ({it['speaker']}) -> {ogg_path.stat().st_size}B")
-
+def write_manifest_and_cache(items: list[dict[str, str]], hash_index: dict[str, str]) -> int:
     CACHE_INDEX.write_text(json.dumps(hash_index, ensure_ascii=False, indent=2), encoding="utf-8")
-
     manifest_entries: dict[str, str] = {}
     for it in items:
         ogg_path = VOICES_DIR / it["scene_id"] / f"{it['node_id']}.ogg"
@@ -437,7 +487,103 @@ async def run_batch(
         lines.append(f"  '{k}': '{v}',")
     lines.append("};")
     MANIFEST_TS.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"DONE generated={generated} skipped={skipped} failed={failed} manifest_total={len(manifest_entries)}")
+    return len(manifest_entries)
+
+
+async def run_batch(
+    scene_filter: Optional[str] = None,
+    priority_filter: str = "all",
+    dry_run: bool = False,
+    concurrency: int = 2,
+):
+    items = extract_lines_from_scripts()
+    target_items = items
+    if scene_filter:
+        allowed = {s.strip() for s in scene_filter.split(",") if s.strip()}
+        target_items = [it for it in target_items if it["scene_id"] in allowed]
+    if priority_filter in ("p0", "p1"):
+        target_items = [it for it in target_items if it["priority"] == priority_filter]
+
+    VOICES_DIR.mkdir(parents=True, exist_ok=True)
+    hash_index: dict[str, str] = {}
+    if CACHE_INDEX.is_file():
+        try:
+            hash_index = json.loads(CACHE_INDEX.read_text(encoding="utf-8"))
+        except Exception:
+            hash_index = {}
+
+    pending: list[tuple[dict[str, str], Path, str]] = []
+    skipped = 0
+    for it in target_items:
+        key = it["key"]
+        ogg_path = VOICES_DIR / it["scene_id"] / f"{it['node_id']}.ogg"
+        sig = hashlib.sha256(f"{it['speaker']}|{it['text']}".encode("utf-8")).hexdigest()[:16]
+        if ogg_path.is_file() and ogg_path.stat().st_size > 1000 and hash_index.get(key) == sig:
+            skipped += 1
+        else:
+            pending.append((it, ogg_path, sig))
+
+    if dry_run:
+        print(
+            f"DRY_RUN total_scanned={len(items)} target_filtered={len(target_items)} "
+            f"skipped={skipped} pending={len(pending)} priority={priority_filter}"
+        )
+        return
+
+    import aiohttp  # noqa: E402
+    from server.characters import synthesize_character_tts  # noqa: E402
+
+    generated = 0
+    failed = 0
+    sem = asyncio.Semaphore(max(1, min(4, concurrency)))
+    lock = asyncio.Lock()
+    timeout = aiohttp.ClientTimeout(total=60)
+
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        async def process_one(pos: int, it: dict[str, str], ogg_path: Path, sig: str):
+            nonlocal generated, failed
+            key = it["key"]
+            char_id = SPEAKER_MAP.get(it["speaker"], "deepseek")
+            chunks = split_tts_chunks(it["text"], max_len=115)
+            async with sem:
+                wav_chunks: list[bytes] = []
+                for chunk in chunks:
+                    wav_bytes = await synthesize_character_tts(chunk, char_id=char_id, session=session)
+                    if not wav_bytes:
+                        wav_chunks = []
+                        break
+                    wav_chunks.append(wav_bytes)
+            if not wav_chunks:
+                async with lock:
+                    failed += 1
+                    print(f"[{pos}/{len(pending)}] FAIL {key} ({it['speaker']})", flush=True)
+                return
+
+            is_mini = it["speaker"] == "chatgpt_mini" or "蠢龙" in it["text"]
+            await asyncio.to_thread(wavs_to_ogg, wav_chunks, ogg_path, pitch_up=is_mini)
+            async with lock:
+                hash_index[key] = sig
+                generated += 1
+                if generated % 25 == 0:
+                    write_manifest_and_cache(items, hash_index)
+                print(
+                    f"[{pos}/{len(pending)}] OK {key} ({it['speaker']}, chunks={len(wav_chunks)}) -> {ogg_path.stat().st_size}B",
+                    flush=True,
+                )
+
+        tasks = [
+            asyncio.create_task(process_one(idx, it, ogg_path, sig))
+            for idx, (it, ogg_path, sig) in enumerate(pending, start=1)
+        ]
+        if tasks:
+            await asyncio.gather(*tasks)
+
+    manifest_total = write_manifest_and_cache(items, hash_index)
+    total_bytes = sum(f.stat().st_size for f in VOICES_DIR.rglob("*.ogg"))
+    print(
+        f"DONE generated={generated} skipped={skipped} failed={failed} "
+        f"manifest_total={manifest_total} total_mb={total_bytes / 1024 / 1024:.2f}"
+    )
 
 
 def main():
@@ -445,11 +591,19 @@ def main():
     parser.add_argument("scene_pos", nargs="?", default=None, help="Optional comma-separated scene IDs")
     parser.add_argument("--scene", default=None, help="Optional comma-separated scene IDs")
     parser.add_argument("--priority", choices=["all", "p0", "p1"], default="all", help="Voice priority filter")
+    parser.add_argument("--concurrency", type=int, default=2, help="Parallel TTS workers (1-4, default 2)")
     parser.add_argument("--dry-run", action="store_true", help="Scan scripts and print counts without TTS")
     args = parser.parse_args()
 
     scene_filter = args.scene or args.scene_pos
-    asyncio.run(run_batch(scene_filter=scene_filter, priority_filter=args.priority, dry_run=args.dry_run))
+    asyncio.run(
+        run_batch(
+            scene_filter=scene_filter,
+            priority_filter=args.priority,
+            dry_run=args.dry_run,
+            concurrency=args.concurrency,
+        )
+    )
 
 
 if __name__ == "__main__":
