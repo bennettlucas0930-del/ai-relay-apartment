@@ -424,7 +424,13 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
   });
 
   it('verifies Phase 0-3 AI-girl lines and Phase 4 P0 lines have generated offline .ogg voice files and 100% manifest-disk consistency', () => {
-    const deferredPhase4Scenes = new Set(['day13_confession_fork', 'route_deepseek', 'route_chatgpt']);
+    const deferredPhase4Scenes = new Set([
+      'day13_confession_fork',
+      'route_deepseek',
+      'route_chatgpt',
+      'route_claude',
+      'route_gemini',
+    ]);
     const requiredKeys: string[] = [];
     for (const [sceneId, scene] of Object.entries(SCRIPT_REGISTRY)) {
       for (const node of scene.nodes) {
@@ -707,7 +713,14 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       React.createElement(FlowchartModal, {
         open: true,
         currentSceneId: 'day13_confession_fork',
-        unlockedScenes: ['day0_prologue', 'day13_confession_fork', 'route_deepseek', 'route_chatgpt'],
+        unlockedScenes: [
+          'day0_prologue',
+          'day13_confession_fork',
+          'route_deepseek',
+          'route_chatgpt',
+          'route_claude',
+          'route_gemini',
+        ],
         onJumpToScene: () => {},
         onClose: () => {},
       }),
@@ -716,6 +729,8 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(flowchartHtml).toContain('flowchart-node-day13_confession_fork');
     expect(flowchartHtml).toContain('flowchart-node-route_deepseek');
     expect(flowchartHtml).toContain('flowchart-node-route_chatgpt');
+    expect(flowchartHtml).toContain('flowchart-node-route_claude');
+    expect(flowchartHtml).toContain('flowchart-node-route_gemini');
     expect(flowchartHtml).toContain('跳转到此章节');
 
     const codexHtml = renderToStaticMarkup(
@@ -1531,8 +1546,14 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       expect(cgptVisitedDays.has(d), `ChatGPT route missing day ${d}`).toBe(true);
     }
 
-    // 5. Zero off-stage speakers across Day 13, DeepSeek, and ChatGPT routes
-    for (const sid of ['day13_confession_fork', 'route_deepseek', 'route_chatgpt'] as const) {
+    // 5. Zero off-stage speakers across Day 13, DeepSeek, ChatGPT, Claude, and Gemini routes
+    for (const sid of [
+      'day13_confession_fork',
+      'route_deepseek',
+      'route_chatgpt',
+      'route_claude',
+      'route_gemini',
+    ] as const) {
       const scene = SCRIPT_REGISTRY[sid];
       const nodeMap = new Map(scene.nodes.map((n) => [n.id, n]));
       const visited = new Set<string>();
@@ -1567,7 +1588,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       }
     }
 
-    // 6. Flowchart jumpToScene works cleanly for Day 13, DeepSeek, and ChatGPT routes
+    // 6. Flowchart jumpToScene works cleanly for Day 13, DeepSeek, ChatGPT, Claude, and Gemini routes
     expect(useGameStore.getState().jumpToScene('day13_confession_fork')).toBe(true);
     expect(useGameStore.getState().gameState.day).toBe(13);
     expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
@@ -1579,5 +1600,192 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(useGameStore.getState().gameState.day).toBe(14);
     expect(useGameStore.getState().gameState.activeRoute).toBe('chatgpt');
     expect(resolveEffectiveActorId('chatgpt', useGameStore.getState().gameState)).toBe('chatgpt');
+    expect(useGameStore.getState().jumpToScene('route_claude')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(14);
+    expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
+    expect(useGameStore.getState().gameState.activeRoute).toBe('claude');
+    expect(useGameStore.getState().jumpToScene('route_gemini')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(14);
+    expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
+    expect(useGameStore.getState().gameState.activeRoute).toBe('gemini');
+  });
+
+  it('verifies P4.3 Day 13 -> Claude (cg_09) & Gemini (cg_10) Day 14-22 routes, exact HUD day/timeSlot transitions, and Day 22 future choices', () => {
+    // 1. Day 13 highest-affection guide for Claude & Gemini
+    const claudeFocusedState = {
+      ...createInitialGameState(),
+      day: 13,
+      timeSlot: 'evening' as const,
+      affection: { deepseek: 50, chatgpt: 50, claude: 86, gemini: 50, qwen: 50, doubao: 50 },
+      bondRank: { deepseek: 1, chatgpt: 1, claude: 5, gemini: 1, qwen: 1, doubao: 1 },
+      flags: { hub8_dated_claude: true },
+    };
+    const clGuided = resolveNodeTransition(claudeFocusedState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
+    expect(clGuided.node.id).toBe('d13_accept_claude');
+
+    const geminiFocusedState = {
+      ...createInitialGameState(),
+      day: 13,
+      timeSlot: 'evening' as const,
+      affection: { deepseek: 50, chatgpt: 50, claude: 50, gemini: 89, qwen: 50, doubao: 50 },
+      bondRank: { deepseek: 1, chatgpt: 1, claude: 1, gemini: 5, qwen: 1, doubao: 1 },
+      flags: { hub8_dated_gemini: true },
+    };
+    const gmGuided = resolveNodeTransition(geminiFocusedState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
+    expect(gmGuided.node.id).toBe('d13_accept_gemini');
+
+    // 2. Full walkthrough of Claude Day 14-22 route from Day 13 choice -> cg_09 -> clean exit -> ending_claude_sanctuary
+    let clCur = resolveNodeTransition(
+      claudeFocusedState,
+      'day13_confession_fork',
+      'd13_confession_choice',
+      SCRIPT_REGISTRY,
+    );
+    const clOpt = clCur.node.type === 'choice' ? clCur.node.options.find((o) => o.id === 'd13_opt_claude') : undefined;
+    expect(clOpt).toBeDefined();
+    clCur = resolveNodeTransition(
+      clCur.nextState,
+      clOpt!.nextSceneId ?? clCur.nextState.currentSceneId,
+      clOpt!.nextNodeId,
+      SCRIPT_REGISTRY,
+      clOpt!.effect,
+    );
+
+    const clVisitedDays = new Set<number>();
+    let sawCg09 = false;
+    let exitedCg09Cleanly = false;
+    for (let step = 0; step < 500 && clCur.node.type !== 'ending'; step += 1) {
+      if (clCur.nextState.currentSceneId === 'route_claude') {
+        clVisitedDays.add(clCur.nextState.day);
+      }
+      if (clCur.node.id === 'cl_d14_start' || clCur.node.id === 'cl_d18_start' || clCur.node.id === 'cl_d22_start') {
+        expect(clCur.nextState.timeSlot, `Expected morning at ${clCur.node.id}`).toBe('morning');
+      }
+      if (clCur.node.id === 'cl_d14_afternoon_book' || clCur.node.id === 'cl_d16_balcony_chase' || clCur.node.id === 'cl_d20_afternoon_unpack_1') {
+        expect(clCur.nextState.timeSlot, `Expected afternoon at ${clCur.node.id}`).toBe('afternoon');
+      }
+      if (clCur.node.id === 'cl_d14_evening_1' || clCur.node.id === 'cl_d18_vuln_scene' || clCur.node.id === 'cl_d22_evening_1') {
+        expect(clCur.nextState.timeSlot, `Expected evening at ${clCur.node.id}`).toBe('evening');
+      }
+      if (clCur.nextState.activeCgId === 'cg_09') {
+        sawCg09 = true;
+        expect(clCur.nextState.activeBgmOverride).toBe('sweet_ending');
+      } else if (sawCg09 && clCur.nextState.activeCgId === null) {
+        exitedCg09Cleanly = true;
+        expect(clCur.nextState.activeBgmOverride).toBeNull();
+      }
+      const n = clCur.node;
+      if (n.type === 'choice') {
+        const opt = n.id === 'cl_d22_choice' ? n.options[1] : n.options[0];
+        clCur = resolveNodeTransition(
+          clCur.nextState,
+          opt.nextSceneId ?? clCur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+        );
+      } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        clCur = resolveNodeTransition(
+          clCur.nextState,
+          n.nextSceneId ?? clCur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+        );
+      } else break;
+    }
+    expect(clCur.node.type).toBe('ending');
+    if (clCur.node.type === 'ending') {
+      expect(clCur.node.endingId).toBe('ending_claude_sanctuary');
+    }
+    expect(sawCg09).toBe(true);
+    expect(exitedCg09Cleanly).toBe(true);
+    expect(clCur.nextState.activeRoute).toBe('claude');
+    expect(clCur.nextState.unlockedCgs).toContain('cg_09');
+    expect(clCur.nextState.messages.some((m) => m.id === 'msg_cl_d20_cg09')).toBe(true);
+    expect(clCur.nextState.flags.route_claude_completed).toBe(true);
+    expect(clCur.nextState.flags.cl_prefer_literary).toBe(true);
+    expect(clCur.nextState.activeCgId).toBeNull();
+    expect(clCur.nextState.activeBgmOverride).toBeNull();
+    for (let d = 14; d <= 22; d += 1) {
+      expect(clVisitedDays.has(d), `Claude route missing day ${d}`).toBe(true);
+    }
+
+    // 3. Full walkthrough of Gemini Day 14-22 route from Day 13 choice -> cg_10 -> clean exit -> ending_gemini_constellation
+    let gmCur = resolveNodeTransition(
+      geminiFocusedState,
+      'day13_confession_fork',
+      'd13_confession_choice',
+      SCRIPT_REGISTRY,
+    );
+    const gmOpt = gmCur.node.type === 'choice' ? gmCur.node.options.find((o) => o.id === 'd13_opt_gemini') : undefined;
+    expect(gmOpt).toBeDefined();
+    gmCur = resolveNodeTransition(
+      gmCur.nextState,
+      gmOpt!.nextSceneId ?? gmCur.nextState.currentSceneId,
+      gmOpt!.nextNodeId,
+      SCRIPT_REGISTRY,
+      gmOpt!.effect,
+    );
+
+    const gmVisitedDays = new Set<number>();
+    let sawCg10 = false;
+    let exitedCg10Cleanly = false;
+    for (let step = 0; step < 500 && gmCur.node.type !== 'ending'; step += 1) {
+      if (gmCur.nextState.currentSceneId === 'route_gemini') {
+        gmVisitedDays.add(gmCur.nextState.day);
+      }
+      if (gmCur.node.id === 'gm_d14_start' || gmCur.node.id === 'gm_d18_start' || gmCur.node.id === 'gm_d22_start') {
+        expect(gmCur.nextState.timeSlot, `Expected morning at ${gmCur.node.id}`).toBe('morning');
+      }
+      if (gmCur.node.id === 'gm_d14_afternoon_cafe_1' || gmCur.node.id === 'gm_d17_afternoon_prep' || gmCur.node.id === 'gm_d21_afternoon_cafe_1') {
+        expect(gmCur.nextState.timeSlot, `Expected afternoon at ${gmCur.node.id}`).toBe('afternoon');
+      }
+      if (gmCur.node.id === 'gm_d14_evening_1' || gmCur.node.id === 'gm_d18_vuln_scene' || gmCur.node.id === 'gm_d22_evening_1') {
+        expect(gmCur.nextState.timeSlot, `Expected evening at ${gmCur.node.id}`).toBe('evening');
+      }
+      if (gmCur.nextState.activeCgId === 'cg_10') {
+        sawCg10 = true;
+        expect(gmCur.nextState.activeBgmOverride).toBe('sweet_ending');
+      } else if (sawCg10 && gmCur.nextState.activeCgId === null) {
+        exitedCg10Cleanly = true;
+        expect(gmCur.nextState.activeBgmOverride).toBeNull();
+      }
+      const n = gmCur.node;
+      if (n.type === 'choice') {
+        const opt = n.id === 'gm_d22_choice' ? n.options[1] : n.options[0];
+        gmCur = resolveNodeTransition(
+          gmCur.nextState,
+          opt.nextSceneId ?? gmCur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+        );
+      } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        gmCur = resolveNodeTransition(
+          gmCur.nextState,
+          n.nextSceneId ?? gmCur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+        );
+      } else break;
+    }
+    expect(gmCur.node.type).toBe('ending');
+    if (gmCur.node.type === 'ending') {
+      expect(gmCur.node.endingId).toBe('ending_gemini_constellation');
+    }
+    expect(sawCg10).toBe(true);
+    expect(exitedCg10Cleanly).toBe(true);
+    expect(gmCur.nextState.activeRoute).toBe('gemini');
+    expect(gmCur.nextState.unlockedCgs).toContain('cg_10');
+    expect(gmCur.nextState.messages.some((m) => m.id === 'msg_gm_d20_cg10')).toBe(true);
+    expect(gmCur.nextState.flags.route_gemini_completed).toBe(true);
+    expect(gmCur.nextState.flags.gm_prefer_cat_cafe).toBe(true);
+    expect(gmCur.nextState.activeCgId).toBeNull();
+    expect(gmCur.nextState.activeBgmOverride).toBeNull();
+    for (let d = 14; d <= 22; d += 1) {
+      expect(gmVisitedDays.has(d), `Gemini route missing day ${d}`).toBe(true);
+    }
   });
 });
