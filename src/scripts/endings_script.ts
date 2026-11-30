@@ -266,6 +266,7 @@ export const endingsScript: SceneScript = {
       endingId: 'ending_account_banned',
       category: 'bad',
       backgroundId: 'risk_alert',
+      bgmOverride: null,
       actors: [{ characterId: 'claude', slot: 'center', expression: 'angry' }],
       title: '账号已被永久停用',
       subtitle: 'Bad End · 风控 100 全局熔断',
@@ -278,6 +279,7 @@ export const endingsScript: SceneScript = {
       endingId: 'ending_relay_bankrupt',
       category: 'bad',
       backgroundId: 'midnight_room',
+      bgmOverride: null,
       actors: [
         { characterId: 'deepseek', slot: 'left', expression: 'sleepy' },
         { characterId: 'gemini', slot: 'right', expression: 'hissing' },
@@ -293,6 +295,7 @@ export const endingsScript: SceneScript = {
       endingId: 'ending_lonely_boss',
       category: 'bad',
       backgroundId: 'midnight_room',
+      bgmOverride: null,
       actors: [],
       title: '孤寡包租公的寂静清晨',
       subtitle: 'Bad End · 零心动孤寡终局',

@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readSync, statSync } from 'node:fs';
 import path from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -436,6 +436,8 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(requiredKeys.length).toBeGreaterThanOrEqual(1600);
     expect(Object.keys(VOICE_MANIFEST).length).toBe(requiredKeys.length);
 
+    const vorbisMarker = Buffer.from('\x01vorbis', 'latin1');
+    const headerBuf = Buffer.alloc(64);
     const requiredSet = new Set(requiredKeys);
     for (const key of requiredKeys) {
       const relUrl = VOICE_MANIFEST[key];
@@ -443,6 +445,15 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       const absPath = path.resolve(process.cwd(), 'public', relUrl.replace(/^\.\//, ''));
       expect(existsSync(absPath), `Missing .ogg file: ${absPath}`).toBe(true);
       expect(statSync(absPath).size, `Invalid/empty .ogg file: ${absPath}`).toBeGreaterThan(1000);
+
+      const fd = openSync(absPath, 'r');
+      const nRead = readSync(fd, headerBuf, 0, 64, 0);
+      closeSync(fd);
+      expect(headerBuf.subarray(0, 4).toString('ascii'), `Invalid OggS magic: ${absPath}`).toBe('OggS');
+      const vIdx = headerBuf.subarray(0, nRead).indexOf(vorbisMarker);
+      expect(vIdx, `Missing Vorbis ID header: ${absPath}`).toBeGreaterThanOrEqual(0);
+      const sampleRate = headerBuf.readUInt32LE(vIdx + 12);
+      expect(sampleRate, `Unexpected sample rate (${sampleRate}Hz) in ${absPath}`).toBe(16000);
     }
 
     for (const [key, relUrl] of Object.entries(VOICE_MANIFEST)) {
@@ -2965,5 +2976,30 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
         queue.push({ sceneId: ts, nodeId: tn, bgm: nextBgm });
       }
     }
+
+    // Global-intercept Bad Ends (risk_banned & bankrupt) must clear any active bgmOverride
+    const midDateState = {
+      ...createInitialGameState(),
+      activeBgmOverride: 'warm_date',
+    };
+    const riskIntercept = resolveNodeTransition(
+      midDateState,
+      'day2_legacy_code',
+      'd2_resolve_branch',
+      SCRIPT_REGISTRY,
+      { riskDelta: 100, setFlags: { tried_jailbreak_impersonate: true } },
+    );
+    expect(riskIntercept.node.type).toBe('ending');
+    expect(riskIntercept.nextState.activeBgmOverride).toBeNull();
+
+    const bankruptIntercept = resolveNodeTransition(
+      { ...createInitialGameState(), activeBgmOverride: 'rainy_melancholy' },
+      'day2_legacy_code',
+      'd2_resolve_branch',
+      SCRIPT_REGISTRY,
+      { tokensDelta: -2000, setFlags: { bankrupt_outsource_overload: true } },
+    );
+    expect(bankruptIntercept.node.type).toBe('ending');
+    expect(bankruptIntercept.nextState.activeBgmOverride).toBeNull();
   });
 });

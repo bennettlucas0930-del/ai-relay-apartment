@@ -205,11 +205,11 @@ def render_romantic_track(
         rng = np.random.default_rng(seed)
         white_l = rng.standard_normal(n)
         white_r = rng.standard_normal(n)
-        # Simple circular moving-average lowpass for gentle window-rain hush
+        # Circular moving-average lowpass for gentle window-rain hush
         k = 28
         kernel = np.ones(k) / k
-        rain_l = np.convolve(np.concatenate([white_l[-k:], white_l]), kernel, mode="valid")[:n]
-        rain_r = np.convolve(np.concatenate([white_r[-k:], white_r]), kernel, mode="valid")[:n]
+        rain_l = np.convolve(np.concatenate([white_l[-(k - 1):], white_l]), kernel, mode="valid")
+        rain_r = np.convolve(np.concatenate([white_r[-(k - 1):], white_r]), kernel, mode="valid")
         # Remove DC and normalize
         rain_l -= np.mean(rain_l)
         rain_r -= np.mean(rain_r)
@@ -323,9 +323,9 @@ def main():
         write_wav(w6, s6)
         encode_mp3(w6, OUT_DIR / "warm_date.mp3")
 
-        # 7. heart_confession: 72 BPM, 40s (12 bars) — heartfelt tender confession (Fmaj7 -> G6 -> Em7 -> Am9 -> Dm7 -> G13 -> Cmaj9 -> Cmaj7)
+        # 7. heart_confession: 72 BPM, 53.333s (16 bars = 2 full 8-bar cadences) — heartfelt tender confession
         s7 = render_romantic_track(
-            40.0,
+            16.0 * (4.0 * 60.0 / 72.0),
             72.0,
             chords=[
                 [174.6, 220.0, 261.6, 329.6],  # Fmaj7

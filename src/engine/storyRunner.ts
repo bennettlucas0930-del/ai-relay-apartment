@@ -137,7 +137,7 @@ export function resolveVisualUpdate(
     }
   }
 
-  // 处理 BGM 覆盖规则
+  // 处理 BGM 覆盖规则（进入 ending 时默认清零，防止全局风控/破产拦截继承恋爱向 BGM）
   let activeBgmOverride: string | null = state.activeBgmOverride ?? null;
   if ('bgmOverride' in node) {
     if (typeof node.bgmOverride === 'string') {
@@ -145,6 +145,8 @@ export function resolveVisualUpdate(
     } else if (node.bgmOverride === null) {
       activeBgmOverride = null;
     }
+  } else if (node.type === 'ending') {
+    activeBgmOverride = null;
   }
 
   const unlockedScenes = mergeUniqueStrings(state.unlockedScenes, sceneId);

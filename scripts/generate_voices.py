@@ -14,10 +14,13 @@ import io
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Optional
 
@@ -57,18 +60,31 @@ def clean_spoken_text(raw: str) -> str:
     return txt
 
 
+def _clean_chunk(chunk: str) -> str:
+    # Strip stray leading punctuation/closing-quotes while keeping opening quotes (“「『)
+    c = re.sub(r"^[，,、；;：:。！？!?）”」』’\s]+", "", chunk or "").strip()
+    if not re.search(r"[\u4e00-\u9fffA-Za-z0-9]", c):
+        return ""
+    return c
+
+
 def split_tts_chunks(text: str, max_len: int = 115) -> list[str]:
-    """Split long spoken lines on complete sentence punctuation so synthesize_character_tts never hard-truncates at 120 chars."""
-    if len(text) <= max_len:
-        return [text] if text else []
-    parts = re.split(r"(?<=[。！？!?；;])", text)
+    """Split long spoken lines on complete sentence punctuation without orphaning closing quotes or repeated marks."""
+    cleaned = _clean_chunk(text)
+    if not cleaned:
+        return []
+    if len(cleaned) <= max_len:
+        return [cleaned]
+
+    # Split after terminal punctuation (including repeated marks and closing quotes)
+    parts = re.findall(r"[^。！？!?；;]*[。！？!?；;]+[”」』’]*|[^。！？!?；;]+$", cleaned)
     chunks: list[str] = []
     cur = ""
     for part in parts:
-        p = part.strip()
+        p = _clean_chunk(part)
         if not p:
             continue
-        if len(cur) + len(p) <= max_len:
+        if cur and len(cur) + len(p) <= max_len:
             cur += p
             continue
         if cur:
@@ -77,20 +93,35 @@ def split_tts_chunks(text: str, max_len: int = 115) -> list[str]:
         if len(p) <= max_len:
             cur = p
         else:
-            subparts = re.split(r"(?<=[，,、])", p)
+            subparts = re.findall(r"[^，,、]*[，,、]+[”」』’]*|[^，,、]+$", p)
             for sp in subparts:
-                s = sp.strip()
+                s = _clean_chunk(sp)
                 if not s:
                     continue
-                if len(cur) + len(s) <= max_len:
+                if cur and len(cur) + len(s) <= max_len:
                     cur += s
                 else:
                     if cur:
                         chunks.append(cur)
-                    cur = s[:max_len]
+                        cur = ""
+                    while len(s) > max_len:
+                        chunks.append(s[:max_len])
+                        s = _clean_chunk(s[max_len:])
+                    cur = s
     if cur:
         chunks.append(cur)
-    return [c for c in chunks if c]
+
+    # Merge any tiny tail chunk (< 6 chars) into previous if within safe GPT-SoVITS limit (<= 119)
+    merged: list[str] = []
+    for ch in chunks:
+        c = _clean_chunk(ch)
+        if not c:
+            continue
+        if merged and len(c) < 6 and len(merged[-1]) + len(c) <= 119:
+            merged[-1] += c
+        else:
+            merged.append(c)
+    return merged
 
 
 def _extract_top_level_node_blocks(src: str) -> list[str]:
@@ -392,15 +423,109 @@ def extract_lines_from_scripts() -> list[dict[str, str]]:
     return items
 
 
+def _read_wav_pcm(wav_bytes: bytes) -> tuple[int, int, int, bytes]:
+    with wave.open(io.BytesIO(wav_bytes), "rb") as wf:
+        return wf.getnchannels(), wf.getsampwidth(), wf.getframerate(), wf.readframes(wf.getnframes())
+
+
+def inspect_wav_health(wav_bytes: bytes, spoken_text: str) -> tuple[bool, str, float, float]:
+    """Detect silent WAVs and GPT-SoVITS EOS-runaway pauses/truncation in pure Python."""
+    try:
+        import numpy as np
+        nch, sw, sr, raw = _read_wav_pcm(wav_bytes)
+        if sw != 2 or sr <= 0 or not raw:
+            return False, "invalid_pcm", 0.0, 0.0
+        samples = np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32768.0
+        if nch > 1:
+            samples = samples.reshape(-1, nch).mean(axis=1)
+        total_sec = len(samples) / sr
+        if total_sec < 0.20:
+            return False, "too_short", total_sec, 0.0
+
+        win = max(1, int(sr * 0.05))  # 50ms windows
+        n_win = len(samples) // win
+        if n_win == 0:
+            return False, "no_windows", total_sec, 0.0
+        rms = np.sqrt(np.mean(samples[: n_win * win].reshape(n_win, win) ** 2, axis=1) + 1e-12)
+        db = 20.0 * np.log10(rms)
+        max_db = float(np.max(db))
+        if max_db < -30.0:
+            return False, f"silent(max={max_db:.1f}dB)", total_sec, 0.0
+
+        silent_mask = db < -38.0
+        max_run = 0
+        cur_run = 0
+        for s in silent_mask:
+            if s:
+                cur_run += 1
+                if cur_run > max_run:
+                    max_run = cur_run
+            else:
+                cur_run = 0
+        max_sil_sec = max_run * 0.05
+        spoken_sec = float(np.sum(~silent_mask)) * 0.05
+        cjk_len = len(re.findall(r"[\u4e00-\u9fffA-Za-z0-9]", spoken_text))
+
+        if max_sil_sec >= 1.60:
+            return False, f"eos_silence({max_sil_sec:.1f}s)", total_sec, spoken_sec
+        if cjk_len >= 8 and spoken_sec < cjk_len * 0.085:
+            return False, f"truncated({spoken_sec:.1f}s/{cjk_len}c)", total_sec, spoken_sec
+        if total_sec > max(14.0, cjk_len * 0.48):
+            return False, f"runaway({total_sec:.1f}s/{cjk_len}c)", total_sec, spoken_sec
+        return True, "ok", total_sec, spoken_sec
+    except Exception as exc:
+        return False, f"err({exc})", 0.0, 0.0
+
+
+def trim_wav_edges(wav_bytes: bytes, pad_ms: int = 90) -> bytes:
+    """Trim leading/trailing silence beyond `pad_ms` so concatenated chunks sound natural."""
+    try:
+        import numpy as np
+        nch, sw, sr, raw = _read_wav_pcm(wav_bytes)
+        if sw != 2 or sr <= 0 or not raw:
+            return wav_bytes
+        arr = np.frombuffer(raw, dtype=np.int16)
+        mono = arr.reshape(-1, nch).mean(axis=1) if nch > 1 else arr
+        mono_f = np.abs(mono.astype(np.float64)) / 32768.0
+        win = max(1, int(sr * 0.02))
+        n_win = len(mono_f) // win
+        if n_win <= 2:
+            return wav_bytes
+        rms = np.sqrt(np.mean((mono_f[: n_win * win].reshape(n_win, win)) ** 2, axis=1) + 1e-12)
+        active = np.where(20.0 * np.log10(rms) > -40.0)[0]
+        if len(active) == 0:
+            return wav_bytes
+        pad_frames = int(sr * pad_ms / 1000)
+        start_f = max(0, int(active[0]) * win - pad_frames)
+        end_f = min(len(mono_f), (int(active[-1]) + 1) * win + pad_frames)
+        if start_f == 0 and end_f >= len(mono_f):
+            return wav_bytes
+        sliced = arr.reshape(-1, nch)[start_f:end_f] if nch > 1 else arr[start_f:end_f]
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as out_wf:
+            out_wf.setnchannels(nch)
+            out_wf.setsampwidth(sw)
+            out_wf.setframerate(sr)
+            out_wf.writeframes(sliced.tobytes())
+        return buf.getvalue()
+    except Exception:
+        return wav_bytes
+
+
 def wav_to_ogg(wav_bytes: bytes, out_ogg: Path, *, pitch_up: bool = False):
     out_ogg.parent.mkdir(parents=True, exist_ok=True)
+    sr_in = 32000
+    try:
+        _, _, sr_in, _ = _read_wav_pcm(wav_bytes)
+    except Exception:
+        sr_in = 32000
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
         tf.write(wav_bytes)
         tmp_wav = tf.name
     try:
         cmd = ["ffmpeg", "-y", "-i", tmp_wav]
         if pitch_up:
-            cmd += ["-af", "asetrate=32000*1.16,aresample=16000,atempo=0.86"]
+            cmd += ["-af", f"asetrate={sr_in}*1.16,aresample=16000,atempo=0.86"]
         else:
             cmd += ["-ar", "16000"]
         cmd += ["-ac", "1", "-c:a", "libvorbis", "-q:a", "1", str(out_ogg)]
@@ -444,7 +569,7 @@ def wavs_to_ogg(wav_chunks: list[bytes], out_ogg: Path, *, pitch_up: bool = Fals
     except Exception:
         pass
 
-    # Fallback via ffmpeg concat filter if sample rates differ
+    # Fallback via ffmpeg concat filter if sample rates differ (resample all inputs to 32k first)
     out_ogg.parent.mkdir(parents=True, exist_ok=True)
     tmp_files: list[str] = []
     try:
@@ -455,8 +580,9 @@ def wavs_to_ogg(wav_chunks: list[bytes], out_ogg: Path, *, pitch_up: bool = Fals
                 tf.write(wb)
                 tmp_files.append(tf.name)
             cmd += ["-i", tf.name]
-            filter_inputs.append(f"[{idx}:a]")
-        fc = f"{''.join(filter_inputs)}concat=n={len(wav_chunks)}:v=0:a=1[cat]"
+            filter_inputs.append(f"[{idx}:a]aresample=32000[a{idx}]")
+        cat_refs = "".join(f"[a{idx}]" for idx in range(len(wav_chunks)))
+        fc = f"{';'.join(filter_inputs)};{cat_refs}concat=n={len(wav_chunks)}:v=0:a=1[cat]"
         if pitch_up:
             fc += ";[cat]asetrate=32000*1.16,aresample=16000,atempo=0.86[out]"
         else:
@@ -469,6 +595,135 @@ def wavs_to_ogg(wav_chunks: list[bytes], out_ogg: Path, *, pitch_up: bool = Fals
                 os.remove(p)
             except OSError:
                 pass
+
+
+def check_ogg_health(ogg_path: Path, spoken_text: str) -> tuple[bool, str]:
+    """Verify an existing .ogg on disk is 16kHz, non-silent, and free of EOS-runaway pauses/truncation."""
+    if not ogg_path.is_file() or ogg_path.stat().st_size <= 1000:
+        return False, "missing_or_tiny"
+    res = subprocess.run(
+        ["ffmpeg", "-i", str(ogg_path), "-af", "silencedetect=n=-35dB:d=1.5,volumedetect", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        return False, "ffmpeg_err"
+    sr_m = re.search(r"(\d+)\s*Hz", res.stderr)
+    sr = int(sr_m.group(1)) if sr_m else 0
+    if sr != 16000:
+        return False, f"sr={sr}"
+    m_max = re.search(r"max_volume:\s*([-\d.]+)\s*dB", res.stderr)
+    max_db = float(m_max.group(1)) if m_max else -999.0
+    if max_db < -30.0:
+        return False, f"silent({max_db}dB)"
+    dur_m = re.search(r"Duration:\s*(\d+):(\d+):([\d.]+)", res.stderr)
+    dur = int(dur_m.group(1)) * 3600 + int(dur_m.group(2)) * 60 + float(dur_m.group(3)) if dur_m else 0.0
+    durs = [float(x) for x in re.findall(r"silence_duration:\s*([\d.]+)", res.stderr)]
+    max_sil = max(durs) if durs else 0.0
+    spoken_dur = max(0.0, dur - sum(durs))
+    cjk_len = len(re.findall(r"[\u4e00-\u9fffA-Za-z0-9]", spoken_text))
+    if max_sil >= 2.0:
+        return False, f"max_sil={max_sil:.1f}s"
+    if cjk_len >= 10 and spoken_dur < cjk_len * 0.09:
+        return False, f"truncated({spoken_dur:.1f}s/{cjk_len}c)"
+    return True, "ok"
+
+
+async def synthesize_healthy_wav_for_chunk(
+    chunk: str,
+    *,
+    char_id: str,
+    session,
+    gsv_lock: asyncio.Lock,
+) -> list[bytes]:
+    """Synthesize `chunk` via local GPT-SoVITS (`cut5` first to avoid `cut2` EOS runaway), validating WAV health."""
+    from server.characters import (
+        DEFAULT_GSV_URL,
+        _prepare_tts_text_for_gsv,
+        get_character_voice,
+        synthesize_edge_tts_wav,
+    )
+
+    voice = get_character_voice(char_id)
+    clean = _clean_chunk(chunk)[:119]
+    if not clean:
+        return []
+
+    async def call_gsv(txt: str, split_method: str) -> Optional[bytes]:
+        gtxt = _prepare_tts_text_for_gsv(txt)
+        if not gtxt:
+            return None
+        params = {
+            "ref_audio_path": voice["ref_audio"],
+            "prompt_text": voice["prompt_text"],
+            "prompt_lang": "zh",
+            "text_lang": "zh",
+            "speed_factor": voice["speed_factor"],
+            "top_k": 5,
+            "top_p": 0.9,
+            "temperature": 0.85,
+            "repetition_penalty": 1.35,
+            "media_type": "wav",
+            "text": gtxt,
+            "text_split_method": split_method,
+        }
+        url = f"{DEFAULT_GSV_URL}?{urllib.parse.urlencode(params)}"
+        async with gsv_lock:
+            try:
+                async with session.get(url) as resp:
+                    if resp.status == 200:
+                        data = await resp.read()
+                        if len(data) > 1000:
+                            return data
+            except Exception:
+                return None
+        return None
+
+    async def try_single(txt: str) -> Optional[bytes]:
+        methods = ["cut5", "cut5", "cut0"] if len(txt) <= 45 else ["cut5", "cut5"]
+        if voice["engine"] == "gsv":
+            for m in methods:
+                wav = await call_gsv(txt, m)
+                if wav:
+                    ok, _, _, _ = inspect_wav_health(wav, txt)
+                    if ok:
+                        return trim_wav_edges(wav)
+        return None
+
+    # 1. Try full chunk cleanly with cut5
+    direct = await try_single(clean)
+    if direct:
+        return [direct]
+
+    # 2. If long chunk hit EOS runaway, subdivide into shorter sentences (max_len=42)
+    if len(clean) > 28:
+        sub_chunks = split_tts_chunks(clean, max_len=42)
+        if len(sub_chunks) > 1:
+            collected: list[bytes] = []
+            all_ok = True
+            for sc in sub_chunks:
+                swav = await try_single(sc)
+                if not swav:
+                    all_ok = False
+                    break
+                collected.append(swav)
+            if all_ok and collected:
+                return collected
+
+    # 3. Fallback to Edge-TTS if GSV failed or repeatedly hit EOS runaway
+    ewav = await synthesize_edge_tts_wav(
+        clean,
+        edge_voice=voice["edge_voice"],
+        edge_rate=voice["edge_rate"],
+        edge_pitch=voice["edge_pitch"],
+        formant_ratio=voice["formant_ratio"],
+    )
+    if ewav:
+        ok, _, _, _ = inspect_wav_health(ewav, clean)
+        if ok:
+            return [trim_wav_edges(ewav)]
+
+    return []
 
 
 def write_manifest_and_cache(items: list[dict[str, str]], hash_index: dict[str, str]) -> int:
@@ -495,6 +750,7 @@ async def run_batch(
     priority_filter: str = "all",
     dry_run: bool = False,
     concurrency: int = 2,
+    verify_audio: bool = True,
 ):
     items = extract_lines_from_scripts()
     target_items = items
@@ -512,35 +768,51 @@ async def run_batch(
         except Exception:
             hash_index = {}
 
-    pending: list[tuple[dict[str, str], Path, str]] = []
-    skipped = 0
+    hash_ok: list[tuple[dict[str, str], Path, str]] = []
+    pending: list[tuple[dict[str, str], Path, str, str]] = []
     for it in target_items:
         key = it["key"]
         ogg_path = VOICES_DIR / it["scene_id"] / f"{it['node_id']}.ogg"
         sig = hashlib.sha256(f"{it['speaker']}|{it['text']}".encode("utf-8")).hexdigest()[:16]
         if ogg_path.is_file() and ogg_path.stat().st_size > 1000 and hash_index.get(key) == sig:
-            skipped += 1
+            hash_ok.append((it, ogg_path, sig))
         else:
-            pending.append((it, ogg_path, sig))
+            pending.append((it, ogg_path, sig, "missing_or_changed"))
+
+    skipped = len(hash_ok)
+    if verify_audio and hash_ok:
+        def _verify_one(entry: tuple[dict[str, str], Path, str]):
+            it, ogg_path, sig = entry
+            ok, reason = check_ogg_health(ogg_path, it["text"])
+            return entry, ok, reason
+
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            for entry, ok, reason in pool.map(_verify_one, hash_ok):
+                if not ok:
+                    it, ogg_path, sig = entry
+                    pending.append((it, ogg_path, sig, f"unhealthy:{reason}"))
+                    skipped -= 1
 
     if dry_run:
         print(
             f"DRY_RUN total_scanned={len(items)} target_filtered={len(target_items)} "
             f"skipped={skipped} pending={len(pending)} priority={priority_filter}"
         )
+        for it, _, _, why in pending[:15]:
+            print(f"  PENDING {it['key']} ({why})")
         return
 
     import aiohttp  # noqa: E402
-    from server.characters import synthesize_character_tts  # noqa: E402
 
     generated = 0
     failed = 0
     sem = asyncio.Semaphore(max(1, min(4, concurrency)))
+    gsv_lock = asyncio.Lock()
     lock = asyncio.Lock()
-    timeout = aiohttp.ClientTimeout(total=60)
+    timeout = aiohttp.ClientTimeout(total=45)
 
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        async def process_one(pos: int, it: dict[str, str], ogg_path: Path, sig: str):
+        async def process_one(pos: int, it: dict[str, str], ogg_path: Path, sig: str, why: str):
             nonlocal generated, failed
             key = it["key"]
             char_id = SPEAKER_MAP.get(it["speaker"], "deepseek")
@@ -548,32 +820,37 @@ async def run_batch(
             async with sem:
                 wav_chunks: list[bytes] = []
                 for chunk in chunks:
-                    wav_bytes = await synthesize_character_tts(chunk, char_id=char_id, session=session)
-                    if not wav_bytes:
+                    sub_wavs = await synthesize_healthy_wav_for_chunk(
+                        chunk, char_id=char_id, session=session, gsv_lock=gsv_lock
+                    )
+                    if not sub_wavs:
                         wav_chunks = []
                         break
-                    wav_chunks.append(wav_bytes)
+                    wav_chunks.extend(sub_wavs)
             if not wav_chunks:
                 async with lock:
                     failed += 1
-                    print(f"[{pos}/{len(pending)}] FAIL {key} ({it['speaker']})", flush=True)
+                    print(f"[{pos}/{len(pending)}] FAIL {key} ({it['speaker']}, {why})", flush=True)
                 return
 
             is_mini = it["speaker"] == "chatgpt_mini" or "蠢龙" in it["text"]
             await asyncio.to_thread(wavs_to_ogg, wav_chunks, ogg_path, pitch_up=is_mini)
+            ok_ogg, ogg_reason = await asyncio.to_thread(check_ogg_health, ogg_path, it["text"])
+            if not ok_ogg:
+                print(f"[{pos}/{len(pending)}] WARN {key} post-check={ogg_reason}", flush=True)
             async with lock:
                 hash_index[key] = sig
                 generated += 1
                 if generated % 25 == 0:
                     write_manifest_and_cache(items, hash_index)
                 print(
-                    f"[{pos}/{len(pending)}] OK {key} ({it['speaker']}, chunks={len(wav_chunks)}) -> {ogg_path.stat().st_size}B",
+                    f"[{pos}/{len(pending)}] OK {key} ({it['speaker']}, {why}, chunks={len(wav_chunks)}) -> {ogg_path.stat().st_size}B",
                     flush=True,
                 )
 
         tasks = [
-            asyncio.create_task(process_one(idx, it, ogg_path, sig))
-            for idx, (it, ogg_path, sig) in enumerate(pending, start=1)
+            asyncio.create_task(process_one(idx, it, ogg_path, sig, why))
+            for idx, (it, ogg_path, sig, why) in enumerate(pending, start=1)
         ]
         if tasks:
             await asyncio.gather(*tasks)
@@ -592,6 +869,7 @@ def main():
     parser.add_argument("--scene", default=None, help="Optional comma-separated scene IDs")
     parser.add_argument("--priority", choices=["all", "p0", "p1"], default="all", help="Voice priority filter")
     parser.add_argument("--concurrency", type=int, default=2, help="Parallel TTS workers (1-4, default 2)")
+    parser.add_argument("--skip-audio-verify", action="store_true", help="Skip ffmpeg health check on cached .ogg files")
     parser.add_argument("--dry-run", action="store_true", help="Scan scripts and print counts without TTS")
     args = parser.parse_args()
 
@@ -602,6 +880,7 @@ def main():
             priority_filter=args.priority,
             dry_run=args.dry_run,
             concurrency=args.concurrency,
+            verify_audio=not args.skip_audio_verify,
         )
     )
 
