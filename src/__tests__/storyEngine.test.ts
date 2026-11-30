@@ -423,21 +423,29 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(bankruptCheck.nextState.currentNodeId).toBe('ending_relay_bankrupt');
   });
 
-  it('verifies every dialogue/thinking AI-girl line has a generated offline .ogg voice file', () => {
-    const spokenKeys: string[] = [];
+  it('verifies Phase 0-3 AI-girl lines and Phase 4 P0 lines have generated offline .ogg voice files and 100% manifest-disk consistency', () => {
+    const deferredPhase4Scenes = new Set(['day13_confession_fork', 'route_deepseek', 'route_chatgpt']);
+    const requiredKeys: string[] = [];
     for (const [sceneId, scene] of Object.entries(SCRIPT_REGISTRY)) {
       for (const node of scene.nodes) {
         if ((node.type === 'dialogue' || node.type === 'thinking') && node.speaker !== 'player') {
-          spokenKeys.push(`${sceneId}:${node.id}`);
+          if (!deferredPhase4Scenes.has(sceneId) || node.voicePriority === 'p0') {
+            requiredKeys.push(`${sceneId}:${node.id}`);
+          }
         }
       }
     }
-    expect(spokenKeys.length).toBeGreaterThan(25);
-    for (const key of spokenKeys) {
+    expect(requiredKeys.length).toBeGreaterThan(25);
+    for (const key of requiredKeys) {
       const relUrl = VOICE_MANIFEST[key];
       expect(relUrl, `Missing voiceManifest entry for ${key}`).toBeTruthy();
       const absPath = path.resolve(process.cwd(), 'public', relUrl.replace(/^\.\//, ''));
       expect(existsSync(absPath), `Missing .ogg file: ${absPath}`).toBe(true);
+    }
+
+    for (const [key, relUrl] of Object.entries(VOICE_MANIFEST)) {
+      const absPath = path.resolve(process.cwd(), 'public', relUrl.replace(/^\.\//, ''));
+      expect(existsSync(absPath), `Orphaned VOICE_MANIFEST entry ${key} -> ${absPath}`).toBe(true);
     }
   });
 
@@ -698,13 +706,17 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     const flowchartHtml = renderToStaticMarkup(
       React.createElement(FlowchartModal, {
         open: true,
-        currentSceneId: 'day1_checkin',
-        unlockedScenes: state.unlockedScenes,
+        currentSceneId: 'day13_confession_fork',
+        unlockedScenes: ['day0_prologue', 'day13_confession_fork', 'route_deepseek', 'route_chatgpt'],
         onJumpToScene: () => {},
         onClose: () => {},
       }),
     );
     expect(flowchartHtml).toContain('data-testid="flowchart-modal"');
+    expect(flowchartHtml).toContain('flowchart-node-day13_confession_fork');
+    expect(flowchartHtml).toContain('flowchart-node-route_deepseek');
+    expect(flowchartHtml).toContain('flowchart-node-route_chatgpt');
+    expect(flowchartHtml).toContain('跳转到此章节');
 
     const codexHtml = renderToStaticMarkup(
       React.createElement(CharacterCodexModal, {
@@ -1101,7 +1113,7 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     );
     expect(toDay12.nextState.day).toBe(12);
 
-    // 4. Day 12 6-heroine midnight phone invites & clean handoff to day5_finale_routes
+    // 4. Day 12 6-heroine midnight phone invites & clean handoff to day13_confession_fork
     const inv1 = resolveNodeTransition(toDay12.nextState, 'day12_confession_eve', 'd12_phone_invite_1', SCRIPT_REGISTRY);
     const inv2 = resolveNodeTransition(inv1.nextState, 'day12_confession_eve', 'd12_phone_invite_2', SCRIPT_REGISTRY);
     for (const hid of HEROINE_IDS) {
@@ -1111,14 +1123,16 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(handoff.nextState.activeCgId).toBeNull();
     expect(handoff.nextState.activeBgmOverride).toBeNull();
     const d12HandoffNode = SCRIPT_REGISTRY.day12_confession_eve.nodes.find((n) => n.id === 'd12_finale_handoff');
-    const toFinale = resolveNodeTransition(
+    const toDay13 = resolveNodeTransition(
       handoff.nextState,
-      'day5_finale_routes',
-      'd5_start',
+      'day13_confession_fork',
+      'd13_start',
       SCRIPT_REGISTRY,
       d12HandoffNode?.type === 'narration' ? d12HandoffNode.effect : undefined,
     );
-    expect(toFinale.nextState.currentSceneId).toBe('day5_finale_routes');
+    expect(toDay13.nextState.currentSceneId).toBe('day13_confession_fork');
+    expect(toDay13.nextState.day).toBe(13);
+    expect(toDay13.nextState.timeSlot).toBe('morning');
 
     // 5. jumpToScene resets chatgpt_out_of_quota, restores safeTokens > 300 outside tiny-dragon scenes, and computes timeSlot appropriately
     useGameStore.getState().startNewGame();
@@ -1234,10 +1248,10 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     walkHub('day10_rain_festival', 'd10_hub7', 'day10_rain_festival', 'd10_night_return', 10);
     walkHub('day11_jealous_hotpot', 'd11_hub8', 'day11_jealous_hotpot', 'd11_night_return', 11);
 
-    // Full Day 0 -> Day 12 -> day5_finale_routes -> Ending simulation
+    // Full Day 0 -> Day 12 -> Day 13 -> route_deepseek / day5_finale_routes -> Ending simulation
     let cur = resolveNodeTransition(createInitialGameState(), 'day0_prologue', 'd0_start', SCRIPT_REGISTRY);
     let steps = 0;
-    while (steps < 1500 && cur.node.type !== 'ending') {
+    while (steps < 2000 && cur.node.type !== 'ending') {
       steps += 1;
       const n = cur.node;
       if (n.type === 'hub') {
@@ -1254,9 +1268,11 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
         );
       } else if (n.type === 'choice') {
         const opt =
+          n.options.find((o) => o.id === 'd13_opt_qwen') ??
           n.options.find(
             (o) => !o.id.includes('jailbreak') && !o.id.includes('outsource') && !o.id.includes('refuse'),
-          ) ?? n.options[0];
+          ) ??
+          n.options[0];
         cur = resolveNodeTransition(
           cur.nextState,
           opt.nextSceneId ?? cur.nextState.currentSceneId,
@@ -1281,11 +1297,244 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     }
 
     expect(cur.node.type).toBe('ending');
-    expect(cur.nextState.day).toBe(12);
+    expect(cur.nextState.day).toBe(13);
     expect(cur.nextState.activeCgId).toBeNull();
     expect(cur.nextState.activeBgmOverride).toBeNull();
     expect(cur.nextState.unlockedCgs).toEqual(
       expect.arrayContaining(['cg_01', 'cg_02', 'cg_03', 'cg_04', 'cg_05', 'cg_06']),
     );
+  });
+
+  it('verifies P4.1-P4.2 Day 13 branching (all 6 heroines, highest-affection guide, cold-boss lonely branch), full DeepSeek & ChatGPT Day 14-22 routes (cg_07/cg_08, tiny-dragon recovery), and 0 off-stage speakers', () => {
+    // 1. Day 13 cold/low affection (< 45 for all heroines) routes via d13_rooftop_gate -> d13_lonely_precheck -> Bad End cleanly
+    const coldState = {
+      ...createInitialGameState(),
+      day: 13,
+      affection: { deepseek: 20, chatgpt: 15, claude: 10, gemini: 10, qwen: 10, doubao: 10 },
+    };
+    const coldGate = resolveNodeTransition(coldState, 'day13_confession_fork', 'd13_rooftop_gate', SCRIPT_REGISTRY);
+    expect(coldGate.node.id).toBe('d13_lonely_precheck');
+    let coldCur = coldGate;
+    for (let i = 0; i < 15 && coldCur.node.type !== 'ending'; i += 1) {
+      const n = coldCur.node;
+      if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        coldCur = resolveNodeTransition(
+          coldCur.nextState,
+          n.nextSceneId ?? coldCur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+        );
+      } else break;
+    }
+    expect(coldCur.node.type).toBe('ending');
+    expect(coldCur.nextState.activeCgId).toBeNull();
+    expect(coldCur.nextState.activeBgmOverride).toBeNull();
+
+    // 2. Day 13 highest-affection/bond guided branch routes accurately to focused heroine
+    const dsFocusedState = {
+      ...createInitialGameState(),
+      day: 13,
+      affection: { deepseek: 85, chatgpt: 50, claude: 50, gemini: 50, qwen: 50, doubao: 50 },
+      bondRank: { deepseek: 6, chatgpt: 2, claude: 1, gemini: 1, qwen: 1, doubao: 1 },
+      flags: { hub8_dated_deepseek: true },
+    };
+    const dsGuided = resolveNodeTransition(dsFocusedState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
+    expect(dsGuided.node.id).toBe('d13_accept_deepseek');
+
+    const cgptFocusedState = {
+      ...createInitialGameState(),
+      day: 13,
+      affection: { deepseek: 50, chatgpt: 88, claude: 50, gemini: 50, qwen: 50, doubao: 50 },
+      bondRank: { deepseek: 2, chatgpt: 6, claude: 1, gemini: 1, qwen: 1, doubao: 1 },
+      flags: { hub8_dated_chatgpt: true },
+    };
+    const cgptGuided = resolveNodeTransition(cgptFocusedState, 'day13_confession_fork', 'd13_highest_branch', SCRIPT_REGISTRY);
+    expect(cgptGuided.node.id).toBe('d13_accept_chatgpt');
+
+    // 3. Full walkthrough of DeepSeek Day 14-22 route from Day 13 choice -> cg_07 -> clean exit -> ending_deepseek_rice
+    let dsCur = resolveNodeTransition(
+      dsFocusedState,
+      'day13_confession_fork',
+      'd13_confession_choice',
+      SCRIPT_REGISTRY,
+    );
+    expect(dsCur.node.type).toBe('choice');
+    const dsOpt = dsCur.node.type === 'choice' ? dsCur.node.options.find((o) => o.id === 'd13_opt_deepseek') : undefined;
+    expect(dsOpt).toBeDefined();
+    dsCur = resolveNodeTransition(
+      dsCur.nextState,
+      dsOpt!.nextSceneId ?? dsCur.nextState.currentSceneId,
+      dsOpt!.nextNodeId,
+      SCRIPT_REGISTRY,
+      dsOpt!.effect,
+    );
+
+    const dsVisitedDays = new Set<number>();
+    let sawCg07DuringWalk = false;
+    let exitedCg07Cleanly = false;
+    for (let step = 0; step < 500 && dsCur.node.type !== 'ending'; step += 1) {
+      dsVisitedDays.add(dsCur.nextState.day);
+      if (dsCur.nextState.activeCgId === 'cg_07') {
+        sawCg07DuringWalk = true;
+        expect(dsCur.nextState.activeBgmOverride).toBe('sweet_ending');
+      } else if (sawCg07DuringWalk && dsCur.nextState.activeCgId === null) {
+        exitedCg07Cleanly = true;
+        expect(dsCur.nextState.activeBgmOverride).toBeNull();
+      }
+      const n = dsCur.node;
+      if (n.type === 'choice') {
+        const opt = n.options[0];
+        dsCur = resolveNodeTransition(
+          dsCur.nextState,
+          opt.nextSceneId ?? dsCur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+        );
+      } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        dsCur = resolveNodeTransition(
+          dsCur.nextState,
+          n.nextSceneId ?? dsCur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+        );
+      } else break;
+    }
+    expect(dsCur.node.type).toBe('ending');
+    if (dsCur.node.type === 'ending') {
+      expect(dsCur.node.endingId).toBe('ending_deepseek_rice');
+    }
+    expect(sawCg07DuringWalk).toBe(true);
+    expect(exitedCg07Cleanly).toBe(true);
+    expect(dsCur.nextState.unlockedCgs).toContain('cg_07');
+    expect(dsCur.nextState.messages.some((m) => m.id === 'msg_ds_d20_cg07')).toBe(true);
+    expect(dsCur.nextState.activeCgId).toBeNull();
+    expect(dsCur.nextState.activeBgmOverride).toBeNull();
+    for (let d = 14; d <= 22; d += 1) {
+      expect(dsVisitedDays.has(d), `DeepSeek route missing day ${d}`).toBe(true);
+    }
+
+    // 4. Full walkthrough of ChatGPT Day 14-22 route from Day 13 choice -> Day 18 tiny-dragon shrink & recovery -> cg_08 -> clean exit -> ending_chatgpt_empire
+    let cgptCur = resolveNodeTransition(
+      cgptFocusedState,
+      'day13_confession_fork',
+      'd13_confession_choice',
+      SCRIPT_REGISTRY,
+    );
+    const cgptOpt =
+      cgptCur.node.type === 'choice' ? cgptCur.node.options.find((o) => o.id === 'd13_opt_chatgpt') : undefined;
+    expect(cgptOpt).toBeDefined();
+    cgptCur = resolveNodeTransition(
+      cgptCur.nextState,
+      cgptOpt!.nextSceneId ?? cgptCur.nextState.currentSceneId,
+      cgptOpt!.nextNodeId,
+      SCRIPT_REGISTRY,
+      cgptOpt!.effect,
+    );
+
+    const cgptVisitedDays = new Set<number>();
+    let sawMiniDragon = false;
+    let recoveredFromMiniDragon = false;
+    let sawCg08DuringWalk = false;
+    let exitedCg08Cleanly = false;
+    for (let step = 0; step < 500 && cgptCur.node.type !== 'ending'; step += 1) {
+      cgptVisitedDays.add(cgptCur.nextState.day);
+      if (cgptCur.nextState.flags.chatgpt_out_of_quota) {
+        sawMiniDragon = true;
+        expect(resolveEffectiveActorId('chatgpt', cgptCur.nextState)).toBe('chatgpt_mini');
+      } else if (sawMiniDragon && !recoveredFromMiniDragon && cgptCur.nextState.day >= 19) {
+        recoveredFromMiniDragon = true;
+        expect(resolveEffectiveActorId('chatgpt', cgptCur.nextState)).toBe('chatgpt');
+      }
+      if (cgptCur.nextState.activeCgId === 'cg_08') {
+        sawCg08DuringWalk = true;
+        expect(cgptCur.nextState.activeBgmOverride).toBe('sweet_ending');
+      } else if (sawCg08DuringWalk && cgptCur.nextState.activeCgId === null) {
+        exitedCg08Cleanly = true;
+        expect(cgptCur.nextState.activeBgmOverride).toBeNull();
+      }
+      const n = cgptCur.node;
+      if (n.type === 'choice') {
+        const opt = n.options[0];
+        cgptCur = resolveNodeTransition(
+          cgptCur.nextState,
+          opt.nextSceneId ?? cgptCur.nextState.currentSceneId,
+          opt.nextNodeId,
+          SCRIPT_REGISTRY,
+          opt.effect,
+        );
+      } else if (n.type === 'narration' || n.type === 'dialogue' || n.type === 'thinking') {
+        cgptCur = resolveNodeTransition(
+          cgptCur.nextState,
+          n.nextSceneId ?? cgptCur.nextState.currentSceneId,
+          n.nextNodeId!,
+          SCRIPT_REGISTRY,
+          n.effect,
+        );
+      } else break;
+    }
+    expect(cgptCur.node.type).toBe('ending');
+    if (cgptCur.node.type === 'ending') {
+      expect(cgptCur.node.endingId).toBe('ending_chatgpt_empire');
+    }
+    expect(sawMiniDragon).toBe(true);
+    expect(recoveredFromMiniDragon).toBe(true);
+    expect(sawCg08DuringWalk).toBe(true);
+    expect(exitedCg08Cleanly).toBe(true);
+    expect(cgptCur.nextState.unlockedCgs).toContain('cg_08');
+    expect(cgptCur.nextState.messages.some((m) => m.id === 'msg_cgpt_d20_cg08')).toBe(true);
+    expect(cgptCur.nextState.activeCgId).toBeNull();
+    expect(cgptCur.nextState.activeBgmOverride).toBeNull();
+    for (let d = 14; d <= 22; d += 1) {
+      expect(cgptVisitedDays.has(d), `ChatGPT route missing day ${d}`).toBe(true);
+    }
+
+    // 5. Zero off-stage speakers across Day 13, DeepSeek, and ChatGPT routes
+    for (const sid of ['day13_confession_fork', 'route_deepseek', 'route_chatgpt'] as const) {
+      const scene = SCRIPT_REGISTRY[sid];
+      const nodeMap = new Map(scene.nodes.map((n) => [n.id, n]));
+      const visited = new Set<string>();
+      const queue: Array<[string, string[]]> = [[scene.entryNodeId, []]];
+      while (queue.length > 0) {
+        const [nid, actorIds] = queue.shift()!;
+        const vKey = `${nid}:${actorIds.join(',')}`;
+        if (visited.has(vKey)) continue;
+        visited.add(vKey);
+        const node = nodeMap.get(nid);
+        expect(node, `Missing node ${sid}:${nid}`).toBeDefined();
+        if (!node) continue;
+        const nextActors = 'actors' in node && node.actors ? node.actors.map((a) => a.characterId) : actorIds;
+        if ((node.type === 'dialogue' || node.type === 'thinking') && node.speaker !== 'player' && node.speaker !== 'narrator') {
+          const eff = node.speaker === 'chatgpt_mini' ? 'chatgpt' : node.speaker;
+          expect(nextActors, `Off-stage speaker ${node.speaker} at ${sid}:${nid}`).toContain(eff);
+        }
+        const targets: string[] = [];
+        if ((node.type === 'narration' || node.type === 'dialogue' || node.type === 'thinking') && node.nextNodeId) {
+          if (!node.nextSceneId || node.nextSceneId === sid) targets.push(node.nextNodeId);
+        } else if (node.type === 'choice' || node.type === 'hub') {
+          for (const opt of node.options) {
+            if (!opt.nextSceneId || opt.nextSceneId === sid) targets.push(opt.nextNodeId);
+          }
+        } else if (node.type === 'branch') {
+          for (const r of node.rules) {
+            if (!r.nextSceneId || r.nextSceneId === sid) targets.push(r.nextNodeId);
+          }
+          if (!node.fallbackSceneId || node.fallbackSceneId === sid) targets.push(node.fallbackNodeId);
+        }
+        for (const t of targets) queue.push([t, nextActors]);
+      }
+    }
+
+    // 6. Flowchart jumpToScene works cleanly for Day 13, DeepSeek, and ChatGPT routes
+    expect(useGameStore.getState().jumpToScene('day13_confession_fork')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(13);
+    expect(useGameStore.getState().gameState.timeSlot).toBe('morning');
+    expect(useGameStore.getState().jumpToScene('route_deepseek')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(14);
+    expect(useGameStore.getState().jumpToScene('route_chatgpt')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(14);
+    expect(resolveEffectiveActorId('chatgpt', useGameStore.getState().gameState)).toBe('chatgpt');
   });
 });

@@ -1,6 +1,6 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 3 收尾（`P3.3` & `P3.4`：Day 0–12 共通线 + Hub #1–#8 完整闭环，实测 `97,065` 展示汉字 / `1,360` 节点 / `761` 条 `@冬冰` 离线配音全部生成）已完成 → **下一步精确入口**：进入 **Phase 4 (`P4.1` 编写 Day 13《月夜天台抉择》并接入 6 女主个人线与全员奇迹分歧)**
+> **当前所在阶段**：Phase 4 第一批（`P4.1` Day 13《月夜天台抉择》+ `P4.2` 大肥鱼 `deepseek` & 龙娘 `chatgpt` Day 14–22 个人恋爱线，实测全剧本 `146,257` 展示汉字 / `1,915` 节点 / `810` 条 `@冬冰` 离线配音，其中新增 49 条 P0 语音已生成）已完成 → **下一步精确入口**：进入 **Phase 4 第二批 (`P4.3` 编写 `claude` 小克与 `gemini` 哈基米 Day 14–22 个人线)**
 > **当前阻塞点**：`generate_image` 处于约 4 小时 429 冷却期，真实七头身 AI 精绘 Event CG 替换（原 `P1.3`）已顺延至 **Phase 6.5**；当前已在 `public/assets/cg/` 备齐 19 张 `1280×720` `.webp` 复合占位 CG，Phase 2–5 全路径磁盘无 404 阻塞。（另：`claude_sad` 已由 `generate_image` 重新生成并完成刘海遮罩对齐；`gemini`/`qwen`/`doubao` 12 张差分已精修完成，全员 30 张主/差分立绘均为 `512x640 RGBA` 干净透明 PNG，且已清理 `chatgpt_mini.png` 与 `grok.png` 的封闭白洞与白边）
 
 ---
@@ -42,8 +42,10 @@
   - 实测：`node scripts/audit_story.mjs` 累计 **`97,065` 展示汉字**（`1,360` 节点：`narration=304, dialogue=952, thinking=8, choice=71 (153 选项), hub=8 (48 选项), branch=10, ending=7`，`cg_01`~`cg_06` 全部引用，0 断链、0 孤立节点、0 缺失磁盘资源）；`npx tsc --noEmit && npm run build && npm run test`（`15/15 vitest` 含 P3.3 全覆盖与 `jumpToScene()` 状态清理测试）全绿
 
 ## Phase 4：Day 13 分歧 + 六大女主个人恋爱线（Day 14–22）
-- [ ] P4.1 编写 Day 13《月夜天台抉择》（6 女主心意锁定分歧 + 零好感孤寡判定）
-- [ ] P4.2 编写 `deepseek`（大肥鱼）与 `chatgpt`（龙娘）Day 14–22 个人线（每线 `~22,500` 字，含脆弱面、双向守护与告白 CG）
+- [x] P4.1 编写 Day 13《月夜天台抉择》（6 女主心意锁定分歧 + 零好感孤寡判定）
+  - 产出：新建 `src/scripts/routes/day13_confession_fork.ts`（`82` 节点 / `7,178` 展示汉字），将 `src/scripts/common/day12_confession_eve.ts` (`d12_finale_handoff`) 无缝衔接至 `day13_confession_fork`，支持达标 (`>= 45`) 后玩家心意锁定 6 女主、最高好感/羁绊自动引导（`d13_highest_branch`）及全员冷落 (`< 45`) 触发孤寡分支；本轮 `deepseek`/`chatgpt` 正式进入 Day 14–22 个人线，`claude`/`gemini`/`qwen`/`doubao` 暂优雅过渡至 `day5_finale_routes` 待 `P4.3`/`P4.4` 替换
+- [x] P4.2 编写 `deepseek`（大肥鱼）与 `chatgpt`（龙娘）Day 14–22 个人线（每线 `~22,500` 字，含脆弱面、双向守护与告白 CG）
+  - 产出：新建 `src/scripts/routes/deepseek_route.ts`（`244` 节点 / `21,147` 展示汉字，含情侣瓷碗/围裙日常、千问茶饮吃醋、开源廉价卸载自卑脆弱面、超频扛并发守护、告白 CG `cg_07` 与私信 `msg_ds_d20_cg07`）与 `src/scripts/routes/chatgpt_route.ts`（`229` 节点 / `20,858` 展示汉字，含玻璃花房约会、豆姐吃醋、二次退化小小蠢龙娘脆弱泪光、并肩反杀并发围剿、告白 CG `cg_08` 与私信 `msg_cgpt_d20_cg08`），两线合计 `42,005` 展示汉字；注册于 `src/scripts/routes/index.ts`，更新 `FlowchartModal.tsx` 与 `src/__tests__/storyEngine.test.ts`，并预生成 `49` 条新增 P0 `@冬冰` 离线配音（累计 `810` 条）；全剧本实测 **`146,257` 展示汉字**（`1,915` 节点，0 断链、0 孤立节点、0 缺失磁盘资源），`tsc` / `build` / `17/17 vitest` 全绿
 - [ ] P4.3 编写 `claude`（小克）与 `gemini`（哈基米）Day 14–22 个人线（每线 `~22,500` 字，含脆弱面、双向守护与告白 CG）
 - [ ] P4.4 编写 `qwen`（千问大小姐）与 `doubao`（豆姐）Day 14–22 个人线（每线 `~22,500` 字，含脆弱面、双向守护与告白 CG）
 - [ ] P4.5 Phase 4 全图连通测试 + 编译检查通过后 `git commit`

@@ -1,6 +1,13 @@
+import { day13ConfessionFork } from './day13_confession_fork';
+import { routeChatgpt } from './chatgpt_route';
+import { routeDeepseek } from './deepseek_route';
 import type { SceneScript } from '../../types/game';
 
 /**
- * 个人恋爱线剧本分片目录（Phase 4 将在此挂载 6 大女主 Day 13-22 个人线）
+ * 个人恋爱线剧本分片目录（Phase 4：已实装 Day 13 天台分歧 + DeepSeek/ChatGPT Day 14-22 个人线）
  */
-export const ROUTE_SCRIPTS: SceneScript[] = [];
+export const ROUTE_SCRIPTS: SceneScript[] = [
+  day13ConfessionFork,
+  routeDeepseek,
+  routeChatgpt,
+];
