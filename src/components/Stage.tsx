@@ -53,7 +53,7 @@ export const Stage: React.FC<StageProps> = ({
     ? resolveEffectiveActorId(activeSpeaker, gameState)
     : undefined;
 
-  const resolvedCgId = activeCgId ?? gameState.activeCgId ?? null;
+  const resolvedCgId = activeCgId !== undefined ? activeCgId : (gameState.activeCgId ?? null);
   const activeCg = resolvedCgId ? CG_BY_ID[resolvedCgId] : undefined;
 
   return (
@@ -142,10 +142,13 @@ export const Stage: React.FC<StageProps> = ({
           {actors.slice(0, 3).map((actor) => {
             const effId = resolveEffectiveActorId(actor.characterId, gameState);
             const isSpeaking = Boolean(effectiveSpeaker && effectiveSpeaker === effId);
+            const isSpeakerMatch =
+              actor.characterId === activeSpeaker ||
+              (activeSpeaker === 'chatgpt_mini' && actor.characterId === 'chatgpt');
             const resolvedExpression =
               effId === 'chatgpt_mini'
                 ? 'panic'
-                : isSpeaking && speakerExpression && actor.characterId === activeSpeaker
+                : isSpeaking && speakerExpression && isSpeakerMatch
                   ? speakerExpression
                   : actor.expression;
 

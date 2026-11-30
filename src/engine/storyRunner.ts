@@ -113,13 +113,16 @@ export function resolveVisualUpdate(
       ? node.actors.map((actor) => ({ ...actor }))
       : state.stageActors.map((actor) => ({ ...actor }));
 
-  // 自动同步单句 dialogue / thinking 的 expression 到舞台对应发言角色
+  // 自动同步单句 dialogue / thinking 的 expression 到舞台对应发言角色（兼容 chatgpt_mini 映射至 chatgpt 站位）
   if ((node.type === 'dialogue' || node.type === 'thinking') && node.expression) {
     const targetSpeaker = node.speaker;
     const exp = node.expression;
-    stageActors = stageActors.map((actor) =>
-      actor.characterId === targetSpeaker ? { ...actor, expression: exp } : actor,
-    );
+    stageActors = stageActors.map((actor) => {
+      const matches =
+        actor.characterId === targetSpeaker ||
+        (targetSpeaker === 'chatgpt_mini' && actor.characterId === 'chatgpt');
+      return matches ? { ...actor, expression: exp } : actor;
+    });
   }
 
   // 处理全屏 CG 切入/退出/沿用规则

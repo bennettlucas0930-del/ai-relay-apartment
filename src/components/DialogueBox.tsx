@@ -76,16 +76,20 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
         : 0;
   const isDone = shownCount >= text.length;
 
-  // Skip Read：遇到未读句自动暂停 Skip，仅跳过已读句子
+  // Skip Read：遇到未读句自动暂停 Skip，仅跳过已读句子（且同节点切换时不重置已打字进度）
   useEffect(() => {
     if (skipMode && !isNodeRead) {
       onStopSkip();
-      setTypingState({ key: nodeKey, count: 0 });
+      setTypingState((prev) =>
+        prev.key === nodeKey ? prev : { key: nodeKey, count: 0 },
+      );
       return;
     }
-    setTypingState({
-      key: nodeKey,
-      count: skipMode && isNodeRead ? text.length : 0,
+    setTypingState((prev) => {
+      if (skipMode && isNodeRead) {
+        return { key: nodeKey, count: text.length };
+      }
+      return prev.key === nodeKey ? prev : { key: nodeKey, count: 0 };
     });
   }, [nodeKey, text.length, skipMode, isNodeRead, onStopSkip]);
 
@@ -130,8 +134,23 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
       }
 
       const fallbackDelay = Math.min(4200, Math.max(1400, text.length * 55));
-      const t = window.setTimeout(onAdvance, fallbackDelay);
-      return () => window.clearTimeout(t);
+      let unsubLateVoice: (() => void) | null = null;
+      let lateTimer: number | null = null;
+      const t = window.setTimeout(() => {
+        if (audioManager.isVoiceActive()) {
+          unsubLateVoice = audioManager.subscribeVoiceEnd(() => {
+            if (lateTimer !== null) return;
+            lateTimer = window.setTimeout(onAdvance, 450);
+          });
+        } else {
+          onAdvance();
+        }
+      }, fallbackDelay);
+      return () => {
+        window.clearTimeout(t);
+        if (unsubLateVoice) unsubLateVoice();
+        if (lateTimer !== null) window.clearTimeout(lateTimer);
+      };
     }
   }, [isDone, skipMode, isNodeRead, autoPlay, hasVoice, text.length, nodeKey, onAdvance]);
 

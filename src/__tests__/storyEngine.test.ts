@@ -1,7 +1,19 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { resolveEffectiveActorId } from '../components/Stage';
+import { AffectionToast } from '../components/AffectionToast';
+import { CgGalleryModal } from '../components/CgGalleryModal';
+import { CharacterCodexModal } from '../components/CharacterCodexModal';
+import { DialogueBox } from '../components/DialogueBox';
+import { FlowchartModal } from '../components/FlowchartModal';
+import { FreeActionHub } from '../components/FreeActionHub';
+import { PhoneChatModal } from '../components/PhoneChatModal';
+import { SaveLoadModal } from '../components/SaveLoadModal';
+import { resolveEffectiveActorId, Stage } from '../components/Stage';
+import { TitleScreen } from '../components/TitleScreen';
+import { TopHud } from '../components/TopHud';
 import { CG_BY_ID, CG_MANIFEST } from '../data/cgManifest';
 import { CHARACTERS, HEROINE_IDS } from '../data/characters';
 import { ENDINGS } from '../data/endings';
@@ -458,8 +470,9 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
       expect(existsSync(absPath), `Missing support PNG: ${absPath}`).toBe(true);
     }
 
-    expect(CHARACTERS.qwen.role).toBe('main_heroine');
-    expect(CHARACTERS.doubao.role).toBe('main_heroine');
+    for (const hid of HEROINE_IDS) {
+      expect(CHARACTERS[hid].role).toBe('main_heroine');
+    }
     expect(CHARACTERS.qwen.bio).not.toContain('和风');
     expect(CHARACTERS.qwen.badgeText).not.toContain('和风');
 
@@ -500,9 +513,247 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(useGameStore.getState().loadFromSlot(18)).toBe(true);
     expect(useGameStore.getState().gameState.currentNodeId).toBe('d0_overflow');
 
-    // Flowchart 跳转验证
+    // Flowchart 跳转验证（含从高天数回跳与从 Bad End 脱困）
+    expect(useGameStore.getState().jumpToScene('day5_finale_routes')).toBe(true);
+    expect(useGameStore.getState().gameState.day).toBe(5);
     expect(useGameStore.getState().jumpToScene('day1_checkin')).toBe(true);
     expect(useGameStore.getState().gameState.currentSceneId).toBe('day1_checkin');
+    expect(useGameStore.getState().gameState.day).toBe(1);
     expect(useGameStore.getState().jumpToScene('nonexistent_scene')).toBe(false);
+
+    // Bad End 状态下通过 Flowchart 回跳不应再次被拦截
+    useGameStore.setState((s) => ({
+      gameState: {
+        ...s.gameState,
+        riskLevel: 100,
+        tokens: 0,
+        flags: { tried_jailbreak_impersonate: true, bankrupt_outsource_overload: true },
+      },
+    }));
+    expect(useGameStore.getState().jumpToScene('day1_checkin')).toBe(true);
+    expect(useGameStore.getState().gameState.currentSceneId).toBe('day1_checkin');
+    expect(useGameStore.getState().gameState.riskLevel).toBe(65);
+    expect(useGameStore.getState().gameState.tokens).toBe(300);
+  });
+
+  it('does not hijack ending nodes in checkGlobalIntercept and syncs chatgpt_mini expression to chatgpt actor', () => {
+    const riskBanOnEnding = checkGlobalIntercept(
+      {
+        ...createInitialGameState(),
+        riskLevel: 100,
+        flags: { tried_jailbreak_impersonate: true },
+      },
+      'endings',
+      'ending_deepseek_rice',
+      'ending',
+    );
+    expect(riskBanOnEnding).toBeNull();
+
+    const miniRegistry: ScriptRegistry = {
+      mini_test: {
+        id: 'mini_test',
+        chapterTitle: 'Mini Test',
+        day: 3,
+        defaultBackgroundId: 'morning_room',
+        entryNodeId: 'm1',
+        nodes: [
+          {
+            id: 'm1',
+            type: 'dialogue',
+            speaker: 'chatgpt_mini',
+            expression: 'sleepy',
+            text: '龙龙困了呀',
+          },
+        ],
+      },
+    };
+    const stateWithDragon = {
+      ...createInitialGameState(),
+      stageActors: [{ characterId: 'chatgpt' as const, slot: 'center' as const, expression: 'normal' as const }],
+      flags: { chatgpt_out_of_quota: true },
+    };
+    const res = resolveNodeTransition(stateWithDragon, 'mini_test', 'm1', miniRegistry);
+    expect(res.nextState.stageActors[0].expression).toBe('sleepy');
+  });
+
+  it('renders all Phase 2 V2.0 Galgame UI components cleanly via SSR without throwing', () => {
+    const state = {
+      ...createInitialGameState(),
+      activeCgId: 'cg_01',
+      unlockedCgs: ['cg_01'],
+      unlockedScenes: ['day0_prologue', 'day1_checkin'],
+      messages: [
+        {
+          id: 'm1',
+          senderId: 'doubao' as const,
+          title: '早安',
+          text: '记得吃大肉包！',
+          day: 1,
+          read: false,
+        },
+      ],
+    };
+
+    const titleHtml = renderToStaticMarkup(
+      React.createElement(TitleScreen, {
+        hasAnySave: true,
+        unlockedCount: 1,
+        unlockedCgsCount: 1,
+        onStartNew: () => {},
+        onOpenLoad: () => {},
+        onOpenCgGallery: () => {},
+        onOpenFlowchart: () => {},
+        onOpenGallery: () => {},
+        onOpenAudio: () => {},
+      }),
+    );
+    expect(titleHtml).toContain('CG 回想画廊 (1/19)');
+
+    const stageHtml = renderToStaticMarkup(
+      React.createElement(Stage, {
+        backgroundId: 'morning_room',
+        actors: [{ characterId: 'qwen', slot: 'center', expression: 'happy' }],
+        activeSpeaker: 'qwen',
+        speakerExpression: 'happy',
+        gameState: state,
+        activeCgId: 'cg_01',
+        cgTransition: 'flash',
+        uiHidden: true,
+        onRestoreUi: () => {},
+      }),
+    );
+    expect(stageHtml).toContain('data-testid="stage-cg-layer"');
+    expect(stageHtml).toContain('data-testid="ui-hidden-hint"');
+
+    const dlgHtml = renderToStaticMarkup(
+      React.createElement(DialogueBox, {
+        nodeKey: 'day0_prologue:d0_start',
+        speaker: 'qwen',
+        text: '测试对话文本',
+        textSpeedMs: 24,
+        autoPlay: false,
+        skipMode: false,
+        isNodeRead: false,
+        hasVoice: true,
+        hasQuickSave: true,
+        onToggleAuto: () => {},
+        onToggleSkip: () => {},
+        onStopSkip: () => {},
+        onReplayVoice: () => {},
+        onToggleHideUi: () => {},
+        onQuickSave: () => {},
+        onQuickLoad: () => {},
+        onOpenLog: () => {},
+        onOpenSave: () => {},
+        onOpenLoad: () => {},
+        onAdvance: () => {},
+      }),
+    );
+    expect(dlgHtml).toContain('Skip已读');
+    expect(dlgHtml).toContain('NEW');
+
+    const hubHtml = renderToStaticMarkup(
+      React.createElement(FreeActionHub, {
+        title: '傍晚自由活动',
+        prompt: '你想约谁？',
+        remainingActions: 1,
+        gameState: state,
+        options: [
+          {
+            id: 'opt_qwen',
+            heroineId: 'qwen',
+            title: '江南茶楼',
+            location: '城郊茶楼',
+            preview: '听雨品茗',
+            nextNodeId: 'n1',
+          },
+        ],
+        onSelect: () => {},
+      }),
+    );
+    expect(hubHtml).toContain('data-testid="free-action-hub"');
+    expect(hubHtml).toContain('江南茶楼');
+
+    const cgModalHtml = renderToStaticMarkup(
+      React.createElement(CgGalleryModal, {
+        open: true,
+        unlockedCgs: ['cg_01'],
+        onClose: () => {},
+      }),
+    );
+    expect(cgModalHtml).toContain('data-testid="cg-gallery-modal"');
+
+    const phoneHtml = renderToStaticMarkup(
+      React.createElement(PhoneChatModal, {
+        open: true,
+        messages: state.messages,
+        onMarkRead: () => {},
+        onMarkAllRead: () => {},
+        onClose: () => {},
+      }),
+    );
+    expect(phoneHtml).toContain('data-testid="phone-chat-modal"');
+    expect(phoneHtml).toContain('记得吃大肉包');
+
+    const flowchartHtml = renderToStaticMarkup(
+      React.createElement(FlowchartModal, {
+        open: true,
+        currentSceneId: 'day1_checkin',
+        unlockedScenes: state.unlockedScenes,
+        onJumpToScene: () => {},
+        onClose: () => {},
+      }),
+    );
+    expect(flowchartHtml).toContain('data-testid="flowchart-modal"');
+
+    const codexHtml = renderToStaticMarkup(
+      React.createElement(CharacterCodexModal, {
+        open: true,
+        gameState: state,
+        onClose: () => {},
+      }),
+    );
+    expect(codexHtml).toContain('codex-heroine-qwen');
+    expect(codexHtml).toContain('codex-heroine-doubao');
+    expect(codexHtml).toContain('codex-support-kimi');
+    expect(codexHtml).toContain('codex-support-grok');
+
+    const hudHtml = renderToStaticMarkup(
+      React.createElement(TopHud, {
+        gameState: state,
+        unlockedEndingsCount: 0,
+        totalEndings: ENDINGS.length,
+        unlockedCgsCount: 1,
+        onOpenCodex: () => {},
+        onOpenPhone: () => {},
+        onOpenCgGallery: () => {},
+        onOpenFlowchart: () => {},
+        onOpenGallery: () => {},
+        onOpenAudio: () => {},
+        onReturnTitle: () => {},
+      }),
+    );
+    expect(hudHtml).toContain('data-testid="phone-unread-badge"');
+
+    const toastHtml = renderToStaticMarkup(
+      React.createElement(AffectionToast, {
+        toasts: [{ id: 't1', kind: 'affection', heroineId: 'qwen', title: '千问好感 +10' }],
+        onDismiss: () => {},
+      }),
+    );
+    expect(toastHtml).toContain('千问好感 +10');
+
+    const saveModalHtml = renderToStaticMarkup(
+      React.createElement(SaveLoadModal, {
+        mode: 'save',
+        saveSlots: {},
+        onSave: () => {},
+        onLoad: () => {},
+        onDelete: () => {},
+        onClose: () => {},
+      }),
+    );
+    expect(saveModalHtml).toContain('共 18 槽');
+    expect(saveModalHtml).toContain('save-slot-18');
   });
 });

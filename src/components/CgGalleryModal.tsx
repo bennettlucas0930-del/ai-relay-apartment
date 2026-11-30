@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image, Lock, Sparkles, X } from 'lucide-react';
 import { CG_MANIFEST, type CgMeta } from '../data/cgManifest';
 import { CHARACTERS, HEROINE_IDS } from '../data/characters';
@@ -19,6 +19,12 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
 }) => {
   const [filter, setFilter] = useState<FilterKey>('all_filter');
   const [previewCg, setPreviewCg] = useState<CgMeta | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      setPreviewCg(null);
+    }
+  }, [open]);
 
   const filteredCgs = useMemo(() => {
     if (filter === 'all_filter') return CG_MANIFEST;

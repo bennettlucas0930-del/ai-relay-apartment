@@ -109,6 +109,7 @@ export function checkGlobalIntercept(
   if (
     state.riskLevel >= 100 &&
     hasExplicitRiskBadEndFlag(state) &&
+    targetNodeType !== 'ending' &&
     !(targetSceneId === ACCOUNT_BANNED_TARGET.sceneId && targetNodeId === ACCOUNT_BANNED_TARGET.nodeId)
   ) {
     return {

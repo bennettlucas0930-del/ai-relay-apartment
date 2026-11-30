@@ -7,7 +7,11 @@ import {
   type AudioChannelSettings,
 } from '../engine/audioManager';
 import type { SoftBufferNotice } from '../engine/riskInterceptor';
-import { getNodeFromRegistry, resolveNodeTransition } from '../engine/storyRunner';
+import {
+  getNodeFromRegistry,
+  resolveNodeTransition,
+  resolveVisualUpdate,
+} from '../engine/storyRunner';
 import { createInitialGameState, SCRIPT_REGISTRY } from '../scripts';
 import type {
   ActiveRouteId,
@@ -432,15 +436,25 @@ export const useGameStore = create<GameStoreState>()(
           initState.currentSceneId,
           initState.currentNodeId,
         );
-        const firstLog = buildLogEntry(node, initState.day);
+        const visuals = resolveVisualUpdate(
+          initState,
+          initState.currentSceneId,
+          node,
+          SCRIPT_REGISTRY,
+        );
+        const mergedCgs = mergeStrings(unlockedCgs, visuals.unlockedCgs);
+        const mergedScenes = mergeStrings(unlockedScenes, visuals.unlockedScenes);
+        const firstLog = buildLogEntry(node, visuals.day);
         set({
           view: 'game',
           gameState: {
             ...initState,
-            unlockedCgs: [...unlockedCgs],
-            unlockedScenes: mergeStrings(unlockedScenes, [initState.currentSceneId]),
+            ...visuals,
+            unlockedCgs: mergedCgs,
+            unlockedScenes: mergedScenes,
           },
-          unlockedScenes: mergeStrings(unlockedScenes, [initState.currentSceneId]),
+          unlockedCgs: mergedCgs,
+          unlockedScenes: mergedScenes,
           knownReadNodeKeys,
           historyLog: firstLog ? [firstLog] : [],
           autoPlay: false,
@@ -687,9 +701,28 @@ export const useGameStore = create<GameStoreState>()(
         if (!targetNode) return false;
 
         const { gameState, unlockedCgs, unlockedScenes } = get();
+        const nextFlags = { ...gameState.flags };
+        let safeRisk = gameState.riskLevel;
+        let safeTokens = gameState.tokens;
+        if (targetNode.type !== 'ending') {
+          delete nextFlags.tried_jailbreak_impersonate;
+          delete nextFlags.bankrupt_outsource_overload;
+          delete nextFlags.force_risk_ban_ending;
+          delete nextFlags.force_bankrupt_ending;
+          delete nextFlags.explicit_bad_end_risk;
+          delete nextFlags.explicit_bad_end_bankrupt;
+          if (safeRisk >= 100) safeRisk = 65;
+          if (safeTokens <= 0) safeTokens = 300;
+        }
+
         const resolved = resolveNodeTransition(
           {
             ...gameState,
+            day: scene.day,
+            riskLevel: safeRisk,
+            tokens: safeTokens,
+            flags: nextFlags,
+            stageActors: targetNodeId === scene.entryNodeId ? [] : gameState.stageActors,
             activeCgId: null,
             activeBgmOverride: null,
           },
@@ -714,6 +747,7 @@ export const useGameStore = create<GameStoreState>()(
           autoPlay: false,
           skipMode: false,
           lastInterceptReason: resolved.interceptedBy ?? null,
+          toasts: [],
         });
         return true;
       },

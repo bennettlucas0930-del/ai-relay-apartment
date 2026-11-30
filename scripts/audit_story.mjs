@@ -69,7 +69,7 @@ async function loadGameData() {
 }
 
 async function main() {
-  const { SCRIPT_REGISTRY, CHARACTERS, HEROINE_IDS, BACKGROUNDS, CG_MANIFEST, ENDINGS } =
+  const { SCRIPT_REGISTRY, CHARACTERS, HEROINE_IDS, BACKGROUNDS, CG_MANIFEST, CG_BY_ID, ENDINGS } =
     await loadGameData();
 
   const typeCounts = {
@@ -89,15 +89,37 @@ async function main() {
   const referencedCgs = new Set();
   const referencedBgms = new Set();
   const sceneStats = [];
+  const invalidMediaRefs = [];
 
   for (const [sceneId, scene] of Object.entries(SCRIPT_REGISTRY)) {
+    if (!BACKGROUNDS[scene.defaultBackgroundId]) {
+      invalidMediaRefs.push(`Scene ${sceneId} unknown defaultBackgroundId: ${scene.defaultBackgroundId}`);
+    }
     let sceneChars = 0;
     for (const node of scene.nodes) {
       totalNodes += 1;
       if (node.type in typeCounts) typeCounts[node.type] += 1;
       if (node.type === 'choice') totalChoiceOptions += node.options.length;
       if (node.type === 'hub') totalHubOptions += node.options.length;
-      if (typeof node.cgId === 'string') referencedCgs.add(node.cgId);
+      if (typeof node.cgId === 'string') {
+        referencedCgs.add(node.cgId);
+        if (!CG_BY_ID[node.cgId]) {
+          invalidMediaRefs.push(`Node ${sceneId}:${node.id} unknown cgId: ${node.cgId}`);
+        }
+      }
+      if ('backgroundId' in node && node.backgroundId && !BACKGROUNDS[node.backgroundId]) {
+        invalidMediaRefs.push(`Node ${sceneId}:${node.id} unknown backgroundId: ${node.backgroundId}`);
+      }
+      if ('speaker' in node && node.speaker && !CHARACTERS[node.speaker]) {
+        invalidMediaRefs.push(`Node ${sceneId}:${node.id} unknown speaker: ${node.speaker}`);
+      }
+      if ('actors' in node && Array.isArray(node.actors)) {
+        for (const actor of node.actors) {
+          if (!CHARACTERS[actor.characterId]) {
+            invalidMediaRefs.push(`Node ${sceneId}:${node.id} unknown actor: ${actor.characterId}`);
+          }
+        }
+      }
       if (typeof node.bgmOverride === 'string') referencedBgms.add(node.bgmOverride);
 
       const chars = countCjkChars(getDisplayedTextForNode(node));
@@ -205,6 +227,9 @@ async function main() {
   }
   for (const bgmId of referencedBgms) {
     checkPublicRel(`./audio/bgm/${bgmId}.mp3`, `bgm ${bgmId}`);
+  }
+  for (const errRef of invalidMediaRefs) {
+    missingAssets.push(errRef);
   }
 
   const report = {

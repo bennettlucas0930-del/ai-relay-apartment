@@ -156,6 +156,130 @@ def _extract_top_level_node_blocks(src: str) -> list[str]:
     return blocks
 
 
+def _strip_nested_blocks(body: str) -> str:
+    """Return node body with nested `{ ... }` and `[ ... ]` contents replaced by spaces,
+    preserving strings/comments so nested objects like `unlockMessages` or `actors`
+    cannot shadow top-level node fields (`id`, `speaker`, `text`, etc.)."""
+    n = len(body)
+    if n < 2 or body[0] != "{" or body[-1] != "}":
+        return body
+
+    out: list[str] = ["{"]
+    i = 1
+    end = n - 1
+    in_single = False
+    in_double = False
+    in_template = False
+    in_line_comment = False
+    in_block_comment = False
+    nest_depth = 0
+
+    while i < end:
+        ch = body[i]
+        nxt = body[i + 1] if i + 1 < end else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                in_line_comment = False
+                if nest_depth == 0:
+                    out.append(ch)
+            i += 1
+            continue
+
+        if in_block_comment:
+            if ch == "*" and nxt == "/":
+                in_block_comment = False
+                i += 2
+                continue
+            i += 1
+            continue
+
+        if in_single:
+            if ch == "\\":
+                if nest_depth == 0:
+                    out.append(body[i : i + 2])
+                i += 2
+                continue
+            if ch == "'":
+                in_single = False
+            if nest_depth == 0:
+                out.append(ch)
+            i += 1
+            continue
+
+        if in_double:
+            if ch == "\\":
+                if nest_depth == 0:
+                    out.append(body[i : i + 2])
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+            if nest_depth == 0:
+                out.append(ch)
+            i += 1
+            continue
+
+        if in_template:
+            if ch == "\\":
+                if nest_depth == 0:
+                    out.append(body[i : i + 2])
+                i += 2
+                continue
+            if ch == "`":
+                in_template = False
+            if nest_depth == 0:
+                out.append(ch)
+            i += 1
+            continue
+
+        if ch == "/" and nxt == "/":
+            in_line_comment = True
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            in_block_comment = True
+            i += 2
+            continue
+        if ch == "'":
+            in_single = True
+            if nest_depth == 0:
+                out.append(ch)
+            i += 1
+            continue
+        if ch == '"':
+            in_double = True
+            if nest_depth == 0:
+                out.append(ch)
+            i += 1
+            continue
+        if ch == "`":
+            in_template = True
+            if nest_depth == 0:
+                out.append(ch)
+            i += 1
+            continue
+
+        if ch in ("{", "["):
+            nest_depth += 1
+            if nest_depth == 1:
+                out.append(" ")
+            i += 1
+            continue
+        if ch in ("}", "]"):
+            if nest_depth > 0:
+                nest_depth -= 1
+            i += 1
+            continue
+
+        if nest_depth == 0:
+            out.append(ch)
+        i += 1
+
+    out.append("}")
+    return "".join(out)
+
+
 def _extract_string_field(body: str, field_name: str) -> str:
     pattern = re.compile(
         rf"\b{re.escape(field_name)}\s*:\s*(?:\n\s*)?(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"|`((?:[^`\\]|\\.)*)`)",
@@ -166,13 +290,20 @@ def _extract_string_field(body: str, field_name: str) -> str:
         return ""
     for g in (m.group(1), m.group(2), m.group(3)):
         if g is not None:
-            return g
+            return (
+                g.replace("\\'", "'")
+                .replace('\\"', '"')
+                .replace("\\`", "`")
+                .replace("\\\\", "\\")
+            )
     return ""
 
 
 def extract_lines_from_scripts() -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    scene_id_pattern = re.compile(r"\bid\s*:\s*'([^']+)'\s*,\s*(?:\n\s*)?chapterTitle\s*:")
+    scene_id_pattern = re.compile(
+        r"\bid\s*:\s*['\"]([^'\"]+)['\"]\s*,\s*(?:\n\s*)?chapterTitle\s*:"
+    )
 
     for ts_file in sorted(SCRIPTS_DIR.rglob("*.ts")):
         if ts_file.name == "index.ts" or ts_file.name.endswith(".test.ts"):
@@ -184,25 +315,26 @@ def extract_lines_from_scripts() -> list[dict[str, str]]:
         scene_id = scene_m.group(1)
 
         for body in _extract_top_level_node_blocks(src):
-            id_m = re.search(r"\bid\s*:\s*'([^']+)'", body)
-            type_m = re.search(r"\btype\s*:\s*'(dialogue|thinking)'", body)
+            top_body = _strip_nested_blocks(body)
+            id_m = re.search(r"\bid\s*:\s*['\"]([^'\"]+)['\"]", top_body)
+            type_m = re.search(r"\btype\s*:\s*['\"](dialogue|thinking)['\"]", top_body)
             if not id_m or not type_m:
                 continue
 
             nid = id_m.group(1)
             ntype = type_m.group(1)
-            sp_m = re.search(r"\bspeaker\s*:\s*'([^']+)'", body)
+            sp_m = re.search(r"\bspeaker\s*:\s*['\"]([^'\"]+)['\"]", top_body)
             if not sp_m:
                 continue
             speaker = sp_m.group(1)
             if speaker in ("player", "narrator"):
                 continue
 
-            prio_m = re.search(r"\bvoicePriority\s*:\s*'(p0|p1)'", body)
+            prio_m = re.search(r"\bvoicePriority\s*:\s*['\"](p0|p1)['\"]", top_body)
             priority = prio_m.group(1) if prio_m else "p1"
 
             txt_field = "replyText" if ntype == "thinking" else "text"
-            raw_text = _extract_string_field(body, txt_field)
+            raw_text = _extract_string_field(top_body, txt_field)
             spoken = clean_spoken_text(raw_text)
             if spoken:
                 items.append(
