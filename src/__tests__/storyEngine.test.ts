@@ -7,12 +7,25 @@ import { CHARACTERS, HEROINE_IDS } from '../data/characters';
 import { ENDINGS } from '../data/endings';
 import { VOICE_MANIFEST } from '../data/voiceManifest';
 import { evaluateCondition } from '../engine/conditionEvaluator';
-import { applyStateEffect, checkGlobalIntercept } from '../engine/riskInterceptor';
+import {
+  applySoftComicBuffer,
+  applyStateEffect,
+  checkGlobalIntercept,
+  RISK_BUFFER_RESET_VALUE,
+  TOKEN_BUFFER_RESCUE_VALUE,
+} from '../engine/riskInterceptor';
 import { resolveNodeTransition } from '../engine/storyRunner';
 import { createInitialGameState, SCRIPT_REGISTRY } from '../scripts';
+import {
+  migratePersistedStore,
+  normalizeLegacyGameState,
+  TOTAL_SAVE_SLOTS,
+  useGameStore,
+} from '../store/useGameStore';
+import type { ScriptRegistry } from '../types/game';
 
-describe('Story Engine, Transformation & Offline Voice Pack', () => {
-  it('evaluates token, risk, affection and flag conditions with reasons', () => {
+describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () => {
+  it('evaluates token, risk, affection, bond and flag conditions with reasons', () => {
     const base = createInitialGameState();
     expect(evaluateCondition(base, { tokensMin: 500 }).ok).toBe(true);
 
@@ -27,6 +40,10 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
     const failAff = evaluateCondition(base, { affectionMin: { deepseek: 50 } });
     expect(failAff.ok).toBe(false);
     expect(failAff.reason).toContain('大肥鱼');
+
+    const failBond = evaluateCondition(base, { bondMin: { qwen: 2 } });
+    expect(failBond.ok).toBe(false);
+    expect(failBond.reason).toContain('羁绊');
   });
 
   it('transforms chatgpt into tiny dumb dragon (chatgpt_mini) when tokens <= 300 or flag is active', () => {
@@ -40,30 +57,289 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
     ).toBe('deepseek');
   });
 
-  it('immediately intercepts to ending_account_banned when riskLevel reaches 100', () => {
-    const state = { ...createInitialGameState(), riskLevel: 30 };
-    const resolved = resolveNodeTransition(
-      state,
+  it('softens daily risk/token extremes into comic rescue buffer and reserves Bad Ends for explicit reckless flags', () => {
+    // 1. 日常没有作死标记时，风控到 100 / Token 到 0 不会强行踢进 Bad End，而是喜剧救场
+    const dailyHighRisk = { ...createInitialGameState(), riskLevel: 50 };
+    const dailyRiskTransition = resolveNodeTransition(
+      dailyHighRisk,
+      'day1_checkin',
+      'd1_dragon_talk',
+      SCRIPT_REGISTRY,
+      { riskDelta: 60 },
+    );
+    expect(dailyRiskTransition.interceptedBy).toBeUndefined();
+    expect(dailyRiskTransition.nextState.currentSceneId).toBe('day1_checkin');
+    expect(dailyRiskTransition.nextState.riskLevel).toBe(RISK_BUFFER_RESET_VALUE);
+    expect(dailyRiskTransition.nextState.flags.comic_risk_rescue).toBe(true);
+    expect(dailyRiskTransition.softNotices).toHaveLength(1);
+
+    const dailyZeroToken = { ...createInitialGameState(), tokens: 100 };
+    const dailyTokenTransition = resolveNodeTransition(
+      dailyZeroToken,
+      'day1_checkin',
+      'd1_dragon_talk',
+      SCRIPT_REGISTRY,
+      { tokensDelta: -500 },
+    );
+    expect(dailyTokenTransition.interceptedBy).toBeUndefined();
+    expect(dailyTokenTransition.nextState.tokens).toBe(TOKEN_BUFFER_RESCUE_VALUE);
+    expect(dailyTokenTransition.nextState.flags.comic_token_rescue).toBe(true);
+    expect(dailyTokenTransition.softNotices[0].kind).toBe('token_rescue');
+
+    // 2. 显式作死分支（越狱冒充签名 / 天价乱外包）仍正确进入 Bad End
+    const recklessRiskState = { ...createInitialGameState(), riskLevel: 30 };
+    const resolvedBan = resolveNodeTransition(
+      recklessRiskState,
       'day2_legacy_code',
       'd2_jailbreak_after',
       SCRIPT_REGISTRY,
-      { riskDelta: 75 },
+      { riskDelta: 85, setFlags: { tried_jailbreak_impersonate: true } },
     );
+    expect(resolvedBan.nextState.riskLevel).toBe(100);
+    expect(resolvedBan.interceptedBy).toBe('risk_banned');
+    expect(resolvedBan.nextState.currentSceneId).toBe('endings');
+    expect(resolvedBan.nextState.currentNodeId).toBe('ending_account_banned');
 
-    expect(resolved.nextState.riskLevel).toBe(100);
-    expect(resolved.interceptedBy).toBe('risk_banned');
-    expect(resolved.nextState.currentSceneId).toBe('endings');
-    expect(resolved.nextState.currentNodeId).toBe('ending_account_banned');
-  });
-
-  it('intercepts to ending_relay_bankrupt when tokens drop to 0', () => {
-    const state = { ...createInitialGameState(), tokens: 100 };
-    const next = applyStateEffect(state, { tokensDelta: -300 });
-    expect(next.tokens).toBe(0);
-
-    const intercept = checkGlobalIntercept(next, 'day2_legacy_code', 'd2_resolve_branch', 'branch');
+    const recklessBankruptState = applyStateEffect(
+      { ...createInitialGameState(), tokens: 100 },
+      { tokensDelta: -300, setFlags: { bankrupt_outsource_overload: true } },
+    );
+    expect(recklessBankruptState.tokens).toBe(0);
+    const intercept = checkGlobalIntercept(
+      recklessBankruptState,
+      'day2_legacy_code',
+      'd2_resolve_branch',
+      'branch',
+    );
     expect(intercept?.reason).toBe('bankrupt');
     expect(intercept?.nodeId).toBe('ending_relay_bankrupt');
+
+    // 3. applySoftComicBuffer 不会覆盖显式 ending 节点
+    const endingState = applySoftComicBuffer({ ...createInitialGameState(), tokens: 0 }, 'ending');
+    expect(endingState.notices).toHaveLength(0);
+  });
+
+  it('migrates V1.0 saves safely (adds qwen/doubao, bondRank, unlockedCgs and falls back invalid scenes)', () => {
+    const legacyV1GameState = {
+      day: 3,
+      timeSlot: 'afternoon',
+      tokens: 680,
+      riskLevel: 42,
+      affection: {
+        deepseek: 35,
+        chatgpt: 20,
+        claude: 15,
+        gemini: 12,
+      },
+      flags: { fed_white_rice_day0: true },
+      currentSceneId: 'removed_v1_scene',
+      currentNodeId: 'nonexistent_node',
+      backgroundId: 'unknown_bg',
+      stageActors: [{ characterId: 'deepseek', slot: 'center', expression: 'happy' }],
+    };
+
+    const normalized = normalizeLegacyGameState(legacyV1GameState, SCRIPT_REGISTRY);
+    expect(normalized.affection.deepseek).toBe(35);
+    expect(normalized.affection.qwen).toBe(5);
+    expect(normalized.affection.doubao).toBe(5);
+    expect(normalized.bondRank.qwen).toBe(0);
+    expect(normalized.bondRank.doubao).toBe(0);
+    expect(normalized.unlockedCgs).toEqual([]);
+    expect(normalized.activeCgId).toBeNull();
+    expect(normalized.activeBgmOverride).toBeNull();
+    expect(normalized.messages).toEqual([]);
+    expect(normalized.readNodeKeys).toEqual([]);
+    expect(normalized.activeRoute).toBe('common');
+    // 无效旧场景安全回退到可运行入口
+    expect(normalized.currentSceneId).toBe('day0_prologue');
+    expect(normalized.currentNodeId).toBe('d0_start');
+    expect(normalized.backgroundId).toBe('midnight_room');
+
+    // 测试 persist v1 -> v2 全量存档槽迁移
+    const migratedStore = migratePersistedStore(
+      {
+        saveSlots: {
+          1: {
+            slotId: 1,
+            savedAt: '2026-01-01 12:00:00',
+            chapterTitle: 'Day 2',
+            previewText: '旧版存档测试',
+            gameState: {
+              ...legacyV1GameState,
+              currentSceneId: 'day2_legacy_code',
+              currentNodeId: 'd2_start',
+            },
+            historyLog: [],
+          },
+        },
+        unlockedEndings: ['ending_deepseek_rice'],
+      },
+      0,
+    );
+
+    const slots = migratedStore.saveSlots as Record<number, { gameState: ReturnType<typeof createInitialGameState> }>;
+    expect(slots[1].gameState.currentSceneId).toBe('day2_legacy_code');
+    expect(slots[1].gameState.affection.qwen).toBe(5);
+    expect(slots[1].gameState.affection.doubao).toBe(5);
+    expect(migratedStore.unlockedScenes).toContain('day2_legacy_code');
+  });
+
+  it('runs end-to-end Phase 2 skeleton loop: expression sync -> thinking -> hub -> cgId enter/exit -> bgmOverride -> unlockMessages -> ending', () => {
+    const skeletonRegistry: ScriptRegistry = {
+      skel_test: {
+        id: 'skel_test',
+        chapterTitle: '骨架闭环验证剧本',
+        day: 4,
+        defaultBackgroundId: 'morning_room',
+        entryNodeId: 's_1_dialogue',
+        nodes: [
+          {
+            id: 's_1_dialogue',
+            type: 'dialogue',
+            speaker: 'qwen',
+            expression: 'shy',
+            actors: [{ characterId: 'qwen', slot: 'center', expression: 'normal' }],
+            text: '这杯江南明前茶，是专门留给站长你的。',
+            nextNodeId: 's_2_thinking',
+          },
+          {
+            id: 's_2_thinking',
+            type: 'thinking',
+            speaker: 'deepseek',
+            expression: 'panic',
+            durationSec: 12,
+            actors: [
+              { characterId: 'qwen', slot: 'left', expression: 'happy' },
+              { characterId: 'deepseek', slot: 'right', expression: 'normal' },
+            ],
+            thought: '千问大小姐怎么突然主动给站长泡茶啦？！',
+            replyText: '咳咳，站长你也别光喝茶，先选今天跟谁出门吧！',
+            nextNodeId: 's_3_hub',
+          },
+          {
+            id: 's_3_hub',
+            type: 'hub',
+            title: '傍晚自由活动',
+            prompt: '今天傍晚你想约谁？',
+            remainingActions: 1,
+            options: [
+              {
+                id: 'hub_doubao',
+                heroineId: 'doubao',
+                title: '早市与江边散步',
+                location: '江边步道',
+                preview: '和清爽短发的豆姐并肩散步。',
+                effect: {
+                  affectionDelta: { doubao: 15 },
+                  bondDelta: { doubao: 1 },
+                  activeRoute: 'doubao',
+                },
+                nextNodeId: 's_4_cg_enter',
+              },
+            ],
+          },
+          {
+            id: 's_4_cg_enter',
+            type: 'dialogue',
+            speaker: 'doubao',
+            expression: 'happy',
+            cgId: 'cg_01',
+            cgTransition: 'flash',
+            bgmOverride: 'sweet_ending',
+            unlockMessages: [
+              {
+                id: 'msg_doubao_1',
+                senderId: 'doubao',
+                title: '明早记得吃早饭',
+                text: '站长，明早我给你留了刚出锅的大肉包！',
+                day: 4,
+                timeLabel: '22:15',
+              },
+            ],
+            text: '来，趁热把这半个肉包吃掉！',
+            nextNodeId: 's_5_cg_keep',
+          },
+          {
+            id: 's_5_cg_keep',
+            type: 'narration',
+            text: '暖金色的晨光洒在她清爽的短发上。',
+            nextNodeId: 's_6_cg_exit',
+          },
+          {
+            id: 's_6_cg_exit',
+            type: 'dialogue',
+            speaker: 'doubao',
+            expression: 'shy',
+            cgId: null,
+            bgmOverride: null,
+            actors: [{ characterId: 'doubao', slot: 'center', expression: 'shy' }],
+            text: '好啦，我们回公寓准备今晚的复盘吧！',
+            nextNodeId: 's_7_ending',
+          },
+          {
+            id: 's_7_ending',
+            type: 'ending',
+            endingId: 'ending_skeleton_ok',
+            category: 'true',
+            title: '骨架闭环验证成功',
+            subtitle: 'Test True End',
+            summary: '7 节点骨架完整跑通全部 V2.0 Galgame 状态流转。',
+          },
+        ],
+      },
+    };
+
+    const init = createInitialGameState();
+
+    // 1. dialogue 自动同步 expression 到 stageActors
+    const r1 = resolveNodeTransition(init, 'skel_test', 's_1_dialogue', skeletonRegistry);
+    expect(r1.node.id).toBe('s_1_dialogue');
+    expect(r1.nextState.stageActors[0].expression).toBe('shy');
+
+    // 2. thinking 自动同步 deepseek expression
+    const r2 = resolveNodeTransition(r1.nextState, 'skel_test', 's_2_thinking', skeletonRegistry);
+    expect(r2.node.type).toBe('thinking');
+    const dsActor = r2.nextState.stageActors.find((a) => a.characterId === 'deepseek');
+    expect(dsActor?.expression).toBe('panic');
+
+    // 3. hub 自由活动节点与好感/羁绊/路线写入
+    const r3 = resolveNodeTransition(r2.nextState, 'skel_test', 's_3_hub', skeletonRegistry);
+    expect(r3.node.type).toBe('hub');
+    const hubOpt = r3.node.type === 'hub' ? r3.node.options[0] : undefined;
+    expect(hubOpt).toBeDefined();
+
+    // 4. 选择 hub 选项 -> 切入 cgId + bgmOverride + unlockMessages
+    const r4 = resolveNodeTransition(
+      r3.nextState,
+      'skel_test',
+      hubOpt!.nextNodeId,
+      skeletonRegistry,
+      hubOpt!.effect,
+    );
+    expect(r4.nextState.affection.doubao).toBe(20);
+    expect(r4.nextState.bondRank.doubao).toBe(1);
+    expect(r4.nextState.activeRoute).toBe('doubao');
+    expect(r4.nextState.activeCgId).toBe('cg_01');
+    expect(r4.nextState.unlockedCgs).toContain('cg_01');
+    expect(r4.nextState.activeBgmOverride).toBe('sweet_ending');
+    expect(r4.nextState.messages).toHaveLength(1);
+    expect(r4.nextState.messages[0].id).toBe('msg_doubao_1');
+
+    // 5. cgId: undefined 沿用当前 CG 与 BGM
+    const r5 = resolveNodeTransition(r4.nextState, 'skel_test', 's_5_cg_keep', skeletonRegistry);
+    expect(r5.nextState.activeCgId).toBe('cg_01');
+    expect(r5.nextState.activeBgmOverride).toBe('sweet_ending');
+
+    // 6. cgId: null / bgmOverride: null 退回立绘舞台与默认 BGM
+    const r6 = resolveNodeTransition(r5.nextState, 'skel_test', 's_6_cg_exit', skeletonRegistry);
+    expect(r6.nextState.activeCgId).toBeNull();
+    expect(r6.nextState.activeBgmOverride).toBeNull();
+    expect(r6.nextState.unlockedCgs).toContain('cg_01');
+
+    // 7. ending 收束
+    const r7 = resolveNodeTransition(r6.nextState, 'skel_test', 's_7_ending', skeletonRegistry);
+    expect(r7.node.type).toBe('ending');
+    expect(r7.nextState.unlockedScenes).toContain('skel_test');
   });
 
   it('resolves Gemini weighted_random dual states across seeded rng values', () => {
@@ -74,7 +350,7 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
     expect(scholar.nextState.currentNodeId).toBe('d1_gemini_scholar');
   });
 
-  it('verifies full Day 0-5 script graph connectivity and reachability of all 7 endings', () => {
+  it('verifies full script graph connectivity (supporting choice and hub) and reachability of all endings', () => {
     const startKey = 'day0_prologue:d0_start';
     const visited = new Set<string>([startKey]);
     const queue: Array<[string, string]> = [['day0_prologue', 'd0_start']];
@@ -96,7 +372,7 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
       const targets: Array<[string, string]> = [];
       if (node.type === 'narration' || node.type === 'dialogue' || node.type === 'thinking') {
         if (node.nextNodeId) targets.push([node.nextSceneId ?? sceneId, node.nextNodeId]);
-      } else if (node.type === 'choice') {
+      } else if (node.type === 'choice' || node.type === 'hub') {
         for (const opt of node.options) targets.push([opt.nextSceneId ?? sceneId, opt.nextNodeId]);
       } else if (node.type === 'branch') {
         for (const r of node.rules) targets.push([r.nextSceneId ?? sceneId, r.nextNodeId]);
@@ -116,13 +392,12 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
       expect(reachedEndings.has(meta.id)).toBe(true);
     }
 
-    // Verify 2 global bad endings are reachable via intercepts
     const riskBanCheck = resolveNodeTransition(
       { ...createInitialGameState(), riskLevel: 30 },
       'day2_legacy_code',
       'd2_jailbreak_after',
       SCRIPT_REGISTRY,
-      { riskDelta: 85 },
+      { riskDelta: 85, setFlags: { tried_jailbreak_impersonate: true } },
     );
     expect(riskBanCheck.nextState.currentNodeId).toBe('ending_account_banned');
 
@@ -131,7 +406,7 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
       'day2_legacy_code',
       'd2_resolve_branch',
       SCRIPT_REGISTRY,
-      { tokensDelta: -2000 },
+      { tokensDelta: -2000, setFlags: { bankrupt_outsource_overload: true } },
     );
     expect(bankruptCheck.nextState.currentNodeId).toBe('ending_relay_bankrupt');
   });
@@ -154,10 +429,11 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
     }
   });
 
-  it('verifies Phase 1 6-heroine roster, official qwen/doubao specs, expressions, and 19 CG assets on disk', () => {
+  it('verifies 6-heroine roster, 30 heroine expression sprites, support sprites, and 19 CG assets on disk', () => {
     expect(HEROINE_IDS).toEqual(['deepseek', 'chatgpt', 'claude', 'gemini', 'qwen', 'doubao']);
 
     const init = createInitialGameState();
+    let spriteCount = 0;
     for (const hid of HEROINE_IDS) {
       expect(typeof init.affection[hid]).toBe('number');
       const ch = CHARACTERS[hid];
@@ -170,7 +446,16 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
         expect(relUrl!.startsWith('./assets/')).toBe(true);
         const absPath = path.resolve(process.cwd(), 'public', relUrl!.replace(/^\.\//, ''));
         expect(existsSync(absPath), `Missing expression PNG: ${absPath}`).toBe(true);
+        spriteCount += 1;
       }
+    }
+    expect(spriteCount).toBe(30);
+
+    for (const sid of ['chatgpt_mini', 'kimi', 'grok'] as const) {
+      const relUrl = CHARACTERS[sid].assets?.pngByExpression?.normal;
+      expect(relUrl).toBeTruthy();
+      const absPath = path.resolve(process.cwd(), 'public', relUrl!.replace(/^\.\//, ''));
+      expect(existsSync(absPath), `Missing support PNG: ${absPath}`).toBe(true);
     }
 
     expect(CHARACTERS.qwen.role).toBe('main_heroine');
@@ -187,5 +472,37 @@ describe('Story Engine, Transformation & Offline Voice Pack', () => {
       const absPath = path.resolve(process.cwd(), 'public', meta.imagePath.replace(/^\.\//, ''));
       expect(existsSync(absPath), `Missing CG webp: ${absPath}`).toBe(true);
     }
+  });
+
+  it('supports 18 save slots, quickSave/quickLoad, readNodeKeys tracking, and flowchart scene jumping in useGameStore', () => {
+    expect(TOTAL_SAVE_SLOTS).toBe(18);
+    const store = useGameStore.getState();
+    store.startNewGame();
+
+    expect(useGameStore.getState().isCurrentNodeRead()).toBe(false);
+    useGameStore.getState().advance();
+    expect(useGameStore.getState().gameState.currentNodeId).toBe('d0_overflow');
+    expect(useGameStore.getState().gameState.readNodeKeys).toContain('day0_prologue:d0_start');
+
+    useGameStore.getState().quickSave();
+    useGameStore.getState().saveToSlot(18);
+    useGameStore.getState().advance();
+    expect(useGameStore.getState().gameState.currentNodeId).toBe('d0_deepseek_pop');
+
+    expect(useGameStore.getState().quickLoad()).toBe(true);
+    expect(useGameStore.getState().gameState.currentNodeId).toBe('d0_overflow');
+
+    // 重新开局后，之前已读的 d0_start 应该可被 Skip 已读识别
+    useGameStore.getState().startNewGame();
+    expect(useGameStore.getState().isCurrentNodeRead()).toBe(true);
+
+    // 读档槽 #18 可正常恢复
+    expect(useGameStore.getState().loadFromSlot(18)).toBe(true);
+    expect(useGameStore.getState().gameState.currentNodeId).toBe('d0_overflow');
+
+    // Flowchart 跳转验证
+    expect(useGameStore.getState().jumpToScene('day1_checkin')).toBe(true);
+    expect(useGameStore.getState().gameState.currentSceneId).toBe('day1_checkin');
+    expect(useGameStore.getState().jumpToScene('nonexistent_scene')).toBe(false);
   });
 });

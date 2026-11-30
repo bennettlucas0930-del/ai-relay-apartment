@@ -19,6 +19,7 @@ export type ExpressionId =
 export type StageSlot = 'left' | 'center' | 'right';
 export type RendererMode = 'stylized_svg' | 'static_png' | 'live2d';
 export type TimeSlot = 'midnight' | 'morning' | 'afternoon' | 'evening';
+export type ActiveRouteId = MainHeroineId | 'common' | 'true_harem';
 
 export interface CharacterConfig {
   id: CharacterId;
@@ -43,17 +44,36 @@ export interface StageActor {
   expression: ExpressionId;
 }
 
+export interface PhoneMessage {
+  id: string;
+  senderId: CharacterId;
+  title?: string;
+  text: string;
+  day: number;
+  timeLabel?: string;
+  read?: boolean;
+  replyHint?: string;
+}
+
 export interface GameState {
   day: number;
   timeSlot: TimeSlot;
   tokens: number;
   riskLevel: number;
   affection: Record<MainHeroineId, number>;
+  bondRank: Record<MainHeroineId, number>;
   flags: Record<string, boolean>;
   currentSceneId: string;
   currentNodeId: string;
   backgroundId: string;
   stageActors: StageActor[];
+  activeCgId?: string | null;
+  activeBgmOverride?: string | null;
+  unlockedCgs: string[];
+  unlockedScenes: string[];
+  messages: PhoneMessage[];
+  activeRoute: ActiveRouteId;
+  readNodeKeys: string[];
 }
 
 export interface ConditionSpec {
@@ -62,6 +82,7 @@ export interface ConditionSpec {
   riskLevelMin?: number;
   riskLevelMax?: number;
   affectionMin?: Partial<Record<MainHeroineId, number>>;
+  bondMin?: Partial<Record<MainHeroineId, number>>;
   requiredFlags?: string[];
   forbiddenFlags?: string[];
 }
@@ -70,15 +91,31 @@ export interface StateEffect {
   tokensDelta?: number;
   riskDelta?: number;
   affectionDelta?: Partial<Record<MainHeroineId, number>>;
+  bondDelta?: Partial<Record<MainHeroineId, number>>;
   setFlags?: Record<string, boolean>;
   dayDelta?: number;
   timeSlot?: TimeSlot;
+  activeRoute?: ActiveRouteId;
 }
 
 export interface ChoiceOption {
   id: string;
   text: string;
   hint?: string;
+  condition?: ConditionSpec;
+  disabledReason?: string;
+  effect?: StateEffect;
+  nextNodeId: string;
+  nextSceneId?: string;
+}
+
+export interface HubOption {
+  id: string;
+  heroineId: MainHeroineId;
+  title: string;
+  location: string;
+  preview: string;
+  tag?: string;
   condition?: ConditionSpec;
   disabledReason?: string;
   effect?: StateEffect;
@@ -93,8 +130,17 @@ export interface BranchRule {
   nextSceneId?: string;
 }
 
+export interface StoryMediaFields {
+  cgId?: string | null;
+  cgTransition?: 'fade' | 'flash';
+  bgmOverride?: string | null;
+  sfx?: string;
+  voicePriority?: 'p0' | 'p1';
+  unlockMessages?: PhoneMessage[];
+}
+
 export type StoryNode =
-  | {
+  | (StoryMediaFields & {
       id: string;
       type: 'narration';
       text: string;
@@ -103,8 +149,8 @@ export type StoryNode =
       effect?: StateEffect;
       nextNodeId?: string;
       nextSceneId?: string;
-    }
-  | {
+    })
+  | (StoryMediaFields & {
       id: string;
       type: 'dialogue';
       speaker: CharacterId;
@@ -115,8 +161,8 @@ export type StoryNode =
       effect?: StateEffect;
       nextNodeId?: string;
       nextSceneId?: string;
-    }
-  | {
+    })
+  | (StoryMediaFields & {
       id: string;
       type: 'thinking';
       speaker: 'deepseek';
@@ -129,8 +175,8 @@ export type StoryNode =
       effect?: StateEffect;
       nextNodeId?: string;
       nextSceneId?: string;
-    }
-  | {
+    })
+  | (StoryMediaFields & {
       id: string;
       type: 'choice';
       prompt: string;
@@ -138,16 +184,26 @@ export type StoryNode =
       backgroundId?: string;
       actors?: StageActor[];
       options: ChoiceOption[];
-    }
-  | {
+    })
+  | (StoryMediaFields & {
+      id: string;
+      type: 'hub';
+      title: string;
+      prompt: string;
+      remainingActions?: number;
+      backgroundId?: string;
+      actors?: StageActor[];
+      options: HubOption[];
+    })
+  | (StoryMediaFields & {
       id: string;
       type: 'branch';
       mode: 'first_match' | 'weighted_random';
       rules: BranchRule[];
       fallbackNodeId: string;
       fallbackSceneId?: string;
-    }
-  | {
+    })
+  | (StoryMediaFields & {
       id: string;
       type: 'ending';
       endingId: string;
@@ -155,9 +211,10 @@ export type StoryNode =
       title: string;
       subtitle: string;
       summary: string;
+      heroineId?: MainHeroineId | 'all';
       backgroundId?: string;
       actors?: StageActor[];
-    };
+    });
 
 export interface SceneScript {
   id: string;
@@ -195,4 +252,6 @@ export interface EndingMeta {
   title: string;
   subtitle: string;
   hint: string;
+  heroineId?: MainHeroineId | 'all';
+  cgId?: string;
 }

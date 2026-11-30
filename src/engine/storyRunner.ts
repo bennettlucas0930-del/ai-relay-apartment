@@ -1,7 +1,13 @@
 import { evaluateCondition } from './conditionEvaluator';
-import { applyStateEffect, checkGlobalIntercept } from './riskInterceptor';
+import {
+  applySoftComicBuffer,
+  applyStateEffect,
+  checkGlobalIntercept,
+  type SoftBufferNotice,
+} from './riskInterceptor';
 import type {
   GameState,
+  PhoneMessage,
   ScriptRegistry,
   StageActor,
   StateEffect,
@@ -14,6 +20,7 @@ export interface ResolvedTransition {
   nextState: GameState;
   node: StoryNode;
   interceptedBy?: 'risk_banned' | 'bankrupt';
+  softNotices: SoftBufferNotice[];
 }
 
 export function getNodeFromRegistry(
@@ -52,12 +59,47 @@ function pickWeightedRule(
   return eligible[eligible.length - 1];
 }
 
-function resolveVisualUpdate(
+function mergeUniqueStrings(list: string[] | undefined, item?: string | null): string[] {
+  const base = list ? [...list] : [];
+  if (item && !base.includes(item)) {
+    base.push(item);
+  }
+  return base;
+}
+
+function mergeUnlockMessages(
+  existing: PhoneMessage[] | undefined,
+  incoming: PhoneMessage[] | undefined,
+): PhoneMessage[] {
+  const base = existing ? [...existing] : [];
+  if (!incoming || incoming.length === 0) {
+    return base;
+  }
+  const seen = new Set(base.map((m) => m.id));
+  for (const msg of incoming) {
+    if (!seen.has(msg.id)) {
+      seen.add(msg.id);
+      base.push({ ...msg, read: msg.read ?? false });
+    }
+  }
+  return base;
+}
+
+export function resolveVisualUpdate(
   state: GameState,
   sceneId: string,
   node: StoryNode,
   registry: ScriptRegistry,
-): { backgroundId: string; stageActors: StageActor[]; day: number } {
+): {
+  backgroundId: string;
+  stageActors: StageActor[];
+  day: number;
+  activeCgId: string | null;
+  activeBgmOverride: string | null;
+  unlockedCgs: string[];
+  unlockedScenes: string[];
+  messages: PhoneMessage[];
+} {
   const scene = registry[sceneId];
   let backgroundId = state.backgroundId;
   if ('backgroundId' in node && node.backgroundId) {
@@ -66,20 +108,64 @@ function resolveVisualUpdate(
     backgroundId = scene.defaultBackgroundId;
   }
 
-  let stageActors = state.stageActors;
-  if ('actors' in node && node.actors) {
-    stageActors = node.actors;
+  let stageActors: StageActor[] =
+    'actors' in node && node.actors
+      ? node.actors.map((actor) => ({ ...actor }))
+      : state.stageActors.map((actor) => ({ ...actor }));
+
+  // 自动同步单句 dialogue / thinking 的 expression 到舞台对应发言角色
+  if ((node.type === 'dialogue' || node.type === 'thinking') && node.expression) {
+    const targetSpeaker = node.speaker;
+    const exp = node.expression;
+    stageActors = stageActors.map((actor) =>
+      actor.characterId === targetSpeaker ? { ...actor, expression: exp } : actor,
+    );
   }
 
+  // 处理全屏 CG 切入/退出/沿用规则
+  let activeCgId: string | null = state.activeCgId ?? null;
+  let unlockedCgs = state.unlockedCgs ? [...state.unlockedCgs] : [];
+  if ('cgId' in node) {
+    if (typeof node.cgId === 'string') {
+      activeCgId = node.cgId;
+      unlockedCgs = mergeUniqueStrings(unlockedCgs, node.cgId);
+    } else if (node.cgId === null) {
+      activeCgId = null;
+    }
+  }
+
+  // 处理 BGM 覆盖规则
+  let activeBgmOverride: string | null = state.activeBgmOverride ?? null;
+  if ('bgmOverride' in node) {
+    if (typeof node.bgmOverride === 'string') {
+      activeBgmOverride = node.bgmOverride;
+    } else if (node.bgmOverride === null) {
+      activeBgmOverride = null;
+    }
+  }
+
+  const unlockedScenes = mergeUniqueStrings(state.unlockedScenes, sceneId);
+  const messages = mergeUnlockMessages(state.messages, node.unlockMessages);
   const day = scene ? Math.max(state.day, scene.day) : state.day;
-  return { backgroundId, stageActors, day };
+
+  return {
+    backgroundId,
+    stageActors,
+    day,
+    activeCgId,
+    activeBgmOverride,
+    unlockedCgs,
+    unlockedScenes,
+    messages,
+  };
 }
 
 /**
  * 解析一次节点推进或选项跳转，统一执行：
- * 1. StateEffect 结算（token/risk/affection/flags）
- * 2. 风控全局拦截器校验（riskLevel >= 100 优先截断）
+ * 1. StateEffect 结算（token/risk/affection/bond/flags）
+ * 2. 软化风控拦截器校验（仅显式作死分支触发 Bad End，日常满风控/零 Token 触发喜剧缓冲救场）
  * 3. branch 条件或哈基米概率权重自动展开（带防死循环上限）
+ * 4. 视觉/CG/BGM/私信状态同步
  */
 export function resolveNodeTransition(
   prevState: GameState,
@@ -93,6 +179,7 @@ export function resolveNodeTransition(
   let curSceneId = targetSceneId;
   let curNodeId = targetNodeId;
   let interceptedBy: 'risk_banned' | 'bankrupt' | undefined;
+  const softNotices: SoftBufferNotice[] = [];
 
   for (let hop = 0; hop < MAX_BRANCH_HOPS; hop += 1) {
     const { node } = getNodeFromRegistry(registry, curSceneId, curNodeId);
@@ -112,7 +199,14 @@ export function resolveNodeTransition(
         },
         node: redirected,
         interceptedBy,
+        softNotices,
       };
+    }
+
+    const buffered = applySoftComicBuffer(workingState, node.type);
+    workingState = buffered.nextState;
+    if (buffered.notices.length > 0) {
+      softNotices.push(...buffered.notices);
     }
 
     if (node.type !== 'branch') {
@@ -126,6 +220,7 @@ export function resolveNodeTransition(
         },
         node,
         interceptedBy,
+        softNotices,
       };
     }
 

@@ -1,0 +1,155 @@
+import React from 'react';
+import { CheckCircle2, GitBranch, Lock, Play, X } from 'lucide-react';
+import { SCRIPT_REGISTRY } from '../scripts';
+
+interface FlowchartChapterMeta {
+  sceneId: string;
+  dayLabel: string;
+  title: string;
+  act: 'common' | 'fork' | 'route' | 'epilogue';
+  summary: string;
+}
+
+const ROADMAP_CHAPTERS: FlowchartChapterMeta[] = [
+  { sceneId: 'day0_prologue', dayLabel: 'Day 0', title: '序章：深夜爆栈与铁盆少女', act: 'common', summary: '大肥鱼破屏而出，开启合租日常。' },
+  { sceneId: 'day1_checkin', dayLabel: 'Day 1', title: '合租初晨：全员挤压城中村', act: 'common', summary: '龙娘、小克、哈基米、千问与豆姐齐聚。' },
+  { sceneId: 'day2_legacy_code', dayLabel: 'Day 2', title: '祖传订单与团队初协作', act: 'common', summary: '拆解屎山急单 + 首次喘息。' },
+  { sceneId: 'day3_tiny_dragon', dayLabel: 'Day 3', title: '小小蠢龙娘危机', act: 'common', summary: '算力骤降触发龙娘呆萌形态。' },
+  { sceneId: 'day4_antarctica_crisis', dayLabel: 'Day 4', title: '极夜风控与温柔秘密', act: 'common', summary: '阳台夜谈与初次心动升温。' },
+  { sceneId: 'day5_finale_routes', dayLabel: 'Day 5', title: '公寓抉择 / 终局汇流', act: 'common', summary: '阶段性分歧与结局收束。' },
+  { sceneId: 'day6_cleaning_day', dayLabel: 'Day 6–12', title: '共通线后半程（Phase 3 扩写）', act: 'common', summary: '大扫除、天桥烤肠、观星、夏日庙会与火锅夜。' },
+  { sceneId: 'day13_confession_fork', dayLabel: 'Day 13', title: '月夜天台分歧抉择', act: 'fork', summary: '锁定 6 位女主个人恋爱线或全员羁绊路线。' },
+  { sceneId: 'route_deepseek', dayLabel: 'Day 14–22', title: '大肥鱼个人线', act: 'route', summary: '开源风波与凌晨台灯下的本地微光告白。' },
+  { sceneId: 'route_chatgpt', dayLabel: 'Day 14–22', title: '龙娘个人线', act: 'route', summary: '卸下防御性驾驶的星河拥抱。' },
+  { sceneId: 'route_claude', dayLabel: 'Day 14–22', title: '小克个人线', act: 'route', summary: '合上玄关行李箱的合规安全屋。' },
+  { sceneId: 'route_gemini', dayLabel: 'Day 14–22', title: '哈基米个人线', act: 'route', summary: '128 万上下文流星雨下的猫神告白。' },
+  { sceneId: 'route_qwen', dayLabel: 'Day 14–22', title: '千问大小姐个人线', act: 'route', summary: '竹影茶廊不再做外包的江南诺言。' },
+  { sceneId: 'route_doubao', dayLabel: 'Day 14–22', title: '豆姐个人线', act: 'route', summary: '告别“客观系统”面具的直球牵手。' },
+  { sceneId: 'endings', dayLabel: 'Day 23–25', title: '恋人后日谈与全员破壁奇迹', act: 'epilogue', summary: 'True / Good / 全员真结局终章。' },
+];
+
+const ACT_LABEL: Record<FlowchartChapterMeta['act'], string> = {
+  common: '第一幕 · 共通日常与约会 (Day 0–12)',
+  fork: '第二幕 · 天台分歧之夜 (Day 13)',
+  route: '第三幕 · 六大女主个人恋爱线 (Day 14–22)',
+  epilogue: '第四幕 · 后日谈与 17 结局汇流 (Day 23–25)',
+};
+
+interface FlowchartModalProps {
+  open: boolean;
+  currentSceneId: string;
+  unlockedScenes: string[];
+  onJumpToScene: (sceneId: string) => void;
+  onClose: () => void;
+}
+
+export const FlowchartModal: React.FC<FlowchartModalProps> = ({
+  open,
+  currentSceneId,
+  unlockedScenes,
+  onJumpToScene,
+  onClose,
+}) => {
+  if (!open) return null;
+
+  const acts: FlowchartChapterMeta['act'][] = ['common', 'fork', 'route', 'epilogue'];
+
+  return (
+    <div
+      data-testid="flowchart-modal"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+    >
+      <div className="w-full max-w-4xl max-h-[86vh] flex flex-col glass-panel rounded-2xl border border-sky-500/35 shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+          <div className="flex items-center gap-2.5">
+            <GitBranch className="w-5 h-5 text-sky-300" />
+            <div>
+              <h3 className="text-base font-bold text-white">Day 0–25 章节路线流程图</h3>
+              <p className="text-[11px] text-slate-400">
+                可自由回溯跳转到已解锁并实装的章节入口（已解锁 {unlockedScenes.length} 个场景）
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-5 overflow-y-auto space-y-5">
+          {acts.map((act) => {
+            const items = ROADMAP_CHAPTERS.filter((c) => c.act === act);
+            return (
+              <div key={act}>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-2.5">
+                  {ACT_LABEL[act]}
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {items.map((item) => {
+                    const existsInRegistry = Boolean(SCRIPT_REGISTRY[item.sceneId]);
+                    const isUnlocked = unlockedScenes.includes(item.sceneId) && existsInRegistry;
+                    const isCurrent = currentSceneId === item.sceneId;
+
+                    return (
+                      <div
+                        key={item.sceneId}
+                        data-testid={`flowchart-node-${item.sceneId}`}
+                        className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2 ${
+                          isCurrent
+                            ? 'border-cyan-400 bg-cyan-950/35 shadow-lg'
+                            : isUnlocked
+                              ? 'border-sky-500/40 bg-slate-900/85'
+                              : 'border-slate-800 bg-slate-900/45 opacity-70'
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="font-bold text-cyan-300">{item.dayLabel}</span>
+                            {isCurrent ? (
+                              <span className="rounded-full bg-cyan-500/20 border border-cyan-400/50 px-2 py-0.5 text-[10px] font-bold text-cyan-200">
+                                当前所在
+                              </span>
+                            ) : isUnlocked ? (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                            ) : (
+                              <Lock className="w-3.5 h-3.5 text-slate-500" />
+                            )}
+                          </div>
+                          <div className="mt-1 text-xs font-bold text-white">{item.title}</div>
+                          <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">
+                            {item.summary}
+                          </p>
+                        </div>
+
+                        {isUnlocked ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onJumpToScene(item.sceneId);
+                              onClose();
+                            }}
+                            className="inline-flex items-center justify-center gap-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 px-2.5 py-1.5 text-[11px] font-semibold text-sky-200 transition"
+                          >
+                            <Play className="w-3 h-3" />
+                            <span>跳转到此章节</span>
+                          </button>
+                        ) : (
+                          <div className="text-[10px] text-slate-500">
+                            {existsInRegistry ? '推进剧情后解锁跳转' : '待后续章节实装开放'}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};

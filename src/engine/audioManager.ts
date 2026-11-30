@@ -25,14 +25,19 @@ export type BgmTrackId =
   | 'daily_apartment'
   | 'crisis_shishan'
   | 'sweet_ending'
-  | 'risk_alarm';
+  | 'risk_alarm'
+  | (string & {});
+
+export type SfxKind = 'click' | 'choice' | 'alert' | 'chime' | 'heart' | 'camera' | (string & {});
 
 class GalAudioManager {
   private bgmAudio: HTMLAudioElement | null = null;
   private voiceAudio: HTMLAudioElement | null = null;
-  private currentBgmId: BgmTrackId | null = null;
+  private currentBgmId: string | null = null;
+  private lastVoiceUrl: string | null = null;
   private settings: AudioChannelSettings = { ...DEFAULT_AUDIO_SETTINGS };
   private isVoicePlaying = false;
+  private voiceEndListeners = new Set<() => void>();
   private sfxCtx: AudioContext | null = null;
   private unlocked = false;
   private fadeTimer: number | null = null;
@@ -96,6 +101,27 @@ class GalAudioManager {
     }
   }
 
+  private notifyVoiceEnd() {
+    for (const cb of this.voiceEndListeners) {
+      try {
+        cb();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  public isVoiceActive(): boolean {
+    return this.isVoicePlaying;
+  }
+
+  public subscribeVoiceEnd(cb: () => void): () => void {
+    this.voiceEndListeners.add(cb);
+    return () => {
+      this.voiceEndListeners.delete(cb);
+    };
+  }
+
   public playBgm(trackId: BgmTrackId) {
     if (typeof Audio === 'undefined') return;
     if (this.currentBgmId === trackId && this.bgmAudio) {
@@ -142,6 +168,7 @@ class GalAudioManager {
   }
 
   public stopVoice() {
+    const wasPlaying = this.isVoicePlaying;
     this.isVoicePlaying = false;
     if (this.voiceAudio) {
       try {
@@ -153,10 +180,14 @@ class GalAudioManager {
       this.voiceAudio = null;
     }
     this.applyVolumes();
+    if (wasPlaying) {
+      this.notifyVoiceEnd();
+    }
   }
 
   public playVoice(url?: string) {
     this.stopVoice();
+    this.lastVoiceUrl = url ?? null;
     if (!url || typeof Audio === 'undefined') return;
     const vol = this.effectiveVoiceVol();
     const audio = new Audio(url);
@@ -169,6 +200,7 @@ class GalAudioManager {
       if (this.voiceAudio === audio) {
         this.isVoicePlaying = false;
         this.applyVolumes();
+        this.notifyVoiceEnd();
       }
     };
     audio.addEventListener('ended', finish, { once: true });
@@ -176,7 +208,13 @@ class GalAudioManager {
     audio.play().catch(finish);
   }
 
-  public playSfx(kind: 'click' | 'choice' | 'alert' = 'click') {
+  public replayVoice() {
+    if (this.lastVoiceUrl) {
+      this.playVoice(this.lastVoiceUrl);
+    }
+  }
+
+  public playSfx(kind: SfxKind = 'click') {
     const vol = this.effectiveSfxVol();
     if (vol <= 0 || typeof window === 'undefined') return;
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -193,21 +231,25 @@ class GalAudioManager {
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(520, now);
         osc.frequency.exponentialRampToValueAtTime(240, now + 0.18);
-      } else if (kind === 'choice') {
+      } else if (kind === 'choice' || kind === 'heart') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(620, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.09);
+      } else if (kind === 'chime' || kind === 'camera') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
       } else {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(740, now);
         osc.frequency.exponentialRampToValueAtTime(520, now + 0.045);
       }
       gain.gain.setValueAtTime(vol * 0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + (kind === 'alert' ? 0.2 : 0.08));
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (kind === 'alert' ? 0.2 : 0.09));
       osc.connect(gain);
       gain.connect(this.sfxCtx.destination);
       osc.start(now);
-      osc.stop(now + (kind === 'alert' ? 0.22 : 0.09));
+      osc.stop(now + (kind === 'alert' ? 0.22 : 0.1));
     } catch {
       // ignore WebAudio restrictions in headless envs
     }

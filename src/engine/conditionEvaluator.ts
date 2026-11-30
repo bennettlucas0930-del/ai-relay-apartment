@@ -57,6 +57,22 @@ export function evaluateCondition(
     }
   }
 
+  if (condition.bondMin) {
+    for (const [heroineId, minVal] of Object.entries(condition.bondMin) as [
+      MainHeroineId,
+      number | undefined,
+    ][]) {
+      const currentBond = state.bondRank?.[heroineId] ?? 0;
+      if (minVal !== undefined && currentBond < minVal) {
+        const charName = CHARACTERS[heroineId]?.alias.split(' / ')[0] ?? heroineId;
+        return {
+          ok: false,
+          reason: `${charName} 羁绊等级不足（需要 ≥ ${minVal}，当前 ${currentBond}）`,
+        };
+      }
+    }
+  }
+
   if (condition.requiredFlags) {
     for (const flag of condition.requiredFlags) {
       if (!state.flags[flag]) {

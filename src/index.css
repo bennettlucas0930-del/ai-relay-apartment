@@ -24,3 +24,31 @@
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(9, 14, 29, 0.94) 100%);
   backdrop-filter: blur(14px);
 }
+
+@keyframes cgFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cgWhiteFlash {
+  0% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-cg-fade {
+  animation: cgFadeIn 0.55s ease-out forwards;
+}
+
+.animate-cg-flash {
+  animation: cgWhiteFlash 0.65s ease-out forwards;
+}

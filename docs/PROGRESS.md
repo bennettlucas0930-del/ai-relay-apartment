@@ -1,6 +1,6 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 1（`P1.1`、`P1.2`、`P1.4` 与 19 张 `1280×720` 复合占位 CG）已完成 → **下一步精确入口**：进入 **Phase 2 (`P2.1` Galgame 引擎骨架与 QoL 升级)**
+> **当前所在阶段**：Phase 2（`P2.1`–`P2.4` Galgame 引擎骨架、软化风控、CG 舞台与回想画廊、FreeActionHub、手机私信、流程图、QoL 与 V2 存档迁移）已完成 → **下一步精确入口**：进入 **Phase 3 (`P3.1` 扩写 Day 0–4 与 Hub #1–#2 共通线长篇剧本)**
 > **当前阻塞点**：`generate_image` 处于约 4 小时 429 冷却期，真实七头身 AI 精绘 Event CG 替换（原 `P1.3`）已顺延至 **Phase 6.5**；当前已在 `public/assets/cg/` 备齐 19 张 `1280×720` `.webp` 复合占位 CG，Phase 2–5 全路径磁盘无 404 阻塞。（另：`claude_sad` 已由 `generate_image` 重新生成并完成刘海遮罩对齐；`gemini`/`qwen`/`doubao` 12 张差分已精修完成，全员 30 张主/差分立绘均为 `512x640 RGBA` 干净透明 PNG，且已清理 `chatgpt_mini.png` 与 `grok.png` 的封闭白洞与白边）
 
 ---
@@ -26,10 +26,10 @@
 - [x] P1.4 更新 [src/data/characters.ts](file:///d:/antigravity/ai-relay-apartment/src/data/characters.ts)（接入 6 女主 24 张差分映射、将 `qwen` 与 `doubao` 升格为 `main_heroine` 并修正 `qwen`“和风”错误描述与 `doubao` 人设）、对齐 `src/types/game.ts` / `src/scripts/index.ts` / `CharacterRenderer.tsx` / `CharacterCodexModal.tsx` 最小类型与初始好感，并新建 [src/data/cgManifest.ts](file:///d:/antigravity/ai-relay-apartment/src/data/cgManifest.ts)，通过 `tsc` / `build` / `test` 后 `git commit`
 
 ## Phase 2：Galgame 引擎骨架升级（先骨架验证闭环）
-- [ ] P2.1 升级 `src/types/game.ts`（6 女主 `MainHeroineId`、`sad` 表情、`cgId?: string | null`、`bgmOverride?: string | null`、画廊/Hub 支持）与 `useGameStore.ts`（V1.0 存档向后兼容迁移 + `unlockedCgs`）
-- [ ] P2.2 修复 `storyRunner.ts` 与 `Stage.tsx` 单句 `expression` 未同步至舞台角色的缺陷；实现 `Stage.tsx` 全屏 CG 切换渲染、纯享隐藏文本框按钮、`App.tsx` 的 `bgmOverride` 优先级，新建 `CgGalleryModal.tsx` 与 `FreeActionHub.tsx`
-- [ ] P2.3 升级 `CharacterCodexModal.tsx`、`TitleScreen.tsx` 与 `scripts/` 目录分片结构；编写剧本指标审计工具（汉字数 / 节点数 / 选择数 / 结局数）
-- [ ] P2.4 用 5–10 句极简测试脚本跑通 CG、6 人好感、表情切换与 Hub 跳转闭环，通过 `tsc` / `build` / `vitest` 后 `git commit`
+- [x] P2.1 升级 `src/types/game.ts`（`hub` 自由活动节点、`cgId?: string | null`、`cgTransition`、`bgmOverride?: string | null`、`sfx`、`voicePriority`、`unlockMessages`、`bondRank`、`messages`、`readNodeKeys`、`activeRoute`）与 `useGameStore.ts`（18 存档槽 + 快速存取 + `persist` `version: 2` V1.0 向后兼容迁移与容错）
+- [x] P2.2 修复 `storyRunner.ts` 与 `Stage.tsx` 单句 `expression` 未同步至舞台角色的缺陷；软化 `riskInterceptor.ts` 日常喜剧救场缓冲；实现 `Stage.tsx` 全屏 CG 切换渲染、`DialogueBox.tsx` 已读跳过 / 右键或 `H` 隐藏 UI / 语音重播 / Auto 等待语音播完、`App.tsx` `bgmOverride` 优先级
+- [x] P2.3 新建 `FreeActionHub.tsx`、`CgGalleryModal.tsx`、`PhoneChatModal.tsx`、`FlowchartModal.tsx`、`AffectionToast.tsx`；升级 `CharacterCodexModal.tsx`（6 女主 + 2 挚友）、`TopHud.tsx`、`TitleScreen.tsx`、`scripts/generate_voices.py`（`rglob` + 括号平衡解析 + `--priority p0` + `16kHz mono libvorbis q1`）与 `scripts/audit_story.mjs`
+- [x] P2.4 整理 `src/scripts/{common,routes,epilogues}/` 模块化兼容层，在 `storyEngine.test.ts` 用 7 节点极简闭环测试跑通表情同步/thinking/hub/CG进退/bgmOverride/私信/ending，同步软化风控、V1.0 迁移、图连通与 30 立绘/19 CG 校验，通过 `tsc` / `build` / `vitest` / `audit_story.mjs` 后 `git commit`
 
 ## Phase 3：共通线（Day 0–12 + 8 次自由活动 Hub）长篇剧本填充
 - [ ] P3.1 扩写 Day 0 – Day 4（破壁入住、抢米饭、初阶磨合、豆包早市约会与 Hub #1–#2）

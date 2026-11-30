@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """Offline @冬冰 AI-girl voice pre-generator using Fish Island's GPT-SoVITS/Edge-TTS pipeline.
 
-Scans all `src/scripts/*.ts` dialogue & thinking nodes, synthesizes lines locally once,
-encodes compact `.ogg` files into `public/audio/voices/<sceneId>/<nodeId>.ogg`,
-and writes `src/data/voiceManifest.ts`. Re-running skips existing `.ogg` files.
+Recursively scans `src/scripts/**/*.ts` dialogue & thinking nodes via brace-balanced parsing,
+synthesizes lines locally once, encodes compact `.ogg` files (`16kHz mono libvorbis q1`)
+into `public/audio/voices/<sceneId>/<nodeId>.ogg`, and writes `src/data/voiceManifest.ts`.
 """
 from __future__ import annotations
 
+import argparse
 import asyncio
 import hashlib
 import json
@@ -21,8 +22,6 @@ from typing import Optional
 FISH_ISLAND_ROOT = r"D:\deepseek\fish-island"
 if FISH_ISLAND_ROOT not in sys.path:
     sys.path.insert(0, FISH_ISLAND_ROOT)
-
-from server.characters import synthesize_character_tts  # noqa: E402
 
 PROJECT_DIR = Path(r"d:\antigravity\ai-relay-apartment")
 SCRIPTS_DIR = PROJECT_DIR / "src" / "scripts"
@@ -46,51 +45,164 @@ SPEAKER_MAP = {
 def clean_spoken_text(raw: str) -> str:
     txt = re.sub(r"（[^）]{1,24}）", "", raw or "")
     txt = re.sub(r"\([^)]{1,24}\)", "", txt)
-    txt = re.sub(r"[🖐️😡🤚🍚🥣✨💖😏💦😳💢💤⚡📘📋🐱🐉🐟]", "", txt)
+    txt = re.sub(r"[🖐️😡🤚🍚🥣✨💖😏💦😳💢💤⚡📘📋🐱🐉🐟🪭🥟]", "", txt)
     txt = txt.replace("\\n", " ").replace("……", "，")
     txt = re.sub(r"\s+", " ", txt).strip()
     return txt[:118]
 
 
+def _extract_top_level_node_blocks(src: str) -> list[str]:
+    """Extract top-level `{ ... }` objects inside the `nodes: [ ... ]` array safely."""
+    m = re.search(r"\bnodes\s*:\s*\[", src)
+    if not m:
+        return []
+    i = m.end()
+    n = len(src)
+    blocks: list[str] = []
+
+    in_single = False
+    in_double = False
+    in_template = False
+    in_line_comment = False
+    in_block_comment = False
+    array_depth = 1
+    brace_depth = 0
+    block_start = -1
+
+    while i < n and array_depth > 0:
+        ch = src[i]
+        nxt = src[i + 1] if i + 1 < n else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                in_line_comment = False
+            i += 1
+            continue
+
+        if in_block_comment:
+            if ch == "*" and nxt == "/":
+                in_block_comment = False
+                i += 2
+                continue
+            i += 1
+            continue
+
+        if in_single:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == "'":
+                in_single = False
+            i += 1
+            continue
+
+        if in_double:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+            i += 1
+            continue
+
+        if in_template:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == "`":
+                in_template = False
+            i += 1
+            continue
+
+        if ch == "/" and nxt == "/":
+            in_line_comment = True
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            in_block_comment = True
+            i += 2
+            continue
+        if ch == "'":
+            in_single = True
+            i += 1
+            continue
+        if ch == '"':
+            in_double = True
+            i += 1
+            continue
+        if ch == "`":
+            in_template = True
+            i += 1
+            continue
+
+        if brace_depth == 0:
+            if ch == "[":
+                array_depth += 1
+            elif ch == "]":
+                array_depth -= 1
+            elif ch == "{":
+                brace_depth = 1
+                block_start = i
+        else:
+            if ch == "{":
+                brace_depth += 1
+            elif ch == "}":
+                brace_depth -= 1
+                if brace_depth == 0 and block_start >= 0:
+                    blocks.append(src[block_start : i + 1])
+                    block_start = -1
+        i += 1
+
+    return blocks
+
+
+def _extract_string_field(body: str, field_name: str) -> str:
+    pattern = re.compile(
+        rf"\b{re.escape(field_name)}\s*:\s*(?:\n\s*)?(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"|`((?:[^`\\]|\\.)*)`)",
+        re.DOTALL,
+    )
+    m = pattern.search(body)
+    if not m:
+        return ""
+    for g in (m.group(1), m.group(2), m.group(3)):
+        if g is not None:
+            return g
+    return ""
+
+
 def extract_lines_from_scripts() -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    scene_id_pattern = re.compile(r"\bid:\s*'([^']+)'\s*,\s*chapterTitle:")
-    # Match each StoryNode entry cleanly from `id: '...'` to the next node's `id:` or end of array
-    node_start_re = re.compile(r"\{\s*\n\s*id:\s*'([^']+)'\s*,\s*\n\s*type:\s*'(dialogue|thinking)'\s*,")
+    scene_id_pattern = re.compile(r"\bid\s*:\s*'([^']+)'\s*,\s*(?:\n\s*)?chapterTitle\s*:")
 
-    for ts_file in sorted(SCRIPTS_DIR.glob("*.ts")):
-        if ts_file.name == "index.ts":
+    for ts_file in sorted(SCRIPTS_DIR.rglob("*.ts")):
+        if ts_file.name == "index.ts" or ts_file.name.endswith(".test.ts"):
             continue
         src = ts_file.read_text(encoding="utf-8").replace("\r\n", "\n")
         scene_m = scene_id_pattern.search(src)
         if not scene_m:
             continue
         scene_id = scene_m.group(1)
-        matches = list(node_start_re.finditer(src))
-        for idx, m in enumerate(matches):
-            nid = m.group(1)
-            ntype = m.group(2)
-            end_pos = matches[idx + 1].start() if idx + 1 < len(matches) else len(src)
-            body = src[m.end() : end_pos]
-            # Clip at the closing of this node object (newline + 4 spaces + },)
-            close_m = re.search(r"\n    \},", body)
-            if close_m:
-                body = body[: close_m.start()]
-            sp_m = re.search(r"speaker:\s*'([^']+)'", body)
+
+        for body in _extract_top_level_node_blocks(src):
+            id_m = re.search(r"\bid\s*:\s*'([^']+)'", body)
+            type_m = re.search(r"\btype\s*:\s*'(dialogue|thinking)'", body)
+            if not id_m or not type_m:
+                continue
+
+            nid = id_m.group(1)
+            ntype = type_m.group(1)
+            sp_m = re.search(r"\bspeaker\s*:\s*'([^']+)'", body)
             if not sp_m:
                 continue
             speaker = sp_m.group(1)
             if speaker in ("player", "narrator"):
                 continue
+
+            prio_m = re.search(r"\bvoicePriority\s*:\s*'(p0|p1)'", body)
+            priority = prio_m.group(1) if prio_m else "p1"
+
             txt_field = "replyText" if ntype == "thinking" else "text"
-            txt_m = re.search(
-                rf"{txt_field}:\s*(?:\n\s*)?(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")",
-                body,
-                re.DOTALL,
-            )
-            if not txt_m:
-                continue
-            raw_text = txt_m.group(1) if txt_m.group(1) is not None else (txt_m.group(2) or "")
+            raw_text = _extract_string_field(body, txt_field)
             spoken = clean_spoken_text(raw_text)
             if spoken:
                 items.append(
@@ -99,6 +211,7 @@ def extract_lines_from_scripts() -> list[dict[str, str]]:
                         "scene_id": scene_id,
                         "node_id": nid,
                         "speaker": speaker,
+                        "priority": priority,
                         "text": spoken,
                     }
                 )
@@ -113,11 +226,10 @@ def wav_to_ogg(wav_bytes: bytes, out_ogg: Path, *, pitch_up: bool = False):
     try:
         cmd = ["ffmpeg", "-y", "-i", tmp_wav]
         if pitch_up:
-            # Tiny dumb dragon higher cute pitch while keeping natural tempo
-            cmd += ["-af", "asetrate=32000*1.16,aresample=24000,atempo=0.86"]
+            cmd += ["-af", "asetrate=32000*1.16,aresample=16000,atempo=0.86"]
         else:
-            cmd += ["-ar", "24000"]
-        cmd += ["-c:a", "libvorbis", "-q:a", "3", str(out_ogg)]
+            cmd += ["-ar", "16000"]
+        cmd += ["-ac", "1", "-c:a", "libvorbis", "-q:a", "1", str(out_ogg)]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     finally:
         try:
@@ -126,13 +238,24 @@ def wav_to_ogg(wav_bytes: bytes, out_ogg: Path, *, pitch_up: bool = False):
             pass
 
 
-async def run_batch(scene_filter: Optional[str] = None):
+async def run_batch(
+    scene_filter: Optional[str] = None,
+    priority_filter: str = "all",
+    dry_run: bool = False,
+):
     items = extract_lines_from_scripts()
+    target_items = items
     if scene_filter:
         allowed = {s.strip() for s in scene_filter.split(",") if s.strip()}
-        target_items = [it for it in items if it["scene_id"] in allowed]
-    else:
-        target_items = items
+        target_items = [it for it in target_items if it["scene_id"] in allowed]
+    if priority_filter in ("p0", "p1"):
+        target_items = [it for it in target_items if it["priority"] == priority_filter]
+
+    if dry_run:
+        print(f"DRY_RUN total_scanned={len(items)} target_filtered={len(target_items)} priority={priority_filter}")
+        return
+
+    from server.characters import synthesize_character_tts  # noqa: E402
 
     VOICES_DIR.mkdir(parents=True, exist_ok=True)
     hash_index: dict[str, str] = {}
@@ -168,7 +291,6 @@ async def run_batch(scene_filter: Optional[str] = None):
 
     CACHE_INDEX.write_text(json.dumps(hash_index, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Always emit manifest covering ALL existing .ogg files on disk
     manifest_entries: dict[str, str] = {}
     for it in items:
         ogg_path = VOICES_DIR / it["scene_id"] / f"{it['node_id']}.ogg"
@@ -186,6 +308,17 @@ async def run_batch(scene_filter: Optional[str] = None):
     print(f"DONE generated={generated} skipped={skipped} failed={failed} manifest_total={len(manifest_entries)}")
 
 
+def main():
+    parser = argparse.ArgumentParser(description="Offline voice pre-generator for AI Relay Apartment.")
+    parser.add_argument("scene_pos", nargs="?", default=None, help="Optional comma-separated scene IDs")
+    parser.add_argument("--scene", default=None, help="Optional comma-separated scene IDs")
+    parser.add_argument("--priority", choices=["all", "p0", "p1"], default="all", help="Voice priority filter")
+    parser.add_argument("--dry-run", action="store_true", help="Scan scripts and print counts without TTS")
+    args = parser.parse_args()
+
+    scene_filter = args.scene or args.scene_pos
+    asyncio.run(run_batch(scene_filter=scene_filter, priority_filter=args.priority, dry_run=args.dry_run))
+
+
 if __name__ == "__main__":
-    arg_scene = sys.argv[1] if len(sys.argv) > 1 else None
-    asyncio.run(run_batch(arg_scene))
+    main()

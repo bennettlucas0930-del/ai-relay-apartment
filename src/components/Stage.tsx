@@ -1,14 +1,20 @@
 import React from 'react';
 import { BACKGROUNDS } from '../data/backgrounds';
+import { CG_BY_ID } from '../data/cgManifest';
 import { CharacterRenderer } from './CharacterRenderer';
-import type { CharacterId, GameState, StageActor } from '../types/game';
+import type { CharacterId, ExpressionId, GameState, StageActor } from '../types/game';
 
 interface StageProps {
   backgroundId: string;
   actors: StageActor[];
   activeSpeaker?: CharacterId;
+  speakerExpression?: ExpressionId;
   hasThinking?: boolean;
   gameState: GameState;
+  activeCgId?: string | null;
+  cgTransition?: 'fade' | 'flash';
+  uiHidden?: boolean;
+  onRestoreUi?: () => void;
 }
 
 const SLOT_ORDER: Record<StageActor['slot'], string> = {
@@ -34,17 +40,32 @@ export const Stage: React.FC<StageProps> = ({
   backgroundId,
   actors,
   activeSpeaker,
+  speakerExpression,
   hasThinking = false,
   gameState,
+  activeCgId,
+  cgTransition = 'fade',
+  uiHidden = false,
+  onRestoreUi,
 }) => {
   const bg = BACKGROUNDS[backgroundId] ?? BACKGROUNDS.midnight_room;
   const effectiveSpeaker = activeSpeaker
     ? resolveEffectiveActorId(activeSpeaker, gameState)
     : undefined;
 
+  const resolvedCgId = activeCgId ?? gameState.activeCgId ?? null;
+  const activeCg = resolvedCgId ? CG_BY_ID[resolvedCgId] : undefined;
+
   return (
     <div
-      className={`relative w-full h-full overflow-hidden bg-gradient-to-b ${bg.gradientClass} transition-colors duration-700`}
+      onClick={() => {
+        if (uiHidden && onRestoreUi) {
+          onRestoreUi();
+        }
+      }}
+      className={`relative w-full h-full overflow-hidden bg-gradient-to-b ${bg.gradientClass} transition-colors duration-700 ${
+        uiHidden ? 'cursor-pointer' : ''
+      }`}
     >
       {/* 精绘二次元场景背景图 */}
       <img
@@ -56,43 +77,100 @@ export const Stage: React.FC<StageProps> = ({
       />
 
       {/* 暗角与底部对话可读性渐层遮罩 */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(2,6,23,0.45) 0%, rgba(2,6,23,0.08) 38%, rgba(2,6,23,0.55) 78%, rgba(2,6,23,0.88) 100%)',
-        }}
-      />
+      {!activeCg && (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(2,6,23,0.45) 0%, rgba(2,6,23,0.08) 38%, rgba(2,6,23,0.55) 78%, rgba(2,6,23,0.88) 100%)',
+          }}
+        />
+      )}
 
-      {/* 场景徽标 */}
-      <div className="absolute top-16 left-4 sm:left-6 z-10 pointer-events-none">
-        <div className="inline-flex items-center gap-2 rounded-lg border border-slate-500/40 bg-slate-950/75 px-3 py-1 backdrop-blur-md shadow">
-          <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-          <span className="text-xs font-medium text-slate-100">{bg.name}</span>
-          <span className="hidden sm:inline text-[11px] text-slate-300/90">· {bg.subtitle}</span>
+      {/* 场景徽标（纯享模式下自动隐藏） */}
+      {!uiHidden && !activeCg && (
+        <div className="absolute top-16 left-4 sm:left-6 z-10 pointer-events-none">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-slate-500/40 bg-slate-950/75 px-3 py-1 backdrop-blur-md shadow">
+            <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="text-xs font-medium text-slate-100">{bg.name}</span>
+            <span className="hidden sm:inline text-[11px] text-slate-300/90">· {bg.subtitle}</span>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* 角色舞台站位区（同屏支持 1–3 人，高亮发言者；thinking 展开时自动上抬避让名牌） */}
-      <div
-        className={`relative z-10 h-full w-full flex items-end justify-center gap-3 sm:gap-10 px-4 transition-all duration-300 ${
-          hasThinking ? 'pb-72 sm:pb-76' : 'pb-48 sm:pb-52'
-        }`}
-      >
-        {actors.slice(0, 3).map((actor) => {
-          const effId = resolveEffectiveActorId(actor.characterId, gameState);
-          const isSpeaking = Boolean(effectiveSpeaker && effectiveSpeaker === effId);
-          return (
-            <div key={`${actor.characterId}-${actor.slot}`} className={SLOT_ORDER[actor.slot]}>
-              <CharacterRenderer
-                characterId={effId}
-                expression={effId === 'chatgpt_mini' ? 'panic' : actor.expression}
-                isSpeaking={isSpeaking}
-              />
+      {/* 全屏 Event CG 演出层（激活时平滑覆盖舞台立绘） */}
+      {activeCg ? (
+        <div
+          key={activeCg.id}
+          data-testid="stage-cg-layer"
+          data-cg-id={activeCg.id}
+          className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950 animate-cg-fade"
+        >
+          <img
+            src={activeCg.imagePath}
+            alt={activeCg.title}
+            draggable={false}
+            className="w-full h-full object-cover object-center select-none"
+          />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: uiHidden
+                ? 'linear-gradient(180deg, rgba(2,6,23,0.08) 0%, rgba(2,6,23,0) 60%, rgba(2,6,23,0.22) 100%)'
+                : 'linear-gradient(180deg, rgba(2,6,23,0.45) 0%, rgba(2,6,23,0.04) 35%, rgba(2,6,23,0.35) 72%, rgba(2,6,23,0.82) 100%)',
+            }}
+          />
+          {cgTransition === 'flash' && (
+            <div className="absolute inset-0 bg-white pointer-events-none animate-cg-flash" />
+          )}
+          {!uiHidden && (
+            <div className="absolute top-16 left-4 sm:left-6 z-20 pointer-events-none">
+              <div className="inline-flex items-center gap-2 rounded-lg border border-pink-400/50 bg-slate-950/80 px-3 py-1 backdrop-blur-md shadow-lg">
+                <span className="h-2 w-2 rounded-full bg-pink-400 animate-ping" />
+                <span className="text-xs font-bold text-pink-200">EVENT CG · {activeCg.title}</span>
+              </div>
             </div>
-          );
-        })}
-      </div>
+          )}
+        </div>
+      ) : (
+        /* 角色舞台站位区（同屏支持 1–3 人，高亮发言者；thinking 展开时自动上抬避让名牌） */
+        <div
+          className={`relative z-10 h-full w-full flex items-end justify-center gap-3 sm:gap-10 px-4 transition-all duration-300 ${
+            uiHidden ? 'pb-8 sm:pb-12' : hasThinking ? 'pb-72 sm:pb-76' : 'pb-48 sm:pb-52'
+          }`}
+        >
+          {actors.slice(0, 3).map((actor) => {
+            const effId = resolveEffectiveActorId(actor.characterId, gameState);
+            const isSpeaking = Boolean(effectiveSpeaker && effectiveSpeaker === effId);
+            const resolvedExpression =
+              effId === 'chatgpt_mini'
+                ? 'panic'
+                : isSpeaking && speakerExpression && actor.characterId === activeSpeaker
+                  ? speakerExpression
+                  : actor.expression;
+
+            return (
+              <div key={`${actor.characterId}-${actor.slot}`} className={SLOT_ORDER[actor.slot]}>
+                <CharacterRenderer
+                  characterId={effId}
+                  expression={resolvedExpression}
+                  isSpeaking={isSpeaking}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 纯享模式底部极简恢复提示 */}
+      {uiHidden && (
+        <div
+          data-testid="ui-hidden-hint"
+          className="absolute bottom-3 right-4 z-30 rounded-full border border-slate-500/40 bg-slate-950/65 px-3 py-1 text-[11px] text-slate-300/85 backdrop-blur-md pointer-events-none"
+        >
+          纯享欣赏模式 · 左键 / 右键 / H 键恢复界面
+        </div>
+      )}
     </div>
   );
 };

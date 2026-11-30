@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
+import { AffectionToast } from './components/AffectionToast';
 import { AudioSettingsModal } from './components/AudioSettingsModal';
 import { BacklogModal } from './components/BacklogModal';
+import { CgGalleryModal } from './components/CgGalleryModal';
 import { CharacterCodexModal } from './components/CharacterCodexModal';
 import { ChoiceOverlay } from './components/ChoiceOverlay';
 import { DialogueBox } from './components/DialogueBox';
 import { EndingCard } from './components/EndingCard';
 import { EndingGalleryModal } from './components/EndingGalleryModal';
+import { FlowchartModal } from './components/FlowchartModal';
+import { FreeActionHub } from './components/FreeActionHub';
+import { PhoneChatModal } from './components/PhoneChatModal';
 import { SaveLoadModal } from './components/SaveLoadModal';
 import { Stage } from './components/Stage';
 import { TitleScreen } from './components/TitleScreen';
@@ -22,43 +27,91 @@ export function App() {
     gameState,
     historyLog,
     saveSlots,
+    quickSaveSlot,
     unlockedEndings,
+    unlockedCgs,
+    unlockedScenes,
     autoPlay,
     skipMode,
     textSpeedMs,
     audioSettings,
     lastInterceptReason,
+    toasts,
     getCurrentNode,
+    isCurrentNodeRead,
     setView,
     startNewGame,
     advance,
     selectChoice,
+    selectHubOption,
+    jumpToScene,
     saveToSlot,
     loadFromSlot,
+    quickSave,
+    quickLoad,
     deleteSlot,
+    markMessageRead,
+    markAllMessagesRead,
+    dismissToast,
     toggleAuto,
     toggleSkip,
+    stopSkip,
     updateAudioSettings,
   } = useGameStore();
 
   const [codexOpen, setCodexOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [cgGalleryOpen, setCgGalleryOpen] = useState(false);
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [flowchartOpen, setFlowchartOpen] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
   const [saveLoadMode, setSaveLoadMode] = useState<'save' | 'load' | null>(null);
+  const [uiHidden, setUiHidden] = useState(false);
 
-  const anyModalOpen = codexOpen || logOpen || galleryOpen || audioOpen || saveLoadMode !== null;
+  const anyModalOpen =
+    codexOpen ||
+    logOpen ||
+    galleryOpen ||
+    cgGalleryOpen ||
+    phoneOpen ||
+    flowchartOpen ||
+    audioOpen ||
+    saveLoadMode !== null;
+
   const currentNode = getCurrentNode();
+  const nodeKey = `${gameState.currentSceneId}:${currentNode.id}`;
+  const voiceUrl =
+    currentNode.type === 'dialogue' || currentNode.type === 'thinking'
+      ? VOICE_MANIFEST[nodeKey]
+      : undefined;
+  const isNodeRead = isCurrentNodeRead();
 
   useEffect(() => {
     audioManager.setSettings(audioSettings);
   }, [audioSettings]);
 
-  // 场景与结局自动切换本地 BGM
+  // 当进入选择/Hub/结局/返回标题时自动退出纯享隐藏模式
+  useEffect(() => {
+    if (
+      view === 'title' ||
+      currentNode.type === 'choice' ||
+      currentNode.type === 'hub' ||
+      currentNode.type === 'ending'
+    ) {
+      setUiHidden(false);
+    }
+  }, [view, currentNode.type]);
+
+  // 场景、bgmOverride 与结局自动切换本地 BGM
   useEffect(() => {
     if (view === 'title') {
       audioManager.playBgm('daily_apartment');
       audioManager.stopVoice();
+      return;
+    }
+    if (gameState.activeBgmOverride) {
+      audioManager.playBgm(gameState.activeBgmOverride);
       return;
     }
     if (currentNode.type === 'ending') {
@@ -67,38 +120,65 @@ export function App() {
     }
     const bgBgm = BACKGROUNDS[gameState.backgroundId]?.bgmId ?? 'daily_apartment';
     audioManager.playBgm(bgBgm);
-  }, [view, gameState.backgroundId, currentNode.type, currentNode]);
+  }, [view, gameState.backgroundId, gameState.activeBgmOverride, currentNode.type, currentNode]);
 
-  // 离线预生成语音自动播放（切换下一句自动切音）
+  // 离线预生成语音与节点音效自动播放
   useEffect(() => {
     if (view !== 'game') {
       audioManager.stopVoice();
       return;
     }
     if (currentNode.type === 'dialogue' || currentNode.type === 'thinking') {
-      const key = `${gameState.currentSceneId}:${currentNode.id}`;
-      audioManager.playVoice(VOICE_MANIFEST[key]);
+      audioManager.playVoice(voiceUrl);
     } else {
       audioManager.stopVoice();
     }
-    if (currentNode.type === 'ending' && currentNode.category === 'bad') {
+    if (currentNode.sfx) {
+      audioManager.playSfx(currentNode.sfx);
+    } else if (currentNode.type === 'ending' && currentNode.category === 'bad') {
       audioManager.playSfx('alert');
     }
-  }, [view, gameState.currentSceneId, currentNode]);
+  }, [view, gameState.currentSceneId, currentNode, voiceUrl]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (uiHidden) {
+          setUiHidden(false);
+          return;
+        }
         setCodexOpen(false);
         setLogOpen(false);
         setGalleryOpen(false);
+        setCgGalleryOpen(false);
+        setPhoneOpen(false);
+        setFlowchartOpen(false);
         setAudioOpen(false);
         setSaveLoadMode(null);
         return;
       }
       if (view !== 'game' || anyModalOpen) return;
+
+      if (e.key === 'h' || e.key === 'H') {
+        if (
+          currentNode.type === 'dialogue' ||
+          currentNode.type === 'narration' ||
+          currentNode.type === 'thinking'
+        ) {
+          e.preventDefault();
+          setUiHidden((prev) => !prev);
+          return;
+        }
+      }
+
+      if (uiHidden) return;
+
       if (e.key === ' ' || e.key === 'Enter') {
-        if (currentNode.type === 'dialogue' || currentNode.type === 'narration' || currentNode.type === 'thinking') {
+        if (
+          currentNode.type === 'dialogue' ||
+          currentNode.type === 'narration' ||
+          currentNode.type === 'thinking'
+        ) {
           e.preventDefault();
           audioManager.playSfx('click');
           advance();
@@ -107,73 +187,121 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, anyModalOpen, currentNode.type, advance]);
+  }, [view, anyModalOpen, uiHidden, currentNode.type, advance]);
 
   const activeSpeaker =
     currentNode.type === 'dialogue' || currentNode.type === 'thinking'
       ? currentNode.speaker
+      : undefined;
+  const speakerExpression =
+    currentNode.type === 'dialogue' || currentNode.type === 'thinking'
+      ? currentNode.expression
       : undefined;
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-slate-950 text-slate-100">
       {view === 'title' ? (
         <TitleScreen
-          hasAnySave={Object.keys(saveSlots).length > 0}
+          hasAnySave={Object.keys(saveSlots).length > 0 || Boolean(quickSaveSlot)}
           unlockedCount={unlockedEndings.length}
+          unlockedCgsCount={unlockedCgs.length}
           onStartNew={() => {
             audioManager.playSfx('choice');
             startNewGame();
           }}
           onOpenLoad={() => setSaveLoadMode('load')}
+          onOpenCgGallery={() => setCgGalleryOpen(true)}
+          onOpenFlowchart={() => setFlowchartOpen(true)}
           onOpenGallery={() => setGalleryOpen(true)}
           onOpenAudio={() => setAudioOpen(true)}
         />
       ) : (
-        <div className="relative h-full w-full">
-          <TopHud
-            gameState={gameState}
-            unlockedCount={unlockedEndings.length}
-            totalEndings={ENDINGS.length}
-            onOpenCodex={() => setCodexOpen(true)}
-            onOpenGallery={() => setGalleryOpen(true)}
-            onOpenAudio={() => setAudioOpen(true)}
-            onReturnTitle={() => setView('title')}
-          />
+        <div
+          className="relative h-full w-full"
+          onContextMenu={(e) => {
+            if (
+              !anyModalOpen &&
+              (currentNode.type === 'dialogue' ||
+                currentNode.type === 'narration' ||
+                currentNode.type === 'thinking')
+            ) {
+              e.preventDefault();
+              setUiHidden((prev) => !prev);
+            }
+          }}
+        >
+          {!uiHidden && (
+            <TopHud
+              gameState={gameState}
+              unlockedEndingsCount={unlockedEndings.length}
+              totalEndings={ENDINGS.length}
+              unlockedCgsCount={unlockedCgs.length}
+              onOpenCodex={() => setCodexOpen(true)}
+              onOpenPhone={() => setPhoneOpen(true)}
+              onOpenCgGallery={() => setCgGalleryOpen(true)}
+              onOpenFlowchart={() => setFlowchartOpen(true)}
+              onOpenGallery={() => setGalleryOpen(true)}
+              onOpenAudio={() => setAudioOpen(true)}
+              onReturnTitle={() => setView('title')}
+            />
+          )}
 
           <Stage
             backgroundId={gameState.backgroundId}
             actors={gameState.stageActors}
             activeSpeaker={activeSpeaker}
+            speakerExpression={speakerExpression}
             hasThinking={currentNode.type === 'thinking'}
             gameState={gameState}
+            activeCgId={gameState.activeCgId}
+            cgTransition={currentNode.cgTransition ?? 'fade'}
+            uiHidden={uiHidden}
+            onRestoreUi={() => setUiHidden(false)}
           />
 
-          {(currentNode.type === 'narration' ||
-            currentNode.type === 'dialogue' ||
-            currentNode.type === 'thinking') && (
-            <DialogueBox
-              nodeKey={`${gameState.currentSceneId}:${currentNode.id}`}
-              speaker={currentNode.type === 'narration' ? 'narrator' : currentNode.speaker}
-              text={currentNode.type === 'thinking' ? currentNode.replyText : currentNode.text}
-              thinking={
-                currentNode.type === 'thinking'
-                  ? { durationSec: currentNode.durationSec, thought: currentNode.thought }
-                  : undefined
-              }
-              textSpeedMs={textSpeedMs}
-              autoPlay={autoPlay}
-              skipMode={skipMode}
-              onToggleAuto={toggleAuto}
-              onToggleSkip={toggleSkip}
-              onOpenLog={() => setLogOpen(true)}
-              onOpenSave={() => setSaveLoadMode('save')}
-              onOpenLoad={() => setSaveLoadMode('load')}
-              onAdvance={() => {
-                audioManager.playSfx('click');
-                advance();
-              }}
-            />
-          )}
+          {!uiHidden && <AffectionToast toasts={toasts} onDismiss={dismissToast} />}
+
+          {!uiHidden &&
+            (currentNode.type === 'narration' ||
+              currentNode.type === 'dialogue' ||
+              currentNode.type === 'thinking') && (
+              <DialogueBox
+                nodeKey={nodeKey}
+                speaker={currentNode.type === 'narration' ? 'narrator' : currentNode.speaker}
+                text={currentNode.type === 'thinking' ? currentNode.replyText : currentNode.text}
+                thinking={
+                  currentNode.type === 'thinking'
+                    ? { durationSec: currentNode.durationSec, thought: currentNode.thought }
+                    : undefined
+                }
+                textSpeedMs={textSpeedMs}
+                autoPlay={autoPlay}
+                skipMode={skipMode}
+                isNodeRead={isNodeRead}
+                hasVoice={Boolean(voiceUrl)}
+                hasQuickSave={Boolean(quickSaveSlot)}
+                onToggleAuto={toggleAuto}
+                onToggleSkip={toggleSkip}
+                onStopSkip={stopSkip}
+                onReplayVoice={() => audioManager.replayVoice()}
+                onToggleHideUi={() => setUiHidden((prev) => !prev)}
+                onQuickSave={() => {
+                  audioManager.playSfx('chime');
+                  quickSave();
+                }}
+                onQuickLoad={() => {
+                  audioManager.playSfx('choice');
+                  quickLoad();
+                }}
+                onOpenLog={() => setLogOpen(true)}
+                onOpenSave={() => setSaveLoadMode('save')}
+                onOpenLoad={() => setSaveLoadMode('load')}
+                onAdvance={() => {
+                  audioManager.playSfx('click');
+                  advance();
+                }}
+              />
+            )}
 
           {currentNode.type === 'choice' && (
             <ChoiceOverlay
@@ -183,6 +311,20 @@ export function App() {
               onSelect={(optId) => {
                 audioManager.playSfx('choice');
                 selectChoice(optId);
+              }}
+            />
+          )}
+
+          {currentNode.type === 'hub' && (
+            <FreeActionHub
+              title={currentNode.title}
+              prompt={currentNode.prompt}
+              remainingActions={currentNode.remainingActions}
+              options={currentNode.options}
+              gameState={gameState}
+              onSelect={(optId) => {
+                audioManager.playSfx('heart');
+                selectHubOption(optId);
               }}
             />
           )}
@@ -207,6 +349,28 @@ export function App() {
         gameState={gameState}
         onClose={() => setCodexOpen(false)}
       />
+      <PhoneChatModal
+        open={phoneOpen}
+        messages={gameState.messages ?? []}
+        onMarkRead={markMessageRead}
+        onMarkAllRead={markAllMessagesRead}
+        onClose={() => setPhoneOpen(false)}
+      />
+      <CgGalleryModal
+        open={cgGalleryOpen}
+        unlockedCgs={unlockedCgs}
+        onClose={() => setCgGalleryOpen(false)}
+      />
+      <FlowchartModal
+        open={flowchartOpen}
+        currentSceneId={gameState.currentSceneId}
+        unlockedScenes={unlockedScenes}
+        onJumpToScene={(sceneId) => {
+          audioManager.playSfx('choice');
+          jumpToScene(sceneId);
+        }}
+        onClose={() => setFlowchartOpen(false)}
+      />
       <BacklogModal
         open={logOpen}
         historyLog={historyLog}
@@ -215,8 +379,10 @@ export function App() {
       <SaveLoadModal
         mode={saveLoadMode}
         saveSlots={saveSlots}
+        quickSaveSlot={quickSaveSlot}
         onSave={saveToSlot}
         onLoad={loadFromSlot}
+        onQuickLoad={quickLoad}
         onDelete={deleteSlot}
         onClose={() => setSaveLoadMode(null)}
       />

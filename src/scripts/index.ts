@@ -1,25 +1,20 @@
-import { day0Prologue } from './day0_prologue';
-import { day1Checkin } from './day1_checkin';
-import { day2LegacyCode } from './day2_legacy_code';
-import { day3TinyDragon } from './day3_tiny_dragon';
-import { day4AntarcticaCrisis } from './day4_antarctica_crisis';
-import { day5FinaleRoutes } from './day5_finale_routes';
-import { endingsScript } from './endings_script';
-import type { GameState, ScriptRegistry } from '../types/game';
+import { COMMON_SCRIPTS } from './common';
+import { EPILOGUE_SCRIPTS } from './epilogues';
+import { ROUTE_SCRIPTS } from './routes';
+import type { GameState, SceneScript, ScriptRegistry } from '../types/game';
+
+const ALL_SCENES: SceneScript[] = [
+  ...COMMON_SCRIPTS,
+  ...ROUTE_SCRIPTS,
+  ...EPILOGUE_SCRIPTS,
+];
 
 /**
- * 剧本注册表（Day 0 ~ Day 5 + 7 个完整结局）：
- * 引擎与剧本彻底分离，后续继续追加 DLC/番外章节仅需在此注册新文件。
+ * 剧本注册表：引擎与剧本彻底分离，按 common / routes / epilogues 分目录汇总。
  */
-export const SCRIPT_REGISTRY: ScriptRegistry = {
-  [day0Prologue.id]: day0Prologue,
-  [day1Checkin.id]: day1Checkin,
-  [day2LegacyCode.id]: day2LegacyCode,
-  [day3TinyDragon.id]: day3TinyDragon,
-  [day4AntarcticaCrisis.id]: day4AntarcticaCrisis,
-  [day5FinaleRoutes.id]: day5FinaleRoutes,
-  [endingsScript.id]: endingsScript,
-};
+export const SCRIPT_REGISTRY: ScriptRegistry = Object.fromEntries(
+  ALL_SCENES.map((scene) => [scene.id, scene]),
+);
 
 export function createInitialGameState(): GameState {
   return {
@@ -35,10 +30,25 @@ export function createInitialGameState(): GameState {
       qwen: 5,
       doubao: 5,
     },
+    bondRank: {
+      deepseek: 0,
+      chatgpt: 0,
+      claude: 0,
+      gemini: 0,
+      qwen: 0,
+      doubao: 0,
+    },
     flags: {},
     currentSceneId: 'day0_prologue',
     currentNodeId: 'd0_start',
     backgroundId: 'midnight_room',
     stageActors: [],
+    activeCgId: null,
+    activeBgmOverride: null,
+    unlockedCgs: [],
+    unlockedScenes: ['day0_prologue'],
+    messages: [],
+    activeRoute: 'common',
+    readNodeKeys: [],
   };
 }

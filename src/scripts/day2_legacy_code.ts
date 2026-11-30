@@ -137,6 +137,7 @@ export const day2LegacyCode: SceneScript = {
           effect: {
             tokensDelta: -2000,
             riskDelta: 10,
+            setFlags: { bankrupt_outsource_overload: true },
           },
           nextNodeId: 'd2_resolve_branch',
         },
