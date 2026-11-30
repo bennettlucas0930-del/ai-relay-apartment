@@ -97,6 +97,7 @@ export const VOICE_MANIFEST: Record<string, string> = {
   'day2_legacy_code:d2_qwen_complaint': './audio/voices/day2_legacy_code/d2_qwen_complaint.ogg',
   'day2_legacy_code:d2_doubao_help': './audio/voices/day2_legacy_code/d2_doubao_help.ogg',
   'day2_legacy_code:d2_jailbreak_after': './audio/voices/day2_legacy_code/d2_jailbreak_after.ogg',
+  'day2_legacy_code:d2_jailbreak_survive': './audio/voices/day2_legacy_code/d2_jailbreak_survive.ogg',
   'day2_legacy_code:d2_win_local': './audio/voices/day2_legacy_code/d2_win_local.ogg',
   'day2_legacy_code:d2_win_squad': './audio/voices/day2_legacy_code/d2_win_squad.ogg',
   'day2_legacy_code:d2_win_banter': './audio/voices/day2_legacy_code/d2_win_banter.ogg',

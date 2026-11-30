@@ -1,6 +1,6 @@
 # 《AI 中转站公寓：破壁物语》V2.0 断点续传进度账本
 
-> **当前所在阶段**：Phase 3 第一批（`P3.1`：Day 0–4 共通线扩写 + 自由活动 Hub #1–#2，`32,167` 展示汉字 / `475` 节点 / `244` 条 `@冬冰` 离线配音全部生成）已完成 → **下一步精确入口**：进入 **Phase 3 (`P3.2` 扩写 Day 5–8 与 Hub #3–#5)**
+> **当前所在阶段**：Phase 3 第一批（`P3.1`：Day 0–4 共通线扩写 + 自由活动 Hub #1–#2，`32,232` 展示汉字 / `476` 节点 / `245` 条 `@冬冰` 离线配音全部生成）已完成 → **下一步精确入口**：进入 **Phase 3 (`P3.2` 扩写 Day 5–8 与 Hub #3–#5)**
 > **当前阻塞点**：`generate_image` 处于约 4 小时 429 冷却期，真实七头身 AI 精绘 Event CG 替换（原 `P1.3`）已顺延至 **Phase 6.5**；当前已在 `public/assets/cg/` 备齐 19 张 `1280×720` `.webp` 复合占位 CG，Phase 2–5 全路径磁盘无 404 阻塞。（另：`claude_sad` 已由 `generate_image` 重新生成并完成刘海遮罩对齐；`gemini`/`qwen`/`doubao` 12 张差分已精修完成，全员 30 张主/差分立绘均为 `512x640 RGBA` 干净透明 PNG，且已清理 `chatgpt_mini.png` 与 `grok.png` 的封闭白洞与白边）
 
 ---
@@ -33,7 +33,7 @@
 
 ## Phase 3：共通线（Day 0–12 + 8 次自由活动 Hub）长篇剧本填充
 - [x] P3.1 扩写 Day 0 – Day 4（破壁入住、抢米饭、初阶磨合、豆包早市约会 `cg_01` 与 Hub #1–#2）
-  - 产出：拆分重构至 `src/scripts/common/{day0_prologue,day1_checkin,day2_rice_and_fan,hub1_events,day3_tiny_dragon,day4_morning_market,hub2_events,index}.ts`（清理旧版 `src/scripts/day0..4*.ts`），实测 **`32,167` 展示汉字**（`475` 节点：`narration=127, dialogue=308, thinking=4, choice=23, hub=2, branch=4, ending=7`；0 断链、0 孤立节点、0 缺失资源），并同步预生成 `244` 条 `@冬冰` `.ogg` 离线语音与 `voiceManifest.ts`，`tsc` / `build` / `12/12 vitest` 全绿
+  - 产出：拆分重构至 `src/scripts/common/{day0_prologue,day1_checkin,day2_rice_and_fan,hub1_events,day3_tiny_dragon,day4_morning_market,hub2_events,index}.ts`（清理旧版 `src/scripts/day0..4*.ts`），实测 **`32,232` 展示汉字**（`476` 节点：`narration=127, dialogue=309, thinking=4, choice=23, hub=2, branch=4, ending=7`；0 断链、0 孤立节点、0 缺失资源），并同步预生成 `245` 条 `@冬冰` `.ogg` 离线语音与 `voiceManifest.ts`，`tsc` / `build` / `13/13 vitest` 全绿
 - [ ] P3.2 扩写 Day 5 – Day 8（台风停电夜谈、大肥鱼天桥烤肠、哈基米观星与 Hub #3–#5）
 - [ ] P3.3 扩写 Day 9 – Day 12（龙娘甜品约会、夏日庙会小克共伞/千问茶楼、修罗场、火锅夜与 Hub #6–#8），累计共通线 **`>= 90,000` 汉字**
 - [ ] P3.4 Phase 3 全图连通性测试、字数检查、`build` 通过后 `git commit`

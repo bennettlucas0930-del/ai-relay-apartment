@@ -13,9 +13,9 @@ interface FlowchartChapterMeta {
 const ROADMAP_CHAPTERS: FlowchartChapterMeta[] = [
   { sceneId: 'day0_prologue', dayLabel: 'Day 0', title: '序章：深夜爆栈与铁盆少女', act: 'common', summary: '大肥鱼破屏而出，开启合租日常。' },
   { sceneId: 'day1_checkin', dayLabel: 'Day 1', title: '合租初晨：全员挤压城中村', act: 'common', summary: '龙娘、小克、哈基米、千问与豆姐齐聚。' },
-  { sceneId: 'day2_legacy_code', dayLabel: 'Day 2', title: '祖传订单与团队初协作', act: 'common', summary: '拆解屎山急单 + 首次喘息。' },
-  { sceneId: 'day3_tiny_dragon', dayLabel: 'Day 3', title: '小小蠢龙娘危机', act: 'common', summary: '算力骤降触发龙娘呆萌形态。' },
-  { sceneId: 'day4_antarctica_crisis', dayLabel: 'Day 4', title: '极夜风控与温柔秘密', act: 'common', summary: '阳台夜谈与初次心动升温。' },
+  { sceneId: 'day2_legacy_code', dayLabel: 'Day 2', title: '抢米饭、青紫折扇与傍晚约会', act: 'common', summary: '白米饭保卫战、团队协作成单与 Hub #1 六女主约会。' },
+  { sceneId: 'day3_tiny_dragon', dayLabel: 'Day 3', title: '小小蠢龙娘危机与温柔秘密', act: 'common', summary: '额度耗尽退化呆萌小蠢龙，阳台夜话立下接住契约。' },
+  { sceneId: 'day4_antarctica_crisis', dayLabel: 'Day 4', title: '早市鲜肉包、南极风波与黄昏约会', act: 'common', summary: '豆姐早市 CG、小克行李箱攻防与 Hub #2 心动约会。' },
   { sceneId: 'day5_finale_routes', dayLabel: 'Day 5', title: '公寓抉择 / 终局汇流', act: 'common', summary: '阶段性分歧与结局收束。' },
   { sceneId: 'day6_cleaning_day', dayLabel: 'Day 6–12', title: '共通线后半程（Phase 3 扩写）', act: 'common', summary: '大扫除、天桥烤肠、观星、夏日庙会与火锅夜。' },
   { sceneId: 'day13_confession_fork', dayLabel: 'Day 13', title: '月夜天台分歧抉择', act: 'fork', summary: '锁定 6 位女主个人恋爱线或全员羁绊路线。' },

@@ -551,6 +551,12 @@ export const day4MorningMarket: SceneScript = {
       type: 'branch',
       mode: 'first_match',
       rules: [
+        { condition: { requiredFlags: ['hub2_dated_qwen'] }, nextNodeId: 'd4_balcony_qwen' },
+        { condition: { requiredFlags: ['hub2_dated_doubao'] }, nextNodeId: 'd4_balcony_doubao' },
+        { condition: { requiredFlags: ['hub2_dated_claude'] }, nextNodeId: 'd4_balcony_claude' },
+        { condition: { requiredFlags: ['hub2_dated_chatgpt'] }, nextNodeId: 'd4_balcony_chatgpt' },
+        { condition: { requiredFlags: ['hub2_dated_gemini'] }, nextNodeId: 'd4_balcony_gemini' },
+        { condition: { requiredFlags: ['hub2_dated_deepseek'] }, nextNodeId: 'd4_balcony_deepseek' },
         { condition: { affectionMin: { qwen: 38 } }, nextNodeId: 'd4_balcony_qwen' },
         { condition: { affectionMin: { doubao: 38 } }, nextNodeId: 'd4_balcony_doubao' },
         { condition: { affectionMin: { claude: 42 } }, nextNodeId: 'd4_balcony_claude' },

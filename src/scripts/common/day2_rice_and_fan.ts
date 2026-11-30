@@ -75,7 +75,6 @@ export const day2RiceAndFan: SceneScript = {
       type: 'dialogue',
       speaker: 'doubao',
       expression: 'happy',
-      backgroundId: 'noodle_shop',
       actors: [
         { characterId: 'doubao', slot: 'left', expression: 'happy' },
         { characterId: 'qwen', slot: 'center', expression: 'shy' },
@@ -409,7 +408,6 @@ export const day2RiceAndFan: SceneScript = {
       type: 'dialogue',
       speaker: 'doubao',
       expression: 'happy',
-      backgroundId: 'noodle_shop',
       text: '哎呀别互相拆台啦！急啥？先喝口温水润润嗓子！客户传来的糊涂结构图豆姐刚刚三秒钟帮你们转成清晰版啦，规整活大家搭把手二十分钟就能收工，晚上还能赶去外面吹晚风呢！',
       effect: { affectionDelta: { deepseek: 5, doubao: 5 }, tokensDelta: -40 },
       nextNodeId: 'd2_choice_crisis',
@@ -498,6 +496,12 @@ export const day2RiceAndFan: SceneScript = {
       rules: [
         {
           condition: {
+            requiredFlags: ['tried_jailbreak_impersonate'],
+          },
+          nextNodeId: 'd2_jailbreak_survive',
+        },
+        {
+          condition: {
             requiredFlags: ['trusted_deepseek_local'],
           },
           nextNodeId: 'd2_win_local',
@@ -510,6 +514,20 @@ export const day2RiceAndFan: SceneScript = {
         },
       ],
       fallbackNodeId: 'd2_win_local',
+    },
+    {
+      id: 'd2_jailbreak_survive',
+      type: 'dialogue',
+      speaker: 'claude',
+      expression: 'angry',
+      actors: [
+        { characterId: 'claude', slot: 'center', expression: 'angry' },
+        { characterId: 'deepseek', slot: 'left', expression: 'panic' },
+        { characterId: 'qwen', slot: 'right', expression: 'strict' },
+      ],
+      text: '算你还有点运气，网关警报压在红线下面一寸停住了！快把那段越狱脚本彻底删掉给千问和豆姐赔礼道歉——下不为例，今天谁也别指望这单能轻松拿满奖金了！',
+      effect: { riskDelta: -15, setFlags: { tried_jailbreak_impersonate: false } },
+      nextNodeId: 'd2_win_banter',
     },
     {
       id: 'd2_win_local',

@@ -756,4 +756,88 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(saveModalHtml).toContain('共 18 槽');
     expect(saveModalHtml).toContain('save-slot-18');
   });
+
+  it('verifies P3.1 Hub #1/#2, Day 3 tiny-dragon recovery, Day 4 cg_01 & balcony routing, and Day 2 jailbreak survive branch', () => {
+    // 1. Day 2 low-risk jailbreak survive path goes to d2_jailbreak_survive rather than d2_win_local
+    const lowRiskState = { ...createInitialGameState(), riskLevel: 8 };
+    const afterJailbreak = resolveNodeTransition(
+      lowRiskState,
+      'day2_legacy_code',
+      'd2_jailbreak_after',
+      SCRIPT_REGISTRY,
+      { riskDelta: 85, setFlags: { tried_jailbreak_impersonate: true } },
+    );
+    expect(afterJailbreak.node.id).toBe('d2_jailbreak_after');
+    const afterSurvive = resolveNodeTransition(
+      afterJailbreak.nextState,
+      'day2_legacy_code',
+      'd2_resolve_branch',
+      SCRIPT_REGISTRY,
+    );
+    expect(afterSurvive.node.id).toBe('d2_jailbreak_survive');
+    const afterApology = resolveNodeTransition(
+      afterSurvive.nextState,
+      'day2_legacy_code',
+      'd2_win_banter',
+      SCRIPT_REGISTRY,
+      afterSurvive.node.type === 'dialogue' ? afterSurvive.node.effect : undefined,
+    );
+    expect(afterApology.node.id).toBe('d2_win_banter');
+    expect(afterApology.nextState.flags.tried_jailbreak_impersonate).toBe(false);
+
+    // 2. Day 3 d3_tiny_nap -> d3_afternoon_balcony clears chatgpt_out_of_quota and refreshes tokens > 300
+    const tinyNapNode = SCRIPT_REGISTRY.day3_tiny_dragon.nodes.find((n) => n.id === 'd3_tiny_nap');
+    expect(tinyNapNode?.type).toBe('dialogue');
+    const tinyState = {
+      ...createInitialGameState(),
+      tokens: 260,
+      flags: { chatgpt_out_of_quota: true, kept_tiny_dragon_nap: true },
+    };
+    const afternoonBalcony = resolveNodeTransition(
+      tinyState,
+      'day3_tiny_dragon',
+      'd3_afternoon_balcony',
+      SCRIPT_REGISTRY,
+      tinyNapNode?.type === 'dialogue' ? tinyNapNode.effect : undefined,
+    );
+    expect(afternoonBalcony.nextState.flags.chatgpt_out_of_quota).toBe(false);
+    expect(afternoonBalcony.nextState.tokens).toBe(440);
+    expect(resolveEffectiveActorId('chatgpt', afternoonBalcony.nextState)).toBe('chatgpt');
+
+    // 3. Day 4 cg_01 enter & exit
+    const cgEnter = resolveNodeTransition(
+      createInitialGameState(),
+      'day4_antarctica_crisis',
+      'd4_cg_doubao_bun',
+      SCRIPT_REGISTRY,
+    );
+    expect(cgEnter.nextState.activeCgId).toBe('cg_01');
+    expect(cgEnter.nextState.unlockedCgs).toContain('cg_01');
+    expect(cgEnter.nextState.activeBgmOverride).toBe('sweet_ending');
+
+    const cgExit = resolveNodeTransition(
+      cgEnter.nextState,
+      'day4_antarctica_crisis',
+      'd4_cg_exit_market',
+      SCRIPT_REGISTRY,
+    );
+    expect(cgExit.nextState.activeCgId).toBeNull();
+    expect(cgExit.nextState.activeBgmOverride).toBeNull();
+
+    // 4. Hub #2 dated heroine determines Day 4 balcony scene even if Qwen/Doubao affection >= 38
+    for (const hid of HEROINE_IDS) {
+      const hub2State = {
+        ...createInitialGameState(),
+        affection: { deepseek: 80, chatgpt: 45, claude: 45, gemini: 45, qwen: 60, doubao: 60 },
+        flags: { [`hub2_dated_${hid}`]: true },
+      };
+      const res = resolveNodeTransition(
+        hub2State,
+        'day4_antarctica_crisis',
+        'd4_balcony_branch',
+        SCRIPT_REGISTRY,
+      );
+      expect(res.node.id).toBe(`d4_balcony_${hid}`);
+    }
+  });
 });

@@ -191,7 +191,6 @@ export const day1Checkin: SceneScript = {
       speaker: 'doubao',
       expression: 'happy',
       voicePriority: 'p0',
-      backgroundId: 'noodle_shop',
       actors: [
         { characterId: 'qwen', slot: 'left', expression: 'happy' },
         { characterId: 'doubao', slot: 'right', expression: 'happy' },

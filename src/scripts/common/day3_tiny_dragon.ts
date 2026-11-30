@@ -307,6 +307,7 @@ export const day3TinyDragon: SceneScript = {
       sfx: 'heart',
       actors: [{ characterId: 'chatgpt', slot: 'center', expression: 'shy' }],
       text: '咳、咳哼！刚刚那只是战术性省电休眠模式，才不是变成蠢龙了……还有，把手从本大人的龙角上拿开啦！别、别揉得那么温柔……谢谢站长没有扔下我不管。',
+      effect: { tokensDelta: 180, setFlags: { chatgpt_out_of_quota: false } },
       nextNodeId: 'd3_afternoon_balcony',
     },
     {
@@ -321,6 +322,7 @@ export const day3TinyDragon: SceneScript = {
         { characterId: 'chatgpt', slot: 'center', expression: 'sleepy' },
       ],
       text: '唔嗯……被站长抱在怀里好暖和，大肥鱼的尾巴也软乎乎的……原来就算龙龙变笨了，大家也还是这么疼龙龙呀……',
+      effect: { tokensDelta: 180, setFlags: { chatgpt_out_of_quota: false } },
       nextNodeId: 'd3_afternoon_balcony',
     },
     {
@@ -330,6 +332,7 @@ export const day3TinyDragon: SceneScript = {
       expression: 'angry',
       actors: [{ characterId: 'claude', slot: 'center', expression: 'angry' }],
       text: '你居然真敢往主路由里塞野路子 Key！还好只是小额测试——明天机房再亮红灯，我真的要拉着行李箱出门！',
+      effect: { tokensDelta: 100, setFlags: { chatgpt_out_of_quota: false } },
       nextNodeId: 'd3_afternoon_balcony',
     },
     {
@@ -565,6 +568,11 @@ export const day3TinyDragon: SceneScript = {
       type: 'dialogue',
       speaker: 'chatgpt',
       expression: 'happy',
+      actors: [
+        { characterId: 'chatgpt', slot: 'left', expression: 'happy' },
+        { characterId: 'qwen', slot: 'center', expression: 'happy' },
+        { characterId: 'claude', slot: 'right', expression: 'shy' },
+      ],
       text: '哼，这剧情要是让本大人来执导，肯定得把男女主角那场雨夜重逢拍得更稳当些——不过像这样坐在你左手边喝蜂蜜牛奶一起看，倒也比高空影院惬意得多。',
       nextNodeId: 'd3_movie_night_5b',
     },
