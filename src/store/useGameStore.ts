@@ -32,7 +32,7 @@ export const TOTAL_SAVE_SLOTS = 18;
 
 export interface GameToastItem {
   id: string;
-  kind: 'affection' | 'bond' | 'rescue' | 'message' | 'choice_result';
+  kind: 'affection' | 'bond' | 'rescue' | 'message' | 'choice_result' | 'gamepad';
   heroineId?: MainHeroineId;
   title: string;
   subtitle?: string;
@@ -60,6 +60,7 @@ interface GameStoreState {
   setView: (view: 'title' | 'game') => void;
   startNewGame: () => void;
   clearAllPlayRecords: () => void;
+  notifyGamepadConnected: (padName: string) => void;
   advance: () => void;
   selectChoice: (optionId: string) => void;
   selectHubOption: (optionId: string) => void;
@@ -1005,6 +1006,19 @@ export const useGameStore = create<GameStoreState>()(
       dismissToast: (toastId: string) =>
         set((s) => ({
           toasts: s.toasts.filter((t) => t.id !== toastId),
+        })),
+
+      notifyGamepadConnected: (padName: string) =>
+        set((s) => ({
+          toasts: [
+            ...s.toasts,
+            {
+              id: `${Date.now()}-gamepad-connected`,
+              kind: 'gamepad' as const,
+              title: 'PC 手柄已连接',
+              subtitle: `${padName} · 支持十字键选择 / A 推进 / X 历史 / Y 纯享`,
+            },
+          ].slice(-5),
         })),
 
       toggleAuto: () =>

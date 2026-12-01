@@ -10,6 +10,7 @@ import { EndingCard } from './components/EndingCard';
 import { EndingGalleryModal } from './components/EndingGalleryModal';
 import { FlowchartModal } from './components/FlowchartModal';
 import { FreeActionHub } from './components/FreeActionHub';
+import { GamepadHelpModal } from './components/GamepadHelpModal';
 import { PhoneChatModal } from './components/PhoneChatModal';
 import { SaveLoadModal } from './components/SaveLoadModal';
 import { Stage } from './components/Stage';
@@ -19,6 +20,7 @@ import { BACKGROUNDS } from './data/backgrounds';
 import { ENDINGS } from './data/endings';
 import { VOICE_MANIFEST } from './data/voiceManifest';
 import { audioManager } from './engine/audioManager';
+import { useGamepadNavigation } from './hooks/useGamepadNavigation';
 import { useGameStore } from './store/useGameStore';
 
 export function App() {
@@ -43,6 +45,7 @@ export function App() {
     setView,
     startNewGame,
     clearAllPlayRecords,
+    notifyGamepadConnected,
     advance,
     selectChoice,
     selectHubOption,
@@ -68,6 +71,7 @@ export function App() {
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [flowchartOpen, setFlowchartOpen] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
+  const [gamepadHelpOpen, setGamepadHelpOpen] = useState(false);
   const [saveLoadMode, setSaveLoadMode] = useState<'save' | 'load' | null>(null);
   const [uiHidden, setUiHidden] = useState(false);
 
@@ -79,9 +83,69 @@ export function App() {
     phoneOpen ||
     flowchartOpen ||
     audioOpen ||
+    gamepadHelpOpen ||
     saveLoadMode !== null;
 
   const currentNode = getCurrentNode();
+  const isReadingNode =
+    currentNode.type === 'dialogue' ||
+    currentNode.type === 'narration' ||
+    currentNode.type === 'thinking';
+
+  const closeAllModals = () => {
+    setCodexOpen(false);
+    setLogOpen(false);
+    setGalleryOpen(false);
+    setCgGalleryOpen(false);
+    setPhoneOpen(false);
+    setFlowchartOpen(false);
+    setAudioOpen(false);
+    setGamepadHelpOpen(false);
+    setSaveLoadMode(null);
+  };
+
+  const { connectedPadName } = useGamepadNavigation({
+    view,
+    anyModalOpen,
+    uiHidden,
+    isReadingNode,
+    onRestoreUi: () => setUiHidden(false),
+    onToggleHideUi: () => setUiHidden((prev) => !prev),
+    onAdvanceDialogue: () => {
+      audioManager.playSfx('click');
+      advance();
+    },
+    onCloseTopModal: closeAllModals,
+    onToggleLog: () => {
+      if (logOpen) {
+        setLogOpen(false);
+      } else if (!anyModalOpen) {
+        setLogOpen(true);
+      }
+    },
+    onToggleAuto: toggleAuto,
+    onToggleSkip: toggleSkip,
+    onReplayVoice: () => audioManager.replayVoice(),
+    onQuickSave: () => {
+      audioManager.playSfx('chime');
+      quickSave();
+    },
+    onTogglePhone: () => {
+      if (phoneOpen) {
+        setPhoneOpen(false);
+      } else if (!anyModalOpen) {
+        setPhoneOpen(true);
+      }
+    },
+    onToggleFlowchart: () => {
+      if (flowchartOpen) {
+        setFlowchartOpen(false);
+      } else if (!anyModalOpen) {
+        setFlowchartOpen(true);
+      }
+    },
+    onPadConnected: notifyGamepadConnected,
+  });
   const nodeKey = `${gameState.currentSceneId}:${currentNode.id}`;
   const voiceUrl =
     currentNode.type === 'dialogue' || currentNode.type === 'thinking'
@@ -216,6 +280,7 @@ export function App() {
           }
           unlockedCount={unlockedEndings.length}
           unlockedCgsCount={unlockedCgs.length}
+          gamepadConnected={Boolean(connectedPadName)}
           onStartNew={() => {
             audioManager.playSfx('choice');
             startNewGame();
@@ -225,6 +290,7 @@ export function App() {
           onOpenFlowchart={() => setFlowchartOpen(true)}
           onOpenGallery={() => setGalleryOpen(true)}
           onOpenAudio={() => setAudioOpen(true)}
+          onOpenGamepadHelp={() => setGamepadHelpOpen(true)}
           onClearAllRecords={() => {
             audioManager.stopVoice();
             audioManager.playSfx('choice');
@@ -252,12 +318,14 @@ export function App() {
               unlockedEndingsCount={unlockedEndings.length}
               totalEndings={ENDINGS.length}
               unlockedCgsCount={unlockedCgs.length}
+              gamepadConnected={Boolean(connectedPadName)}
               onOpenCodex={() => setCodexOpen(true)}
               onOpenPhone={() => setPhoneOpen(true)}
               onOpenCgGallery={() => setCgGalleryOpen(true)}
               onOpenFlowchart={() => setFlowchartOpen(true)}
               onOpenGallery={() => setGalleryOpen(true)}
               onOpenAudio={() => setAudioOpen(true)}
+              onOpenGamepadHelp={() => setGamepadHelpOpen(true)}
               onReturnTitle={() => setView('title')}
             />
           )}
@@ -296,6 +364,7 @@ export function App() {
                 isNodeRead={isNodeRead}
                 hasVoice={Boolean(voiceUrl)}
                 hasQuickSave={Boolean(quickSaveSlot)}
+                gamepadConnected={Boolean(connectedPadName)}
                 onToggleAuto={toggleAuto}
                 onToggleSkip={toggleSkip}
                 onStopSkip={stopSkip}
@@ -412,6 +481,11 @@ export function App() {
         settings={audioSettings}
         onChange={updateAudioSettings}
         onClose={() => setAudioOpen(false)}
+      />
+      <GamepadHelpModal
+        open={gamepadHelpOpen}
+        connectedPadName={connectedPadName}
+        onClose={() => setGamepadHelpOpen(false)}
       />
     </div>
   );

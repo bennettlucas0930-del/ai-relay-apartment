@@ -2,6 +2,7 @@ import React from 'react';
 import {
   BookUser,
   Cpu,
+  Gamepad2,
   GitBranch,
   Home,
   Image,
@@ -18,12 +19,14 @@ interface TopHudProps {
   unlockedEndingsCount: number;
   totalEndings: number;
   unlockedCgsCount: number;
+  gamepadConnected?: boolean;
   onOpenCodex: () => void;
   onOpenPhone: () => void;
   onOpenCgGallery: () => void;
   onOpenFlowchart: () => void;
   onOpenGallery: () => void;
   onOpenAudio: () => void;
+  onOpenGamepadHelp?: () => void;
   onReturnTitle: () => void;
 }
 
@@ -39,12 +42,14 @@ export const TopHud: React.FC<TopHudProps> = ({
   unlockedEndingsCount,
   totalEndings,
   unlockedCgsCount,
+  gamepadConnected = false,
   onOpenCodex,
   onOpenPhone,
   onOpenCgGallery,
   onOpenFlowchart,
   onOpenGallery,
   onOpenAudio,
+  onOpenGamepadHelp,
   onReturnTitle,
 }) => {
   const riskColor =
@@ -182,6 +187,22 @@ export const TopHud: React.FC<TopHudProps> = ({
           >
             <Volume2 className="w-3.5 h-3.5" />
           </button>
+
+          {onOpenGamepadHelp && (
+            <button
+              type="button"
+              onClick={onOpenGamepadHelp}
+              data-testid="hud-gamepad-btn"
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs transition ${
+                gamepadConnected
+                  ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                  : 'border-slate-700 bg-slate-900/90 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+              }`}
+              title={gamepadConnected ? '手柄已连接 · 点击查看键位' : 'PC 手柄键位指南'}
+            >
+              <Gamepad2 className="w-3.5 h-3.5" />
+            </button>
+          )}
 
           <button
             type="button"

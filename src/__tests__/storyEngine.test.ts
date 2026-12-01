@@ -3077,4 +3077,69 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(cleared.audioSettings.masterVolume).toBe(0.42);
     expect(cleared.audioSettings.bgmMuted).toBe(true);
   });
+
+  it('supports PC gamepad D-pad/stick direction detection, rising-edge button diff, spatial focus scoring, and GamepadHelpModal SSR', async () => {
+    const React = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const {
+      getGamepadDirection,
+      diffPressedButtons,
+      findBestDirectionalCandidate,
+      GAMEPAD_BINDINGS,
+    } = await import('../engine/gamepadEngine');
+    const { GamepadHelpModal } = await import('../components/GamepadHelpModal');
+    const { TitleScreen } = await import('../components/TitleScreen');
+
+    // 1. D-Pad takes priority and left stick honors deadzone
+    const emptyBtns = Array.from({ length: 16 }, () => ({ pressed: false }));
+    expect(getGamepadDirection([0.1, -0.2], emptyBtns)).toBeNull();
+    expect(getGamepadDirection([0.8, 0.1], emptyBtns)).toBe('right');
+    expect(getGamepadDirection([0.0, -0.7], emptyBtns)).toBe('up');
+    const dpadLeft = emptyBtns.map((b, i) => (i === 14 ? { pressed: true } : b));
+    expect(getGamepadDirection([0.9, 0.0], dpadLeft)).toBe('left');
+
+    // 2. Rising-edge button detection
+    expect(diffPressedButtons([false, true, false], [true, true, true])).toEqual([0, 2]);
+    expect(diffPressedButtons([true, false], [true, false])).toEqual([]);
+
+    // 3. Spatial grid navigation prefers aligned row/col neighbor
+    const current = { left: 100, top: 100, width: 120, height: 60 };
+    const candidates = [
+      { id: 'right-aligned', rect: { left: 260, top: 105, width: 120, height: 60 } },
+      { id: 'right-diagonal', rect: { left: 240, top: 260, width: 120, height: 60 } },
+      { id: 'down-aligned', rect: { left: 102, top: 210, width: 120, height: 60 } },
+    ];
+    expect(findBestDirectionalCandidate(current, candidates, 'right')?.id).toBe('right-aligned');
+    expect(findBestDirectionalCandidate(current, candidates, 'down')?.id).toBe('down-aligned');
+    expect(findBestDirectionalCandidate(current, candidates, 'up')).toBeNull();
+
+    // 4. GamepadHelpModal & TitleScreen connected indicator SSR
+    const helpHtml = renderToStaticMarkup(
+      React.createElement(GamepadHelpModal, {
+        open: true,
+        connectedPadName: 'Xbox Wireless Controller',
+        onClose: () => undefined,
+      }),
+    );
+    expect(helpHtml).toContain('Xbox Wireless Controller');
+    expect(helpHtml).toContain(GAMEPAD_BINDINGS[0].buttonLabel);
+
+    const titlePadHtml = renderToStaticMarkup(
+      React.createElement(TitleScreen, {
+        hasAnySave: false,
+        unlockedCount: 0,
+        unlockedCgsCount: 0,
+        gamepadConnected: true,
+        onStartNew: () => undefined,
+        onOpenLoad: () => undefined,
+        onOpenCgGallery: () => undefined,
+        onOpenFlowchart: () => undefined,
+        onOpenGallery: () => undefined,
+        onOpenAudio: () => undefined,
+        onOpenGamepadHelp: () => undefined,
+        onClearAllRecords: () => undefined,
+      }),
+    );
+    expect(titlePadHtml).toContain('手柄已连接');
+  });
 });

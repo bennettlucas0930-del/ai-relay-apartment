@@ -17,7 +17,10 @@ export const ChoiceOverlay: React.FC<ChoiceOverlayProps> = ({
   onSelect,
 }) => {
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm px-4">
+    <div
+      data-testid="choice-overlay"
+      className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm px-4"
+    >
       <div className="w-full max-w-2xl glass-panel rounded-2xl border border-cyan-500/40 p-5 sm:p-6 shadow-2xl">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-300 mb-2">
           <Sparkles className="w-4 h-4" />

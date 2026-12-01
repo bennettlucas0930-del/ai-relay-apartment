@@ -123,7 +123,16 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
                 <div
                   key={cg.id}
                   data-testid={`cg-card-${cg.id}`}
+                  role={isUnlocked ? 'button' : undefined}
+                  tabIndex={isUnlocked ? 0 : -1}
+                  data-gamepad-focusable={isUnlocked ? 'true' : undefined}
                   onClick={() => isUnlocked && setPreviewCg(cg)}
+                  onKeyDown={(e) => {
+                    if (isUnlocked && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      setPreviewCg(cg);
+                    }
+                  }}
                   className={`rounded-xl border overflow-hidden transition ${
                     isUnlocked
                       ? 'border-purple-400/45 bg-slate-900/90 hover:border-pink-400 cursor-pointer shadow-lg'
@@ -182,6 +191,7 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
               </div>
               <button
                 type="button"
+                data-testid="cg-lightbox-close"
                 onClick={() => setPreviewCg(null)}
                 className="rounded-lg bg-slate-800 hover:bg-slate-700 p-1.5 text-white transition"
               >
@@ -199,6 +209,7 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
                 <>
                   <button
                     type="button"
+                    data-testid="cg-lightbox-prev"
                     onClick={() => {
                       const prevIdx = (currentIdx - 1 + unlockedList.length) % unlockedList.length;
                       setPreviewCg(unlockedList[prevIdx]);
@@ -209,6 +220,7 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
                   </button>
                   <button
                     type="button"
+                    data-testid="cg-lightbox-next"
                     onClick={() => {
                       const nextIdx = (currentIdx + 1) % unlockedList.length;
                       setPreviewCg(unlockedList[nextIdx]);

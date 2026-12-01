@@ -27,6 +27,7 @@ interface DialogueBoxProps {
   isNodeRead: boolean;
   hasVoice: boolean;
   hasQuickSave: boolean;
+  gamepadConnected?: boolean;
   onToggleAuto: () => void;
   onToggleSkip: () => void;
   onStopSkip: () => void;
@@ -51,6 +52,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
   isNodeRead,
   hasVoice,
   hasQuickSave,
+  gamepadConnected = false,
   onToggleAuto,
   onToggleSkip,
   onStopSkip,
@@ -329,7 +331,11 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
           </p>
 
           <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-            <span>右键 / H 键纯享画面</span>
+            <span>
+              {gamepadConnected
+                ? '🎮 A 继续 · X 历史 · Y 纯享 · LB Auto · RB Skip · LT 重播 · RT 快存'
+                : '右键 / H 键纯享画面'}
+            </span>
             <span>{isDone ? '点击对话框或按 Space / Enter 继续 ▾' : '点击快进当前句 ▸'}</span>
           </div>
         </div>

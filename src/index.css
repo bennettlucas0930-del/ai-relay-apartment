@@ -52,3 +52,12 @@
 .animate-cg-flash {
   animation: cgWhiteFlash 0.65s ease-out forwards;
 }
+
+.gamepad-active button:focus,
+.gamepad-active input[type='range']:focus,
+.gamepad-active [data-gamepad-focusable='true']:focus,
+.gamepad-active a:focus {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.25);
+}

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { CheckCircle2, Heart, MessageCircleHeart, ShieldCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, Gamepad2, Heart, MessageCircleHeart, ShieldCheck, Sparkles } from 'lucide-react';
 import { CHARACTERS } from '../data/characters';
 import type { GameToastItem } from '../store/useGameStore';
 
@@ -46,6 +46,8 @@ export const AffectionToast: React.FC<AffectionToastProps> = ({ toasts, onDismis
             >
               {toast.kind === 'choice_result' ? (
                 <CheckCircle2 className="w-4 h-4 text-cyan-300" />
+              ) : toast.kind === 'gamepad' ? (
+                <Gamepad2 className="w-4 h-4 text-emerald-300" />
               ) : toast.kind === 'affection' ? (
                 <Heart className="w-4 h-4 fill-current" />
               ) : toast.kind === 'bond' ? (

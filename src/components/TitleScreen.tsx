@@ -4,6 +4,7 @@ import {
   BookOpen,
   Cpu,
   FolderUp,
+  Gamepad2,
   GitBranch,
   Image,
   Play,
@@ -21,12 +22,14 @@ interface TitleScreenProps {
   hasAnyRecord?: boolean;
   unlockedCount: number;
   unlockedCgsCount: number;
+  gamepadConnected?: boolean;
   onStartNew: () => void;
   onOpenLoad: () => void;
   onOpenCgGallery: () => void;
   onOpenFlowchart: () => void;
   onOpenGallery: () => void;
   onOpenAudio: () => void;
+  onOpenGamepadHelp?: () => void;
   onClearAllRecords: () => void;
 }
 
@@ -35,18 +38,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   hasAnyRecord = true,
   unlockedCount,
   unlockedCgsCount,
+  gamepadConnected = false,
   onStartNew,
   onOpenLoad,
   onOpenCgGallery,
   onOpenFlowchart,
   onOpenGallery,
   onOpenAudio,
+  onOpenGamepadHelp,
   onClearAllRecords,
 }) => {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [clearedBanner, setClearedBanner] = useState(false);
   return (
-    <div className="relative h-full w-full overflow-hidden bg-slate-950 flex items-center justify-center px-4">
+    <div
+      data-testid="title-screen"
+      className="relative h-full w-full overflow-hidden bg-slate-950 flex items-center justify-center px-4"
+    >
       <img
         src="./assets/backgrounds/morning_room.webp"
         alt="AI 中转站公寓"
@@ -157,6 +165,22 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <Volume2 className="w-4 h-4" />
             <span>音频设置</span>
           </button>
+
+          {onOpenGamepadHelp && (
+            <button
+              type="button"
+              data-testid="title-gamepad-btn"
+              onClick={onOpenGamepadHelp}
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                gamepadConnected
+                  ? 'border-emerald-400/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200'
+                  : 'border-slate-600 bg-slate-900/80 hover:bg-slate-800 text-slate-200'
+              }`}
+            >
+              <Gamepad2 className="w-4 h-4" />
+              <span>{gamepadConnected ? '手柄已连接' : '手柄操作'}</span>
+            </button>
+          )}
 
           <button
             type="button"
