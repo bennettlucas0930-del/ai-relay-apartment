@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Heart, MessageCircleHeart, ShieldCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, Heart, MessageCircleHeart, ShieldCheck, Sparkles } from 'lucide-react';
 import { CHARACTERS } from '../data/characters';
 import type { GameToastItem } from '../store/useGameStore';
 
@@ -11,7 +11,9 @@ interface AffectionToastProps {
 export const AffectionToast: React.FC<AffectionToastProps> = ({ toasts, onDismiss }) => {
   useEffect(() => {
     if (toasts.length === 0) return;
-    const timers = toasts.map((t) => window.setTimeout(() => onDismiss(t.id), 2800));
+    const timers = toasts.map((t) =>
+      window.setTimeout(() => onDismiss(t.id), t.kind === 'choice_result' ? 4200 : 2800),
+    );
     return () => {
       for (const timer of timers) {
         window.clearTimeout(timer);
@@ -28,10 +30,12 @@ export const AffectionToast: React.FC<AffectionToastProps> = ({ toasts, onDismis
     >
       {toasts.map((toast) => {
         const ch = toast.heroineId ? CHARACTERS[toast.heroineId] : undefined;
-        const accent = ch?.accentColor ?? '#f472b6';
+        const accent =
+          toast.kind === 'choice_result' ? '#22d3ee' : (ch?.accentColor ?? '#f472b6');
         return (
           <div
             key={toast.id}
+            data-testid={toast.kind === 'choice_result' ? 'choice-result-toast' : undefined}
             onClick={() => onDismiss(toast.id)}
             className="pointer-events-auto rounded-xl border bg-slate-950/90 backdrop-blur-md px-3.5 py-2.5 shadow-xl flex items-center gap-2.5 cursor-pointer animate-cg-fade"
             style={{ borderColor: `${accent}66` }}
@@ -40,7 +44,9 @@ export const AffectionToast: React.FC<AffectionToastProps> = ({ toasts, onDismis
               className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
               style={{ backgroundColor: `${accent}22`, color: accent }}
             >
-              {toast.kind === 'affection' ? (
+              {toast.kind === 'choice_result' ? (
+                <CheckCircle2 className="w-4 h-4 text-cyan-300" />
+              ) : toast.kind === 'affection' ? (
                 <Heart className="w-4 h-4 fill-current" />
               ) : toast.kind === 'bond' ? (
                 <Sparkles className="w-4 h-4" />
@@ -53,7 +59,7 @@ export const AffectionToast: React.FC<AffectionToastProps> = ({ toasts, onDismis
             <div className="min-w-0 flex-1">
               <div className="text-xs font-bold text-white truncate">{toast.title}</div>
               {toast.subtitle && (
-                <div className="text-[11px] text-slate-300 line-clamp-2">{toast.subtitle}</div>
+                <div className="text-[11px] text-slate-300 line-clamp-3">{toast.subtitle}</div>
               )}
             </div>
           </div>

@@ -15,6 +15,7 @@ import {
 import { createInitialGameState, SCRIPT_REGISTRY } from '../scripts';
 import type {
   ActiveRouteId,
+  ChoiceOption,
   GameState,
   LogEntry,
   MainHeroineId,
@@ -31,7 +32,7 @@ export const TOTAL_SAVE_SLOTS = 18;
 
 export interface GameToastItem {
   id: string;
-  kind: 'affection' | 'bond' | 'rescue' | 'message';
+  kind: 'affection' | 'bond' | 'rescue' | 'message' | 'choice_result';
   heroineId?: MainHeroineId;
   title: string;
   subtitle?: string;
@@ -58,6 +59,7 @@ interface GameStoreState {
   isCurrentNodeRead: () => boolean;
   setView: (view: 'title' | 'game') => void;
   startNewGame: () => void;
+  clearAllPlayRecords: () => void;
   advance: () => void;
   selectChoice: (optionId: string) => void;
   selectHubOption: (optionId: string) => void;
@@ -386,6 +388,58 @@ function collectToasts(
   return items;
 }
 
+function buildChoiceResultToast(opt: ChoiceOption): GameToastItem {
+  const parts: string[] = [];
+  const effect = opt.effect;
+  let primaryHeroine: MainHeroineId | undefined;
+
+  if (effect?.tokensDelta) {
+    parts.push(`Token ${effect.tokensDelta > 0 ? `+${effect.tokensDelta}` : effect.tokensDelta}`);
+  }
+  if (effect?.riskDelta) {
+    parts.push(`风控 ${effect.riskDelta > 0 ? `+${effect.riskDelta}` : effect.riskDelta}`);
+  }
+  if (effect?.affectionDelta) {
+    for (const [hid, delta] of Object.entries(effect.affectionDelta) as [
+      MainHeroineId,
+      number | undefined,
+    ][]) {
+      if (delta && delta !== 0) {
+        if (!primaryHeroine && delta > 0) primaryHeroine = hid;
+        const ch = CHARACTERS[hid];
+        const shortName = ch ? ch.alias.split(' / ')[0] : hid;
+        parts.push(`${shortName} 好感 ${delta > 0 ? `+${delta}` : delta}`);
+      }
+    }
+  }
+  if (effect?.bondDelta) {
+    for (const [hid, delta] of Object.entries(effect.bondDelta) as [
+      MainHeroineId,
+      number | undefined,
+    ][]) {
+      if (delta && delta !== 0) {
+        if (!primaryHeroine && delta > 0) primaryHeroine = hid;
+        const ch = CHARACTERS[hid];
+        const shortName = ch ? ch.alias.split(' / ')[0] : hid;
+        parts.push(`${shortName} 羁绊 ${delta > 0 ? `+${delta}` : delta}`);
+      }
+    }
+  }
+
+  const summary =
+    parts.length > 0
+      ? parts.join(' · ')
+      : opt.hint?.trim() || '剧情分支已推进';
+
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}-choice-result`,
+    kind: 'choice_result',
+    heroineId: primaryHeroine,
+    title: '选择结果',
+    subtitle: summary,
+  };
+}
+
 function mergeStrings(a: string[], b: string[]): string[] {
   return Array.from(new Set([...a, ...b]));
 }
@@ -458,6 +512,42 @@ export const useGameStore = create<GameStoreState>()(
           unlockedScenes: mergedScenes,
           knownReadNodeKeys,
           historyLog: firstLog ? [firstLog] : [],
+          autoPlay: false,
+          skipMode: false,
+          lastInterceptReason: null,
+          toasts: [],
+        });
+      },
+
+      clearAllPlayRecords: () => {
+        const initState = createInitialGameState();
+        const { node } = getNodeFromRegistry(
+          SCRIPT_REGISTRY,
+          initState.currentSceneId,
+          initState.currentNodeId,
+        );
+        const visuals = resolveVisualUpdate(
+          initState,
+          initState.currentSceneId,
+          node,
+          SCRIPT_REGISTRY,
+        );
+        set({
+          view: 'title',
+          gameState: {
+            ...initState,
+            ...visuals,
+            unlockedCgs: [],
+            unlockedScenes: ['day0_prologue'],
+            readNodeKeys: [],
+          },
+          historyLog: [],
+          saveSlots: {},
+          quickSaveSlot: null,
+          unlockedEndings: [],
+          unlockedCgs: [],
+          unlockedScenes: ['day0_prologue'],
+          knownReadNodeKeys: [],
           autoPlay: false,
           skipMode: false,
           lastInterceptReason: null,
@@ -598,7 +688,9 @@ export const useGameStore = create<GameStoreState>()(
         const nextUnlockedScenes = mergeStrings(unlockedScenes, resolved.nextState.unlockedScenes);
 
         const newMessagesCount = Math.max(0, resolved.nextState.messages.length - prevMsgCount);
-        const newToasts = collectToasts(opt.effect, resolved.softNotices, newMessagesCount);
+        const choiceToast = buildChoiceResultToast(opt);
+        const extraToasts = collectToasts(undefined, resolved.softNotices, newMessagesCount);
+        const newToasts = [choiceToast, ...extraToasts];
 
         set({
           gameState: {

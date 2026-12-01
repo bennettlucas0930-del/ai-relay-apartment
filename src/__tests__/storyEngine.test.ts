@@ -627,9 +627,11 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
         onOpenFlowchart: () => {},
         onOpenGallery: () => {},
         onOpenAudio: () => {},
+        onClearAllRecords: () => {},
       }),
     );
     expect(titleHtml).toContain('CG 回想画廊 (1/19)');
+    expect(titleHtml).toContain('清空游玩记录');
 
     const stageHtml = renderToStaticMarkup(
       React.createElement(Stage, {
@@ -3001,5 +3003,78 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     );
     expect(bankruptIntercept.node.type).toBe('ending');
     expect(bankruptIntercept.nextState.activeBgmOverride).toBeNull();
+  });
+
+  it('hides choice consequences before selection, emits choice_result toast after selection, and supports clearAllPlayRecords', async () => {
+    const React = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { ChoiceOverlay } = await import('../components/ChoiceOverlay');
+    const { useGameStore } = await import('../store/useGameStore');
+
+    // 1. ChoiceOverlay must NOT reveal opt.hint before the player selects
+    const choiceScene = SCRIPT_REGISTRY.day0_prologue;
+    const choiceNode = choiceScene.nodes.find((n) => n.id === 'd0_choice_feed');
+    expect(choiceNode?.type).toBe('choice');
+    if (choiceNode?.type === 'choice') {
+      const markup = renderToStaticMarkup(
+        React.createElement(ChoiceOverlay, {
+          prompt: choiceNode.prompt,
+          options: choiceNode.options,
+          gameState: createInitialGameState(),
+          onSelect: () => undefined,
+        }),
+      );
+      expect(markup).toContain(choiceNode.options[0].text);
+      expect(choiceNode.options[0].hint).toBeTruthy();
+      expect(markup).not.toContain(choiceNode.options[0].hint!);
+    }
+
+    // 2. Selecting a choice reveals the exact outcome via choice_result toast afterwards
+    useGameStore.getState().startNewGame();
+    useGameStore.setState((s) => ({
+      gameState: {
+        ...s.gameState,
+        currentSceneId: 'day0_prologue',
+        currentNodeId: 'd0_choice_feed',
+      },
+      toasts: [],
+    }));
+    useGameStore.getState().selectChoice('d0_opt_rice');
+    const toastsAfterChoice = useGameStore.getState().toasts;
+    const resultToast = toastsAfterChoice.find((t) => t.kind === 'choice_result');
+    expect(resultToast).toBeDefined();
+    expect(resultToast?.title).toBe('选择结果');
+    expect(resultToast?.subtitle).toContain('Token -60');
+    expect(resultToast?.subtitle).toContain('大肥鱼 好感 +15');
+
+    // 3. clearAllPlayRecords resets saves/unlocks/history while preserving audioSettings
+    useGameStore.getState().updateAudioSettings({ masterVolume: 0.42, bgmMuted: true });
+    useGameStore.getState().saveToSlot(1);
+    useGameStore.getState().quickSave();
+    useGameStore.setState((s) => ({
+      unlockedEndings: ['ending_deepseek_rice'],
+      unlockedCgs: ['cg_01', 'cg_07'],
+      unlockedScenes: ['day0_prologue', 'day1_checkin'],
+      knownReadNodeKeys: ['day0_prologue:d0_start'],
+      historyLog: [
+        ...s.historyLog,
+        { id: 'test-log', speaker: 'narrator', speakerName: '旁白', text: '测试记录', day: 0 },
+      ],
+    }));
+
+    useGameStore.getState().clearAllPlayRecords();
+    const cleared = useGameStore.getState();
+    expect(cleared.view).toBe('title');
+    expect(cleared.saveSlots).toEqual({});
+    expect(cleared.quickSaveSlot).toBeNull();
+    expect(cleared.unlockedEndings).toEqual([]);
+    expect(cleared.unlockedCgs).toEqual([]);
+    expect(cleared.unlockedScenes).toEqual(['day0_prologue']);
+    expect(cleared.knownReadNodeKeys).toEqual([]);
+    expect(cleared.historyLog).toEqual([]);
+    expect(cleared.gameState.day).toBe(0);
+    expect(cleared.gameState.currentSceneId).toBe('day0_prologue');
+    expect(cleared.audioSettings.masterVolume).toBe(0.42);
+    expect(cleared.audioSettings.bgmMuted).toBe(true);
   });
 });

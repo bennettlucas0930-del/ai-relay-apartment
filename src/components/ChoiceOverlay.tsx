@@ -47,11 +47,6 @@ export const ChoiceOverlay: React.FC<ChoiceOverlayProps> = ({
                   <span className="text-sm font-semibold">{opt.text}</span>
                   {!evalRes.ok && <Lock className="w-4 h-4 text-rose-400/80 shrink-0 mt-0.5" />}
                 </div>
-                {opt.hint && (
-                  <div className={`mt-1 text-xs ${evalRes.ok ? 'text-cyan-300/90' : 'text-slate-500'}`}>
-                    {opt.hint}
-                  </div>
-                )}
                 {!evalRes.ok && reason && (
                   <div className="mt-1 text-xs text-rose-300/90">不可选原因：{reason}</div>
                 )}

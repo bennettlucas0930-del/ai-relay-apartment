@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  AlertTriangle,
   BookOpen,
   Cpu,
   FolderUp,
@@ -7,6 +8,7 @@ import {
   Image,
   Play,
   Sparkles,
+  Trash2,
   Trophy,
   Volume2,
 } from 'lucide-react';
@@ -16,6 +18,7 @@ import { TOTAL_SAVE_SLOTS } from '../store/useGameStore';
 
 interface TitleScreenProps {
   hasAnySave: boolean;
+  hasAnyRecord?: boolean;
   unlockedCount: number;
   unlockedCgsCount: number;
   onStartNew: () => void;
@@ -24,10 +27,12 @@ interface TitleScreenProps {
   onOpenFlowchart: () => void;
   onOpenGallery: () => void;
   onOpenAudio: () => void;
+  onClearAllRecords: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   hasAnySave,
+  hasAnyRecord = true,
   unlockedCount,
   unlockedCgsCount,
   onStartNew,
@@ -36,7 +41,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenFlowchart,
   onOpenGallery,
   onOpenAudio,
+  onClearAllRecords,
 }) => {
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [clearedBanner, setClearedBanner] = useState(false);
   return (
     <div className="relative h-full w-full overflow-hidden bg-slate-950 flex items-center justify-center px-4">
       <img
@@ -149,7 +157,31 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <Volume2 className="w-4 h-4" />
             <span>音频设置</span>
           </button>
+
+          <button
+            type="button"
+            data-testid="title-clear-records-btn"
+            disabled={!hasAnyRecord}
+            onClick={() => setConfirmClearOpen(true)}
+            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+              hasAnyRecord
+                ? 'border-rose-500/45 bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 cursor-pointer'
+                : 'border-slate-800 bg-slate-900/40 text-slate-600 cursor-not-allowed'
+            }`}
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>清空游玩记录</span>
+          </button>
         </div>
+
+        {clearedBanner && (
+          <div
+            data-testid="clear-records-done-banner"
+            className="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-200"
+          >
+            已清空全部游玩记录、存档、结局、CG 与流程进度（音量设置已保留）。
+          </div>
+        )}
 
         <div className="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5">
@@ -162,6 +194,44 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </span>
         </div>
       </div>
+
+      {confirmClearOpen && (
+        <div
+          data-testid="clear-records-confirm-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+        >
+          <div className="w-full max-w-md glass-panel rounded-2xl border border-rose-500/45 p-6 shadow-2xl">
+            <div className="flex items-center gap-2.5 text-rose-300 font-bold text-base mb-2">
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+              <span>确认一键清空全部游玩记录？</span>
+            </div>
+            <p className="text-sm leading-relaxed text-slate-300 mb-5">
+              此操作将永久清除所有 18 个存档槽、快速存档、已解锁 CG、已达成结局、剧情流程图解锁进度及已读历史记录（保留音频音量设置），且无法恢复。
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmClearOpen(false)}
+                className="rounded-xl border border-slate-600 bg-slate-900 hover:bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 transition"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                data-testid="confirm-clear-records-btn"
+                onClick={() => {
+                  onClearAllRecords();
+                  setConfirmClearOpen(false);
+                  setClearedBanner(true);
+                }}
+                className="rounded-xl bg-rose-500 hover:bg-rose-400 px-4 py-2 text-sm font-bold text-white transition"
+              >
+                确认清空
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

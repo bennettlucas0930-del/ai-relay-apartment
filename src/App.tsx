@@ -31,6 +31,7 @@ export function App() {
     unlockedEndings,
     unlockedCgs,
     unlockedScenes,
+    knownReadNodeKeys,
     autoPlay,
     skipMode,
     textSpeedMs,
@@ -41,6 +42,7 @@ export function App() {
     isCurrentNodeRead,
     setView,
     startNewGame,
+    clearAllPlayRecords,
     advance,
     selectChoice,
     selectHubOption,
@@ -203,6 +205,15 @@ export function App() {
       {view === 'title' ? (
         <TitleScreen
           hasAnySave={Object.keys(saveSlots).length > 0 || Boolean(quickSaveSlot)}
+          hasAnyRecord={
+            Object.keys(saveSlots).length > 0 ||
+            Boolean(quickSaveSlot) ||
+            unlockedEndings.length > 0 ||
+            unlockedCgs.length > 0 ||
+            unlockedScenes.length > 1 ||
+            knownReadNodeKeys.length > 0 ||
+            historyLog.length > 0
+          }
           unlockedCount={unlockedEndings.length}
           unlockedCgsCount={unlockedCgs.length}
           onStartNew={() => {
@@ -214,6 +225,11 @@ export function App() {
           onOpenFlowchart={() => setFlowchartOpen(true)}
           onOpenGallery={() => setGalleryOpen(true)}
           onOpenAudio={() => setAudioOpen(true)}
+          onClearAllRecords={() => {
+            audioManager.stopVoice();
+            audioManager.playSfx('choice');
+            clearAllPlayRecords();
+          }}
         />
       ) : (
         <div
