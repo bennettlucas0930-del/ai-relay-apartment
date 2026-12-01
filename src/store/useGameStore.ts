@@ -6,6 +6,12 @@ import {
   DEFAULT_AUDIO_SETTINGS,
   type AudioChannelSettings,
 } from '../engine/audioManager';
+import {
+  detectGamepadBrand,
+  formatGamepadShortName,
+  getGamepadBrandLabel,
+  type GamepadBrand,
+} from '../engine/gamepadEngine';
 import type { SoftBufferNotice } from '../engine/riskInterceptor';
 import {
   getNodeFromRegistry,
@@ -60,7 +66,7 @@ interface GameStoreState {
   setView: (view: 'title' | 'game') => void;
   startNewGame: () => void;
   clearAllPlayRecords: () => void;
-  notifyGamepadConnected: (padName: string) => void;
+  notifyGamepadConnected: (padName: string, brand?: GamepadBrand) => void;
   advance: () => void;
   selectChoice: (optionId: string) => void;
   selectHubOption: (optionId: string) => void;
@@ -1008,18 +1014,23 @@ export const useGameStore = create<GameStoreState>()(
           toasts: s.toasts.filter((t) => t.id !== toastId),
         })),
 
-      notifyGamepadConnected: (padName: string) =>
-        set((s) => ({
-          toasts: [
-            ...s.toasts,
-            {
-              id: `${Date.now()}-gamepad-connected`,
-              kind: 'gamepad' as const,
-              title: 'PC 手柄已连接',
-              subtitle: `${padName} · 支持十字键选择 / A 推进 / X 历史 / Y 纯享`,
-            },
-          ].slice(-5),
-        })),
+      notifyGamepadConnected: (padName: string, brand?: GamepadBrand) =>
+        set((s) => {
+          const resolvedBrand = brand ?? detectGamepadBrand(padName);
+          const brandLabel = getGamepadBrandLabel(resolvedBrand);
+          const shortName = formatGamepadShortName(padName, resolvedBrand);
+          return {
+            toasts: [
+              ...s.toasts,
+              {
+                id: `${Date.now()}-gamepad-connected`,
+                kind: 'gamepad' as const,
+                title: `已接入 ${brandLabel} 手柄`,
+                subtitle: `${shortName} · 已切换对应按键图标`,
+              },
+            ].slice(-5),
+          };
+        }),
 
       toggleAuto: () =>
         set((s) => ({ autoPlay: !s.autoPlay, skipMode: false })),

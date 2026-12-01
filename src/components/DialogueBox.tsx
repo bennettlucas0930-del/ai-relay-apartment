@@ -13,7 +13,9 @@ import {
 } from 'lucide-react';
 import { CHARACTERS } from '../data/characters';
 import { audioManager } from '../engine/audioManager';
+import type { GamepadBrand } from '../engine/gamepadEngine';
 import type { CharacterId } from '../types/game';
+import { GamepadGlyph } from './GamepadGlyph';
 import { ThinkingPanel } from './ThinkingPanel';
 
 interface DialogueBoxProps {
@@ -27,7 +29,7 @@ interface DialogueBoxProps {
   isNodeRead: boolean;
   hasVoice: boolean;
   hasQuickSave: boolean;
-  gamepadConnected?: boolean;
+  gamepadBrand?: GamepadBrand | null;
   onToggleAuto: () => void;
   onToggleSkip: () => void;
   onStopSkip: () => void;
@@ -52,7 +54,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
   isNodeRead,
   hasVoice,
   hasQuickSave,
-  gamepadConnected = false,
+  gamepadBrand = null,
   onToggleAuto,
   onToggleSkip,
   onStopSkip,
@@ -228,6 +230,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
                 >
                   <Volume2 className="w-3 h-3" />
                   <span>重播</span>
+                  {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="replay_voice" size="xs" />}
                 </button>
               )}
 
@@ -244,6 +247,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
               >
                 {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                 <span>Auto</span>
+                {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="auto_or_prev" size="xs" />}
               </button>
 
               <button
@@ -259,6 +263,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
               >
                 <FastForward className="w-3 h-3" />
                 <span>Skip已读</span>
+                {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="skip_or_next" size="xs" />}
               </button>
 
               <button
@@ -270,6 +275,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
               >
                 <EyeOff className="w-3 h-3" />
                 <span>隐藏</span>
+                {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="hide_ui" size="xs" />}
               </button>
 
               <button
@@ -279,6 +285,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
               >
                 <History className="w-3 h-3" />
                 <span>Log</span>
+                {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="log" size="xs" />}
               </button>
 
               <button
@@ -290,6 +297,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
               >
                 <Save className="w-3 h-3" />
                 <span className="hidden sm:inline">Q.Save</span>
+                {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="quick_save" size="xs" />}
               </button>
 
               <button
@@ -330,13 +338,12 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
             {!isDone && <span className="inline-block w-1.5 h-4 ml-0.5 bg-cyan-400 animate-pulse align-middle" />}
           </p>
 
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-            <span>
-              {gamepadConnected
-                ? '🎮 A 继续 · X 历史 · Y 纯享 · LB Auto · RB Skip · LT 重播 · RT 快存'
-                : '右键 / H 键纯享画面'}
+          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400 gap-2">
+            <span>右键 / H 键纯享画面</span>
+            <span className="inline-flex items-center gap-1.5">
+              {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="confirm" size="xs" />}
+              <span>{isDone ? '点击对话框或按 Space / Enter 继续 ▾' : '点击快进当前句 ▸'}</span>
             </span>
-            <span>{isDone ? '点击对话框或按 Space / Enter 继续 ▾' : '点击快进当前句 ▸'}</span>
           </div>
         </div>
       </div>

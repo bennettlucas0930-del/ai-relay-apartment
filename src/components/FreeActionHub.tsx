@@ -2,7 +2,9 @@ import React from 'react';
 import { Heart, Lock, MapPin, Sparkles } from 'lucide-react';
 import { CHARACTERS } from '../data/characters';
 import { evaluateCondition } from '../engine/conditionEvaluator';
+import type { GamepadBrand } from '../engine/gamepadEngine';
 import type { GameState, HubOption } from '../types/game';
+import { GamepadGlyph } from './GamepadGlyph';
 
 interface FreeActionHubProps {
   title: string;
@@ -10,6 +12,7 @@ interface FreeActionHubProps {
   remainingActions?: number;
   options: HubOption[];
   gameState: GameState;
+  gamepadBrand?: GamepadBrand | null;
   onSelect: (optionId: string) => void;
 }
 
@@ -19,6 +22,7 @@ export const FreeActionHub: React.FC<FreeActionHubProps> = ({
   remainingActions,
   options,
   gameState,
+  gamepadBrand = null,
   onSelect,
 }) => {
   return (
@@ -123,6 +127,15 @@ export const FreeActionHub: React.FC<FreeActionHubProps> = ({
             );
           })}
         </div>
+
+        {gamepadBrand && (
+          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-end gap-2 text-xs text-slate-300">
+            <GamepadGlyph brand={gamepadBrand} action="dpad" size="xs" />
+            <span>选择邀约对象</span>
+            <GamepadGlyph brand={gamepadBrand} action="confirm" size="xs" />
+            <span>确认出发</span>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -104,7 +104,7 @@ export function App() {
     setSaveLoadMode(null);
   };
 
-  const { connectedPadName } = useGamepadNavigation({
+  const { connectedPadName, gamepadBrand } = useGamepadNavigation({
     view,
     anyModalOpen,
     uiHidden,
@@ -280,7 +280,8 @@ export function App() {
           }
           unlockedCount={unlockedEndings.length}
           unlockedCgsCount={unlockedCgs.length}
-          gamepadConnected={Boolean(connectedPadName)}
+          connectedPadName={connectedPadName}
+          gamepadBrand={gamepadBrand}
           onStartNew={() => {
             audioManager.playSfx('choice');
             startNewGame();
@@ -318,7 +319,8 @@ export function App() {
               unlockedEndingsCount={unlockedEndings.length}
               totalEndings={ENDINGS.length}
               unlockedCgsCount={unlockedCgs.length}
-              gamepadConnected={Boolean(connectedPadName)}
+              connectedPadName={connectedPadName}
+              gamepadBrand={gamepadBrand}
               onOpenCodex={() => setCodexOpen(true)}
               onOpenPhone={() => setPhoneOpen(true)}
               onOpenCgGallery={() => setCgGalleryOpen(true)}
@@ -340,6 +342,7 @@ export function App() {
             activeCgId={gameState.activeCgId}
             cgTransition={currentNode.cgTransition ?? 'fade'}
             uiHidden={uiHidden}
+            gamepadBrand={gamepadBrand}
             onRestoreUi={() => setUiHidden(false)}
           />
 
@@ -364,7 +367,7 @@ export function App() {
                 isNodeRead={isNodeRead}
                 hasVoice={Boolean(voiceUrl)}
                 hasQuickSave={Boolean(quickSaveSlot)}
-                gamepadConnected={Boolean(connectedPadName)}
+                gamepadBrand={gamepadBrand}
                 onToggleAuto={toggleAuto}
                 onToggleSkip={toggleSkip}
                 onStopSkip={stopSkip}
@@ -393,6 +396,7 @@ export function App() {
               prompt={currentNode.prompt}
               options={currentNode.options}
               gameState={gameState}
+              gamepadBrand={gamepadBrand}
               onSelect={(optId) => {
                 audioManager.playSfx('choice');
                 selectChoice(optId);
@@ -407,6 +411,7 @@ export function App() {
               remainingActions={currentNode.remainingActions}
               options={currentNode.options}
               gameState={gameState}
+              gamepadBrand={gamepadBrand}
               onSelect={(optId) => {
                 audioManager.playSfx('heart');
                 selectHubOption(optId);
@@ -418,6 +423,7 @@ export function App() {
             <EndingCard
               node={currentNode}
               interceptReason={lastInterceptReason}
+              gamepadBrand={gamepadBrand}
               onRestart={() => {
                 audioManager.playSfx('choice');
                 startNewGame();
@@ -444,6 +450,7 @@ export function App() {
       <CgGalleryModal
         open={cgGalleryOpen}
         unlockedCgs={unlockedCgs}
+        gamepadBrand={gamepadBrand}
         onClose={() => setCgGalleryOpen(false)}
       />
       <FlowchartModal
@@ -485,6 +492,7 @@ export function App() {
       <GamepadHelpModal
         open={gamepadHelpOpen}
         connectedPadName={connectedPadName}
+        gamepadBrand={gamepadBrand}
         onClose={() => setGamepadHelpOpen(false)}
       />
     </div>

@@ -1,10 +1,13 @@
 import React from 'react';
 import { Award, RotateCcw, ShieldX, Sparkles, Trophy } from 'lucide-react';
+import type { GamepadBrand } from '../engine/gamepadEngine';
 import type { StoryNode } from '../types/game';
+import { GamepadGlyph } from './GamepadGlyph';
 
 interface EndingCardProps {
   node: Extract<StoryNode, { type: 'ending' }>;
   interceptReason?: 'risk_banned' | 'bankrupt' | null;
+  gamepadBrand?: GamepadBrand | null;
   onRestart: () => void;
   onOpenGallery: () => void;
   onOpenLoad: () => void;
@@ -13,6 +16,7 @@ interface EndingCardProps {
 export const EndingCard: React.FC<EndingCardProps> = ({
   node,
   interceptReason,
+  gamepadBrand = null,
   onRestart,
   onOpenGallery,
   onOpenLoad,
@@ -67,6 +71,7 @@ export const EndingCard: React.FC<EndingCardProps> = ({
           >
             <RotateCcw className="w-4 h-4" />
             <span>重新开局</span>
+            {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="confirm" size="xs" />}
           </button>
           <button
             type="button"

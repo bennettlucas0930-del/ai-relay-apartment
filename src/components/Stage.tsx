@@ -1,8 +1,10 @@
 import React from 'react';
 import { BACKGROUNDS } from '../data/backgrounds';
 import { CG_BY_ID } from '../data/cgManifest';
-import { CharacterRenderer } from './CharacterRenderer';
+import type { GamepadBrand } from '../engine/gamepadEngine';
 import type { CharacterId, ExpressionId, GameState, StageActor } from '../types/game';
+import { CharacterRenderer } from './CharacterRenderer';
+import { GamepadGlyph } from './GamepadGlyph';
 
 interface StageProps {
   backgroundId: string;
@@ -14,6 +16,7 @@ interface StageProps {
   activeCgId?: string | null;
   cgTransition?: 'fade' | 'flash';
   uiHidden?: boolean;
+  gamepadBrand?: GamepadBrand | null;
   onRestoreUi?: () => void;
 }
 
@@ -46,6 +49,7 @@ export const Stage: React.FC<StageProps> = ({
   activeCgId,
   cgTransition = 'fade',
   uiHidden = false,
+  gamepadBrand = null,
   onRestoreUi,
 }) => {
   const bg = BACKGROUNDS[backgroundId] ?? BACKGROUNDS.midnight_room;
@@ -169,9 +173,17 @@ export const Stage: React.FC<StageProps> = ({
       {uiHidden && (
         <div
           data-testid="ui-hidden-hint"
-          className="absolute bottom-3 right-4 z-30 rounded-full border border-slate-500/40 bg-slate-950/65 px-3 py-1 text-[11px] text-slate-300/85 backdrop-blur-md pointer-events-none"
+          className="absolute bottom-3 right-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-slate-500/40 bg-slate-950/65 px-3 py-1 text-[11px] text-slate-300/85 backdrop-blur-md pointer-events-none"
         >
-          纯享欣赏模式 · 左键 / 右键 / H 键恢复界面
+          <span>纯享欣赏模式 · 左键 / 右键 / H 键</span>
+          {gamepadBrand && (
+            <>
+              <span>/</span>
+              <GamepadGlyph brand={gamepadBrand} action="hide_ui" size="xs" />
+              <span>恢复界面</span>
+            </>
+          )}
+          {!gamepadBrand && <span>恢复界面</span>}
         </div>
       )}
     </div>

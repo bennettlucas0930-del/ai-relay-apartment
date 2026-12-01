@@ -2,12 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image, Lock, Sparkles, X } from 'lucide-react';
 import { CG_MANIFEST, type CgMeta } from '../data/cgManifest';
 import { CHARACTERS, HEROINE_IDS } from '../data/characters';
+import type { GamepadBrand } from '../engine/gamepadEngine';
 import type { MainHeroineId } from '../types/game';
+import { GamepadGlyph } from './GamepadGlyph';
 
 interface CgGalleryModalProps {
   open: boolean;
   unlockedCgs: string[];
   onClose: () => void;
+  gamepadBrand?: GamepadBrand | null;
 }
 
 type FilterKey = 'all_filter' | MainHeroineId | 'all';
@@ -16,6 +19,7 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
   open,
   unlockedCgs,
   onClose,
+  gamepadBrand = null,
 }) => {
   const [filter, setFilter] = useState<FilterKey>('all_filter');
   const [previewCg, setPreviewCg] = useState<CgMeta | null>(null);
@@ -193,8 +197,9 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
                 type="button"
                 data-testid="cg-lightbox-close"
                 onClick={() => setPreviewCg(null)}
-                className="rounded-lg bg-slate-800 hover:bg-slate-700 p-1.5 text-white transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 p-1.5 text-white transition"
               >
+                {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="cancel" size="xs" />}
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -214,9 +219,10 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
                       const prevIdx = (currentIdx - 1 + unlockedList.length) % unlockedList.length;
                       setPreviewCg(unlockedList[prevIdx]);
                     }}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/75 hover:bg-slate-900 p-2 text-white border border-slate-700"
+                    className="inline-flex items-center gap-1 absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/75 hover:bg-slate-900 p-2 text-white border border-slate-700"
                   >
                     <ChevronLeft className="w-5 h-5" />
+                    {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="auto_or_prev" size="xs" />}
                   </button>
                   <button
                     type="button"
@@ -225,8 +231,9 @@ export const CgGalleryModal: React.FC<CgGalleryModalProps> = ({
                       const nextIdx = (currentIdx + 1) % unlockedList.length;
                       setPreviewCg(unlockedList[nextIdx]);
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/75 hover:bg-slate-900 p-2 text-white border border-slate-700"
+                    className="inline-flex items-center gap-1 absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/75 hover:bg-slate-900 p-2 text-white border border-slate-700"
                   >
+                    {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="skip_or_next" size="xs" />}
                     <ChevronRight className="w-5 h-5" />
                   </button>
                 </>

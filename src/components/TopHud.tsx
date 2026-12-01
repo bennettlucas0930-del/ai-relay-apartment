@@ -12,14 +12,21 @@ import {
   Volume2,
 } from 'lucide-react';
 import { CG_MANIFEST } from '../data/cgManifest';
+import {
+  formatGamepadShortName,
+  getGamepadBrandShortTag,
+  type GamepadBrand,
+} from '../engine/gamepadEngine';
 import type { GameState } from '../types/game';
+import { GamepadGlyph } from './GamepadGlyph';
 
 interface TopHudProps {
   gameState: GameState;
   unlockedEndingsCount: number;
   totalEndings: number;
   unlockedCgsCount: number;
-  gamepadConnected?: boolean;
+  connectedPadName?: string | null;
+  gamepadBrand?: GamepadBrand | null;
   onOpenCodex: () => void;
   onOpenPhone: () => void;
   onOpenCgGallery: () => void;
@@ -42,7 +49,8 @@ export const TopHud: React.FC<TopHudProps> = ({
   unlockedEndingsCount,
   totalEndings,
   unlockedCgsCount,
-  gamepadConnected = false,
+  connectedPadName = null,
+  gamepadBrand = null,
   onOpenCodex,
   onOpenPhone,
   onOpenCgGallery,
@@ -52,6 +60,10 @@ export const TopHud: React.FC<TopHudProps> = ({
   onOpenGamepadHelp,
   onReturnTitle,
 }) => {
+  const padConnected = Boolean(gamepadBrand);
+  const padShortName = connectedPadName && gamepadBrand
+    ? formatGamepadShortName(connectedPadName, gamepadBrand)
+    : null;
   const riskColor =
     gameState.riskLevel >= 75
       ? 'bg-rose-500'
@@ -132,6 +144,7 @@ export const TopHud: React.FC<TopHudProps> = ({
           >
             <MessageCircleHeart className="w-3.5 h-3.5 text-pink-300" />
             <span className="hidden sm:inline">私信</span>
+            {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="phone" size="xs" />}
             {unreadMessagesCount > 0 && (
               <span
                 data-testid="phone-unread-badge"
@@ -165,6 +178,7 @@ export const TopHud: React.FC<TopHudProps> = ({
           >
             <GitBranch className="w-3.5 h-3.5" />
             <span className="hidden lg:inline">流程图</span>
+            {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="flowchart" size="xs" />}
           </button>
 
           <button
@@ -194,13 +208,20 @@ export const TopHud: React.FC<TopHudProps> = ({
               onClick={onOpenGamepadHelp}
               data-testid="hud-gamepad-btn"
               className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs transition ${
-                gamepadConnected
+                padConnected
                   ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
                   : 'border-slate-700 bg-slate-900/90 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
-              title={gamepadConnected ? '手柄已连接 · 点击查看键位' : 'PC 手柄键位指南'}
+              title={
+                padConnected
+                  ? `已接入手柄：${padShortName ?? ''}（点击查看键位）`
+                  : 'PC 手柄键位指南'
+              }
             >
               <Gamepad2 className="w-3.5 h-3.5" />
+              {gamepadBrand && (
+                <span className="font-bold text-[10px]">{getGamepadBrandShortTag(gamepadBrand)}</span>
+              )}
             </button>
           )}
 

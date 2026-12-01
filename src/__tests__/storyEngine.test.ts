@@ -3078,17 +3078,20 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(cleared.audioSettings.bgmMuted).toBe(true);
   });
 
-  it('supports PC gamepad D-pad/stick direction detection, rising-edge button diff, spatial focus scoring, and GamepadHelpModal SSR', async () => {
+  it('supports PC gamepad brand detection, fallback to Xbox, Nintendo swap, and vendor-matched inline glyph SSR', async () => {
     const React = await import('react');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const {
       getGamepadDirection,
       diffPressedButtons,
       findBestDirectionalCandidate,
+      detectGamepadBrand,
+      getButtonIndexToAction,
       GAMEPAD_BINDINGS,
     } = await import('../engine/gamepadEngine');
     const { GamepadHelpModal } = await import('../components/GamepadHelpModal');
     const { TitleScreen } = await import('../components/TitleScreen');
+    const { DialogueBox } = await import('../components/DialogueBox');
 
     // 1. D-Pad takes priority and left stick honors deadzone
     const emptyBtns = Array.from({ length: 16 }, () => ({ pressed: false }));
@@ -3113,23 +3116,43 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
     expect(findBestDirectionalCandidate(current, candidates, 'down')?.id).toBe('down-aligned');
     expect(findBestDirectionalCandidate(current, candidates, 'up')).toBeNull();
 
-    // 4. GamepadHelpModal & TitleScreen connected indicator SSR
+    // 4. Vendor detection & fallback to Xbox for unknown controllers
+    expect(detectGamepadBrand('Xbox 360 Controller (XInput STANDARD GAMEPAD)')).toBe('xbox');
+    expect(detectGamepadBrand('DualSense Wireless Controller (Vendor: 054c Product: 0ce6)')).toBe('playstation');
+    expect(detectGamepadBrand('Nintendo Switch Pro Controller (Vendor: 057e Product: 2009)')).toBe('nintendo');
+    expect(detectGamepadBrand('Flydigi Vader Generic USB Gamepad')).toBe('xbox');
+    expect(detectGamepadBrand('')).toBe('xbox');
+
+    // 5. Nintendo physical A(1)/B(0) and X(3)/Y(2) mapping vs Xbox standard
+    const xboxMap = getButtonIndexToAction('xbox');
+    const nintendoMap = getButtonIndexToAction('nintendo');
+    expect(xboxMap[0]).toBe('confirm');
+    expect(xboxMap[1]).toBe('cancel');
+    expect(nintendoMap[1]).toBe('confirm');
+    expect(nintendoMap[0]).toBe('cancel');
+    expect(nintendoMap[3]).toBe('log');
+    expect(nintendoMap[2]).toBe('hide_ui');
+
+    // 6. GamepadHelpModal, TitleScreen, and DialogueBox SSR vendor glyphs
     const helpHtml = renderToStaticMarkup(
       React.createElement(GamepadHelpModal, {
         open: true,
-        connectedPadName: 'Xbox Wireless Controller',
+        connectedPadName: 'DualSense Wireless Controller',
+        gamepadBrand: 'playstation',
         onClose: () => undefined,
       }),
     );
-    expect(helpHtml).toContain('Xbox Wireless Controller');
-    expect(helpHtml).toContain(GAMEPAD_BINDINGS[0].buttonLabel);
+    expect(helpHtml).toContain('DualSense Wireless Controller');
+    expect(helpHtml).toContain('data-gamepad-brand="playstation"');
+    expect(helpHtml).toContain(GAMEPAD_BINDINGS[1].actionLabel);
 
-    const titlePadHtml = renderToStaticMarkup(
+    const titleUnknownFallbackHtml = renderToStaticMarkup(
       React.createElement(TitleScreen, {
         hasAnySave: false,
         unlockedCount: 0,
         unlockedCgsCount: 0,
-        gamepadConnected: true,
+        connectedPadName: 'Unknown Generic USB Pad',
+        gamepadBrand: 'xbox',
         onStartNew: () => undefined,
         onOpenLoad: () => undefined,
         onOpenCgGallery: () => undefined,
@@ -3140,6 +3163,37 @@ describe('Story Engine, V2.0 Galgame Skeleton & Offline Asset Verification', () 
         onClearAllRecords: () => undefined,
       }),
     );
-    expect(titlePadHtml).toContain('手柄已连接');
+    expect(titleUnknownFallbackHtml).toContain('connected-gamepad-banner');
+    expect(titleUnknownFallbackHtml).toContain('data-gamepad-brand="xbox"');
+    expect(titleUnknownFallbackHtml).toContain('已接入手柄 · Xbox');
+
+    const dialogueNsHtml = renderToStaticMarkup(
+      React.createElement(DialogueBox, {
+        nodeKey: 'day0_prologue:n1',
+        speaker: 'deepseek',
+        text: '测试 Switch 手柄按钮图案显示。',
+        textSpeedMs: 0,
+        autoPlay: false,
+        skipMode: false,
+        isNodeRead: false,
+        hasVoice: true,
+        hasQuickSave: false,
+        gamepadBrand: 'nintendo',
+        onToggleAuto: () => undefined,
+        onToggleSkip: () => undefined,
+        onStopSkip: () => undefined,
+        onReplayVoice: () => undefined,
+        onToggleHideUi: () => undefined,
+        onQuickSave: () => undefined,
+        onQuickLoad: () => undefined,
+        onOpenLog: () => undefined,
+        onOpenSave: () => undefined,
+        onOpenLoad: () => undefined,
+        onAdvance: () => undefined,
+      }),
+    );
+    expect(dialogueNsHtml).toContain('data-gamepad-brand="nintendo"');
+    expect(dialogueNsHtml).toContain('>ZL<');
+    expect(dialogueNsHtml).toContain('>ZR<');
   });
 });

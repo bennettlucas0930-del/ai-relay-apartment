@@ -1,12 +1,15 @@
 import React from 'react';
 import { Lock, Sparkles } from 'lucide-react';
 import { evaluateCondition } from '../engine/conditionEvaluator';
+import type { GamepadBrand } from '../engine/gamepadEngine';
 import type { ChoiceOption, GameState } from '../types/game';
+import { GamepadGlyph } from './GamepadGlyph';
 
 interface ChoiceOverlayProps {
   prompt: string;
   options: ChoiceOption[];
   gameState: GameState;
+  gamepadBrand?: GamepadBrand | null;
   onSelect: (optionId: string) => void;
 }
 
@@ -14,6 +17,7 @@ export const ChoiceOverlay: React.FC<ChoiceOverlayProps> = ({
   prompt,
   options,
   gameState,
+  gamepadBrand = null,
   onSelect,
 }) => {
   return (
@@ -57,6 +61,15 @@ export const ChoiceOverlay: React.FC<ChoiceOverlayProps> = ({
             );
           })}
         </div>
+
+        {gamepadBrand && (
+          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-end gap-2 text-xs text-slate-300">
+            <GamepadGlyph brand={gamepadBrand} action="dpad" size="xs" />
+            <span>切换选项</span>
+            <GamepadGlyph brand={gamepadBrand} action="confirm" size="xs" />
+            <span>确认选择</span>
+          </div>
+        )}
       </div>
     </div>
   );

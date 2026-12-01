@@ -1,5 +1,7 @@
 export type GamepadDirection = 'up' | 'down' | 'left' | 'right';
 
+export type GamepadBrand = 'xbox' | 'playstation' | 'nintendo';
+
 export type GamepadAction =
   | 'confirm'
   | 'cancel'
@@ -12,89 +14,126 @@ export type GamepadAction =
   | 'phone'
   | 'flowchart';
 
+export type GamepadGlyphAction = GamepadAction | 'dpad' | 'rstick';
+
 export interface GamepadBindingSpec {
-  buttonLabel: string;
-  psLabel: string;
+  action: GamepadGlyphAction;
   actionLabel: string;
   detail: string;
 }
 
 export const GAMEPAD_BINDINGS: GamepadBindingSpec[] = [
   {
-    buttonLabel: '十字键 / 左摇杆',
-    psLabel: '方向键 / L3 摇杆',
+    action: 'dpad',
     actionLabel: '移动光标 / 滑块调节',
     detail: '在标题页、分支选项、自由活动、图鉴及音量滑块间切换焦点',
   },
   {
-    buttonLabel: 'A 键',
-    psLabel: '× 键',
+    action: 'confirm',
     actionLabel: '确认 / 推进剧情',
     detail: '阅读时快进打字或继续下一句；选中按钮时确认触发；纯享模式恢复界面',
   },
   {
-    buttonLabel: 'B 键',
-    psLabel: '○ 键',
+    action: 'cancel',
     actionLabel: '返回 / 关闭弹窗',
     detail: '关闭当前弹窗或大图灯箱；纯享模式恢复界面；阅读时取消按钮焦点',
   },
   {
-    buttonLabel: 'X 键',
-    psLabel: '□ 键',
+    action: 'log',
     actionLabel: '历史记录 (Log)',
     detail: '快速打开或关闭对话回看记录面板',
   },
   {
-    buttonLabel: 'Y 键',
-    psLabel: '△ 键',
+    action: 'hide_ui',
     actionLabel: '纯享隐藏界面',
     detail: '隐藏或恢复对话框与顶部状态栏，纯享立绘与全屏 Event CG',
   },
   {
-    buttonLabel: 'LB 键',
-    psLabel: 'L1 键',
+    action: 'auto_or_prev',
     actionLabel: 'Auto 自动 / 上一张 CG',
     detail: '剧情中切换 Auto 自动播放；在 CG 灯箱预览中切换上一张 CG',
   },
   {
-    buttonLabel: 'RB 键',
-    psLabel: 'R1 键',
+    action: 'skip_or_next',
     actionLabel: 'Skip 已读 / 下一张 CG',
     detail: '剧情中切换 Skip 仅跳过已读；在 CG 灯箱预览中切换下一张 CG',
   },
   {
-    buttonLabel: 'LT 键',
-    psLabel: 'L2 键',
+    action: 'replay_voice',
     actionLabel: '重播语音',
     detail: '重播当前角色的离线配音台词',
   },
   {
-    buttonLabel: 'RT 键',
-    psLabel: 'R2 键',
+    action: 'quick_save',
     actionLabel: '快速存档 (Q.Save)',
     detail: '一键写入快速存档槽位',
   },
   {
-    buttonLabel: 'View / Back',
-    psLabel: 'Share / Touchpad',
+    action: 'phone',
     actionLabel: '站长手机私信',
     detail: '快速打开或关闭女主深夜私信气泡窗',
   },
   {
-    buttonLabel: 'Menu / Start',
-    psLabel: 'Options 键',
+    action: 'flowchart',
     actionLabel: '剧情流程图',
     detail: '打开或关闭 Day 0–25 全路线流程图',
   },
   {
-    buttonLabel: '右摇杆上下',
-    psLabel: 'R3 摇杆上下',
+    action: 'rstick',
     actionLabel: '列表平滑滚动',
     detail: '在历史记录、CG 画廊、流程图或私信等长列表窗口内上下滚动',
   },
 ];
 
-export const BUTTON_INDEX_TO_ACTION: Record<number, GamepadAction> = {
+/**
+ * 依据浏览器 Gamepad.id 识别手柄厂商；无法识别的第三方或通用手柄一律回退至 'xbox'。
+ */
+export function detectGamepadBrand(padId: string | null | undefined): GamepadBrand {
+  if (!padId || typeof padId !== 'string') return 'xbox';
+  const id = padId.trim();
+  if (!id) return 'xbox';
+
+  if (/(xbox|xinput|microsoft|vendor:\s*045e|\b045e\b)/i.test(id)) {
+    return 'xbox';
+  }
+  if (/(dualsense|dualshock|playstation|\bps[345]\b|sony|wireless controller|vendor:\s*054c|\b054c\b)/i.test(id)) {
+    return 'playstation';
+  }
+  if (/(nintendo|switch|joy-con|pro controller|vendor:\s*057e|\b057e\b)/i.test(id)) {
+    return 'nintendo';
+  }
+  return 'xbox';
+}
+
+export function getGamepadBrandLabel(brand: GamepadBrand): string {
+  if (brand === 'playstation') return 'PlayStation';
+  if (brand === 'nintendo') return 'Nintendo Switch';
+  return 'Xbox';
+}
+
+export function getGamepadBrandShortTag(brand: GamepadBrand): string {
+  if (brand === 'playstation') return 'PS';
+  if (brand === 'nintendo') return 'NS';
+  return 'Xbox';
+}
+
+/**
+ * 提炼简洁可读的手柄设备名称，过滤掉浏览器附带的 "(STANDARD GAMEPAD Vendor: ... Product: ...)" 冗长后缀。
+ */
+export function formatGamepadShortName(
+  padId: string | null | undefined,
+  brand: GamepadBrand,
+): string {
+  if (!padId || !padId.trim()) return getGamepadBrandLabel(brand);
+  const cleaned = padId
+    .replace(/\((?:STANDARD\s+GAMEPAD\s*)?Vendor:\s*[0-9a-f]+\s+Product:\s*[0-9a-f]+\)/gi, '')
+    .replace(/\s*\(STANDARD GAMEPAD\)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || getGamepadBrandLabel(brand);
+}
+
+const DEFAULT_BUTTON_MAP: Record<number, GamepadAction> = {
   0: 'confirm',
   1: 'cancel',
   2: 'log',
@@ -106,6 +145,25 @@ export const BUTTON_INDEX_TO_ACTION: Record<number, GamepadAction> = {
   8: 'phone',
   9: 'flowchart',
 };
+
+const NINTENDO_BUTTON_MAP: Record<number, GamepadAction> = {
+  1: 'confirm', // Right face button = A
+  0: 'cancel', // Bottom face button = B
+  3: 'log', // Top face button = X
+  2: 'hide_ui', // Left face button = Y
+  4: 'auto_or_prev', // L
+  5: 'skip_or_next', // R
+  6: 'replay_voice', // ZL
+  7: 'quick_save', // ZR
+  8: 'phone', // Minus (-)
+  9: 'flowchart', // Plus (+)
+};
+
+export function getButtonIndexToAction(brand: GamepadBrand): Record<number, GamepadAction> {
+  return brand === 'nintendo' ? NINTENDO_BUTTON_MAP : DEFAULT_BUTTON_MAP;
+}
+
+export const BUTTON_INDEX_TO_ACTION: Record<number, GamepadAction> = DEFAULT_BUTTON_MAP;
 
 export interface RectLike {
   left: number;

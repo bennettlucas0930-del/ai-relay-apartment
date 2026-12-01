@@ -15,14 +15,22 @@ import {
 } from 'lucide-react';
 import { CG_MANIFEST } from '../data/cgManifest';
 import { ENDINGS } from '../data/endings';
+import {
+  formatGamepadShortName,
+  getGamepadBrandLabel,
+  getGamepadBrandShortTag,
+  type GamepadBrand,
+} from '../engine/gamepadEngine';
 import { TOTAL_SAVE_SLOTS } from '../store/useGameStore';
+import { GamepadGlyph } from './GamepadGlyph';
 
 interface TitleScreenProps {
   hasAnySave: boolean;
   hasAnyRecord?: boolean;
   unlockedCount: number;
   unlockedCgsCount: number;
-  gamepadConnected?: boolean;
+  connectedPadName?: string | null;
+  gamepadBrand?: GamepadBrand | null;
   onStartNew: () => void;
   onOpenLoad: () => void;
   onOpenCgGallery: () => void;
@@ -38,7 +46,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   hasAnyRecord = true,
   unlockedCount,
   unlockedCgsCount,
-  gamepadConnected = false,
+  connectedPadName = null,
+  gamepadBrand = null,
   onStartNew,
   onOpenLoad,
   onOpenCgGallery,
@@ -50,6 +59,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 }) => {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [clearedBanner, setClearedBanner] = useState(false);
+  const padConnected = Boolean(gamepadBrand);
+  const padBrand = gamepadBrand ?? 'xbox';
+  const shortPadName = connectedPadName
+    ? formatGamepadShortName(connectedPadName, padBrand)
+    : null;
   return (
     <div
       data-testid="title-screen"
@@ -111,6 +125,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           >
             <Play className="w-4 h-4 fill-current" />
             <span>开始新剧情 (Day 0 序章)</span>
+            {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="confirm" size="sm" />}
           </button>
 
           <button
@@ -143,6 +158,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           >
             <GitBranch className="w-4 h-4" />
             <span>剧情流程图</span>
+            {gamepadBrand && <GamepadGlyph brand={gamepadBrand} action="flowchart" size="xs" />}
           </button>
 
           <button
@@ -172,13 +188,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               data-testid="title-gamepad-btn"
               onClick={onOpenGamepadHelp}
               className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
-                gamepadConnected
+                padConnected
                   ? 'border-emerald-400/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200'
                   : 'border-slate-600 bg-slate-900/80 hover:bg-slate-800 text-slate-200'
               }`}
             >
               <Gamepad2 className="w-4 h-4" />
-              <span>{gamepadConnected ? '手柄已连接' : '手柄操作'}</span>
+              <span>
+                {padConnected ? `已接入手柄 · ${getGamepadBrandShortTag(padBrand)}` : '手柄操作'}
+              </span>
             </button>
           )}
 
@@ -197,6 +215,28 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <span>清空游玩记录</span>
           </button>
         </div>
+
+        {gamepadBrand && (
+          <div
+            data-testid="connected-gamepad-banner"
+            className="mt-4 rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-2"
+          >
+            <span className="inline-flex items-center gap-2 font-semibold">
+              <Gamepad2 className="w-4 h-4 text-emerald-300 shrink-0" />
+              <span>
+                已接入手柄 ({getGamepadBrandLabel(gamepadBrand)})：{shortPadName}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-2 text-slate-200">
+              <GamepadGlyph brand={gamepadBrand} action="dpad" size="xs" />
+              <span>切换</span>
+              <GamepadGlyph brand={gamepadBrand} action="confirm" size="xs" />
+              <span>确认</span>
+              <GamepadGlyph brand={gamepadBrand} action="cancel" size="xs" />
+              <span>返回</span>
+            </span>
+          </div>
+        )}
 
         {clearedBanner && (
           <div

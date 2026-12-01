@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   adjustRangeInputValue,
-  BUTTON_INDEX_TO_ACTION,
+  detectGamepadBrand,
   diffPressedButtons,
   findBestDirectionalCandidate,
+  getButtonIndexToAction,
   getGamepadDirection,
   type GamepadAction,
+  type GamepadBrand,
   type GamepadDirection,
   type SpatialCandidate,
 } from '../engine/gamepadEngine';
@@ -26,7 +28,7 @@ export interface UseGamepadNavigationOptions {
   onQuickSave: () => void;
   onTogglePhone: () => void;
   onToggleFlowchart: () => void;
-  onPadConnected?: (padName: string) => void;
+  onPadConnected?: (padName: string, brand: GamepadBrand) => void;
 }
 
 const FOCUSABLE_SELECTOR = [
@@ -137,6 +139,7 @@ function scrollActiveModalByStick(axisY: number) {
 
 export function useGamepadNavigation(options: UseGamepadNavigationOptions) {
   const [connectedPadName, setConnectedPadName] = useState<string | null>(null);
+  const [gamepadBrand, setGamepadBrand] = useState<GamepadBrand | null>(null);
   const optionsRef = useRef(options);
   optionsRef.current = options;
 
@@ -292,7 +295,11 @@ export function useGamepadNavigation(options: UseGamepadNavigationOptions) {
         lastPadLabel = label;
         setConnectedPadName(label);
         if (label) {
-          optionsRef.current.onPadConnected?.(label);
+          const brand = detectGamepadBrand(label);
+          setGamepadBrand(brand);
+          optionsRef.current.onPadConnected?.(label, brand);
+        } else {
+          setGamepadBrand(null);
         }
       }
     };
@@ -317,6 +324,8 @@ export function useGamepadNavigation(options: UseGamepadNavigationOptions) {
         let maxStickY = 0;
 
         for (const pad of activePads) {
+          const padBrand = detectGamepadBrand(pad.id);
+          const btnMap = getButtonIndexToAction(padBrand);
           const prev = prevButtonsMap.get(pad.index) ?? [];
           const curr = pad.buttons.map((b) => Boolean(b.pressed));
           const pressedIndices = diffPressedButtons(prev, curr);
@@ -324,7 +333,7 @@ export function useGamepadNavigation(options: UseGamepadNavigationOptions) {
 
           for (const idx of pressedIndices) {
             markGamepadActive();
-            const action = BUTTON_INDEX_TO_ACTION[idx];
+            const action = btnMap[idx];
             if (action) {
               handleAction(action);
             }
@@ -374,5 +383,5 @@ export function useGamepadNavigation(options: UseGamepadNavigationOptions) {
     };
   }, []);
 
-  return { connectedPadName };
+  return { connectedPadName, gamepadBrand };
 }
